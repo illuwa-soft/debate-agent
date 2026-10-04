@@ -1,11 +1,11 @@
 import { createAgentRouter } from '@flue/runtime/routing'
 import { Hono } from 'hono'
 import { createRequestHandler } from 'react-router'
-import { Hello } from './agents/hello'
+import { Debate } from './agents/debate'
 
 const app = new Hono<{ Bindings: Env }>()
 
-app.route('/agents/hello', createAgentRouter(Hello))
+app.route('/agents/debate', createAgentRouter(Debate))
 
 const requestHandler = createRequestHandler(
   () => import('virtual:react-router/server-build'),

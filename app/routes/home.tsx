@@ -5,10 +5,10 @@ import type { Route } from './+types/home'
 
 export function meta() {
   return [
-    { title: 'Hello World Agent' },
+    { title: 'Debate Agent' },
     {
       name: 'description',
-      content: 'Flue Hello World agent using illuwa/mix.',
+      content: 'Flue Debate agent using illuwa/mix.',
     },
   ]
 }
@@ -21,7 +21,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const [input, setInput] = useState('')
   const [sendError, setSendError] = useState<string>()
   const agent = useFlueAgent({
-    url: `/agents/hello/${loaderData.conversationId}`,
+    url: `/agents/debate/${loaderData.conversationId}`,
   })
   const busy = agent.status === 'submitted' || agent.status === 'streaming'
   const error = sendError ?? agent.error?.message
@@ -48,7 +48,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
 
   return (
     <main className="mx-auto max-w-xl space-y-4 p-6">
-      <h1 className="text-xl font-semibold">Hello World</h1>
+      <h1 className="text-xl font-semibold">Debate</h1>
       <p>illuwa/mix · {agent.status}</p>
       <div aria-live="polite" className="space-y-3">
         {agent.messages.map((message) => (

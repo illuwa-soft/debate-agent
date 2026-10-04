@@ -1,6 +1,6 @@
-# Hello World Agent
+# Debate Agent
 
-Flue + Hono + React Router로 구성한 Cloudflare Workers용 Hello World 에이전트입니다.
+Flue + Hono + React Router로 구성한 Cloudflare Workers용 Debate 에이전트입니다.
 모델은 `workers/providers/illuwa.ts`에 등록된 `illuwa/mix`를 사용합니다.
 
 ## 로컬 실행
@@ -11,7 +11,7 @@ Node.js 22.19 이상과 pnpm을 사용합니다.
 pnpm install
 ```
 
-프로젝트 루트 `.env`에 `LLM_API_KEY`를 설정합니다. 변수 이름은 `.env.example`을 참고하세요.
+프로젝트 루트 `.env`에 `LLM_API_KEY`와 웹 검색용 `DDGS_KEY`를 설정합니다. 변수 이름은 `.env.example`을 참고하세요.
 키는 서버에서만 사용됩니다. Cloudflare 개발 서버는 `.dev.vars`가 있으면 `.env` 대신 그 파일을 사용합니다.
 
 ```bash
@@ -23,16 +23,32 @@ pnpm dev
 
 ## HTTP API
 
-`workers/app.ts`의 Hono 앱이 `/agents/hello`에 Flue 라우터를 마운트하고,
+토론 구현은 `illuwa-agent`에서 이전했습니다. 메인은 `workers/agents/debate.ts`,
+하위 토론 오케스트레이터와 대변인은 각각 `workers/agents/Orchestrator.ts`,
+`workers/agents/Researcher.ts`입니다. 검증 스키마와 보고 모듈도 `workers/agents`에 있습니다.
+웹 검색은 메인이 수행하며 자식은 제공된 근거로 토론합니다.
+
+- [토론 실행과 Flue 내구성](docs/debate.md)
+- [FE 진행 데이터와 오류 추적](docs/debate-observability.md)
+- [범용 진행 보고기](docs/progress-reporter.md)
+- [런타임 로그](docs/runtime-telemetry.md)
+
+```bash
+pnpm test
+```
+
+테스트는 외부 모델 대신 스크립트 제공자를 사용합니다. 프로세스 강제 종료 복구 검사로 약 1분이 추가됩니다.
+
+`workers/app.ts`의 Hono 앱이 `/agents/debate`에 Flue 라우터를 마운트하고,
 나머지 화면 요청을 React Router에 전달합니다.
 같은 ID를 사용하면 같은 대화를 이어갑니다.
 
 ```bash
-curl -X POST http://localhost:5173/agents/hello/hello-1 \
+curl -X POST http://localhost:5173/agents/debate/debate-1 \
   -H 'Content-Type: application/json' \
   -d '{"kind":"user","body":"안녕! 짧게 인사해 줘."}'
 
-curl 'http://localhost:5173/agents/hello/hello-1?view=history'
+curl 'http://localhost:5173/agents/debate/debate-1?view=history'
 ```
 
 POST는 메시지 접수 시 `202`를 반환합니다. 모델 응답은 비동기로 생성되므로,
@@ -41,7 +57,7 @@ POST는 메시지 접수 시 `202`를 반환합니다. 모델 응답은 비동�
 CLI에서도 동일한 에이전트와 제공자를 실행할 수 있습니다.
 
 ```bash
-pnpm exec flue run workers/agents/hello.ts --message "안녕! 짧게 인사해 줘."
+pnpm exec flue run workers/agents/debate.ts --message "안녕! 짧게 인사해 줘."
 ```
 
 CLI 대화는 로컬 SQLite에, HTTP 대화는 Cloudflare Durable Object에 저장됩니다.
@@ -73,11 +89,13 @@ pnpm preview
 
 `flue.config.ts`가 HTTP 앱 경로와 에이전트 탐색 경로를 지정합니다.
 `flueWorkerConfig()`는 Worker 진입점과 Durable Object 바인딩을 생성하고,
-`wrangler.jsonc`는 `FlueHelloAgent`의 SQLite 마이그레이션을 선언합니다.
+`wrangler.jsonc`는 기존 `v1` 이력과 `FlueHelloAgent`를 `FlueDebateAgent`로
+이름 변경하는 `v2` 마이그레이션을 선언합니다.
 
 배포 환경에는 API 키를 Worker secret으로 등록합니다.
 
 ```bash
 pnpm exec wrangler secret put LLM_API_KEY
+pnpm exec wrangler secret put DDGS_KEY
 pnpm deploy
 ```

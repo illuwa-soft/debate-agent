@@ -10,11 +10,11 @@
   "migrations": [
     {
       "tag": "v1",
-      "new_sqlite_classes": ["FlueHelloAgent"],
-    },
+      "new_sqlite_classes": ["FlueDebateAgent"]
+    }
   ],
   "secrets": {
-    "required": ["LLM_API_KEY"],
+    "required": ["LLM_API_KEY", "DDGS_KEY"]
   },
   "observability": {
     "enabled": true,
