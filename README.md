@@ -95,13 +95,20 @@ pnpm preview
 
 `flue.config.ts`가 HTTP 앱 경로와 에이전트 탐색 경로를 지정합니다.
 `flueWorkerConfig()`는 Worker 진입점과 Durable Object 바인딩을 생성하고,
-`wrangler.jsonc`는 기존 `v1` 이력과 `FlueHelloAgent`를 `FlueDebateAgent`로
-이름 변경하는 `v2` 마이그레이션을 선언합니다.
+`wrangler.jsonc`는 `FlueDebateAgent`의 SQLite 마이그레이션을 선언합니다.
 
-배포 환경에는 API 키를 Worker secret으로 등록합니다.
+루트 `.env`에 `LLM_API_KEY`와 `DDGS_KEY`를 설정한 뒤 배포합니다.
+`pnpm deploy`는 빌드 후 `wrangler deploy --secrets-file .env`를 실행하여
+코드와 시크릿을 함께 배포합니다. 새 Worker의 최초 배포에도 같은 명령을 사용합니다.
+이후 배포에서도 `.env`에 있는 값으로 해당 시크릿을 갱신합니다.
+
+```bash
+pnpm deploy
+```
+
+Worker가 생성된 뒤 시크릿 하나만 변경하려면 다음 명령을 사용할 수 있습니다.
 
 ```bash
 pnpm exec wrangler secret put LLM_API_KEY
 pnpm exec wrangler secret put DDGS_KEY
-pnpm deploy
 ```

@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "upload:secret": "wrangler secret bulk .env",
     "build": "react-router build",
     "dev": "react-router dev",
     "typecheck": "wrangler types && react-router typegen && tsc -b && tsc --project tests/tsconfig.json",
@@ -11,7 +12,7 @@
     "lint:check": "eslint --cache --cache-location ./node_modules/.cache/eslint .",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
-    "deploy": "pnpm run build && wrangler deploy",
+    "deploy": "pnpm run build && wrangler deploy --secrets-file .env",
     "preview": "pnpm run build && vite preview",
     "cf-typegen": "wrangler types",
     "postinstall": "wrangler types",
