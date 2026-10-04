@@ -11,6 +11,9 @@ import {
 const text = (max: number) =>
   v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(max))
 
+/** 사용자에게 공개할 짧은 작업 안내입니다. / A bounded public work summary, not private reasoning. */
+export const PublicWorkSummarySchema = text(240)
+
 /**
  * 메인·오케스트레이터·대변인 사이에서 같은 토론을 식별하는 실행 ID입니다.
  * Identifies the same debate run across the main agent, orchestrator, and advocates.
@@ -85,6 +88,20 @@ export const DebateEventSchema = v.object({
     'error',
   ]),
   code: v.optional(ErrorCodeSchema),
+  /** 공개할 작업 범위이며 내부 추론이 아닙니다. / Public work scope, not private reasoning. */
+  activity: v.optional(
+    v.object({
+      step: v.picklist(['received', 'reviewing', 'submitted']),
+      focus: PublicWorkSummarySchema,
+      sourceIds: v.pipe(v.array(text(250)), v.maxLength(20)),
+      sourceCount: v.pipe(
+        v.number(),
+        v.integer(),
+        v.minValue(0),
+        v.maxValue(20),
+      ),
+    }),
+  ),
   /** 과거 진행 기록의 검색 집계 호환 필드입니다. / Preserves search counts from earlier progress records. */
   searchSummary: v.optional(
     v.object({
@@ -110,8 +127,8 @@ export type DebateEvent = v.InferOutput<typeof DebateEventSchema>
 export const TopicSchema = text(2000)
 
 /**
- * 주제와 서로 다른 입장 두 개를 검증합니다. 의미상 대립 여부는 모델이 결정합니다.
- * Validates a topic and two distinct stance labels; semantic opposition is determined by the model.
+ * 고민과 서로 다른 두 조언 방향을 검증합니다. 관점의 차이는 모델이 정합니다.
+ * Validates a concern and two distinct advice directions; they need not be mutually exclusive.
  */
 export const PlanSchema = v.pipe(
   v.object({
@@ -140,6 +157,7 @@ export const EvidenceSchema = v.pipe(
           title: text(500),
           url: v.pipe(v.string(), v.url(), v.regex(/^https?:\/\//)),
           excerpt: text(4000),
+          sourceId: v.optional(text(250)),
         }),
       ),
       v.maxLength(5),
@@ -161,6 +179,12 @@ export const EvidenceListSchema = v.pipe(
   v.maxLength(4),
 )
 
+/** 짧은 공개 조사 보고의 입력입니다. / A short public research update, without a reasoning transcript. */
+export const ResearchProgressSchema = v.object({
+  focus: PublicWorkSummarySchema,
+  sourceIds: v.pipe(v.array(text(250)), v.maxLength(20)),
+})
+
 /**
  * 대변인의 입장·서론·정확히 세 논거·결론을 검증합니다. 배정 입장과의 일치는 제출 도구가 확인합니다.
  * Validates an advocate's stance, opening, exactly three arguments, and closing; the submission tool checks the assigned stance.
@@ -170,15 +194,22 @@ export const FindingSchema = v.object({
   opening: text(2000),
   /** 각 논거는 주장과 이를 뒷받침하는 설명을 가집니다. / Each argument includes a point and supporting reasoning. */
   arguments: v.pipe(
-    v.array(v.object({ point: text(1000), reasoning: text(4000) })),
+    v.array(
+      v.object({
+        point: text(1000),
+        reasoning: text(4000),
+        // Older saved findings have no citation field. Never infer their citations.
+        sourceIds: v.optional(v.pipe(v.array(text(250)), v.maxLength(20))),
+      }),
+    ),
     v.length(3),
   ),
   closing: text(2000),
 })
 
 /**
- * 승자 A/B, 비교할 논거 번호 1~3, 판정 이유·양쪽 요약·근거의 한계를 검증합니다.
- * Validates the winning side, argument indices 1–3, explanation, summaries, and evidentiary limitations.
+ * 먼저 생각해볼 방향 A/B와 연결된 조언·요약·조건을 검증합니다. winner는 내부 식별자입니다.
+ * Validates the suggested direction and advice references; winner is an internal identifier, not a public ranking.
  */
 export const VerdictSchema = v.object({
   winner: v.picklist(['A', 'B']),
@@ -248,13 +279,16 @@ export const DebateResultSchema = v.variant('status', [
         winningStance,
         decisivePoint,
         opposingPoint,
+        evidence,
       }) => {
         const winner = { A: 0, B: 1 }[verdict.winner]
         const loser = 1 - winner
 
         return (
           findings.every(
-            (finding, index) => finding.stance === plan.stances[index],
+            (finding, index) =>
+              finding.stance === plan.stances[index] &&
+              hasValidFindingSources(finding, evidence),
           ) &&
           winningStance === plan.stances[winner] &&
           decisivePoint ===
@@ -361,5 +395,50 @@ export function validateFindings(input: DebateTask, values: FindingResult[]) {
     '배정된 입장과 제출한 입장이 다릅니다.',
   )
 
+  requireDebate(
+    results.every((result) =>
+      hasValidFindingSources(result.finding, input.evidence),
+    ),
+    'INVALID_OUTPUT',
+    '제공된 검색 자료에 없는 출처를 인용했습니다.',
+  )
+
   return [A.finding, B.finding]
+}
+
+/** 수락한 자료에 재실행에도 같은 ID를 붙입니다. / Assigns replay-stable IDs to accepted sources. */
+export function identifyEvidence(
+  evidence: v.InferOutput<typeof EvidenceListSchema>,
+) {
+  const sources = evidence.flatMap((item) => item.sources)
+
+  return evidence.map((item) => ({
+    ...item,
+    sources: item.sources.map((source) => ({
+      ...source,
+      sourceId: `source-${sources.findIndex((entry) => entry.url === source.url) + 1}`,
+    })),
+  }))
+}
+
+/** 논거의 출처가 수락한 근거에 속하는지 검사합니다. / Checks citation membership, not factual truth. */
+export function hasValidFindingSources(
+  finding: v.InferOutput<typeof FindingSchema>,
+  evidence: v.InferOutput<typeof EvidenceListSchema>,
+) {
+  const identifiers = new Set(
+    evidence.flatMap((item) =>
+      item.sources.flatMap((source) => {
+        if (!source.sourceId) return []
+
+        return [source.sourceId]
+      }),
+    ),
+  )
+
+  return finding.arguments.every((argument) =>
+    (argument.sourceIds ?? []).every((identifier) =>
+      identifiers.has(identifier),
+    ),
+  )
 }

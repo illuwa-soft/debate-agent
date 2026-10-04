@@ -72,6 +72,14 @@ function scriptedProvider(scenario, requests) {
         if (scenario === 'provider-error' && data.stance === plan.stances[0])
           throw new Error('upstream refused (400)')
         return [
+          tool('report_research_progress', {
+            focus: `${data.stance}의 운영 복잡도를 검토합니다.`,
+            sourceIds: [],
+          }),
+        ]
+      }
+      if (last.toolName === 'report_research_progress') {
+        return [
           tool(
             'submit_debate_finding',
             finding(
@@ -339,6 +347,38 @@ for (const scenario of ['success', 'skip', 'stance-error', 'provider-error']) {
         })
         const result = JSON.parse(reply.text)
         assert.equal(result.status, failA ? 'error' : 'complete')
+        if (!failA) {
+          const publicResult = chunks.findIndex(
+            (chunk) =>
+              chunk.type === 'data-part' &&
+              chunk.name === 'debate-result' &&
+              chunk.data.result?.status === 'complete',
+          )
+          assert.ok(
+            publicResult >= 0,
+            'root-approved result is published for the browser',
+          )
+          for (const side of ['A', 'B']) {
+            const partial = chunks.findIndex(
+              (chunk) =>
+                chunk.type === 'data-part' &&
+                chunk.name === `debate-finding-${side}`,
+            )
+            assert.ok(
+              partial >= 0 && partial < publicResult,
+              'advocate finding reaches the root before the verdict',
+            )
+            assert.equal(chunks[partial].data.side, side)
+            for (const step of ['received', 'reviewing', 'submitted']) {
+              const key = `debate-progress-research-${side}-${step}`
+              assert.ok(
+                reply.data[key]?.length,
+                `${key} survives history reads`,
+              )
+              assert.equal(reply.data[key].at(-1).events[0].activity.step, step)
+            }
+          }
+        }
         if (failA) {
           assert.equal(
             result.code,

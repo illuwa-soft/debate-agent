@@ -3,6 +3,9 @@ import {
   DebateEventSchema,
   ErrorCodeSchema,
   FailureSchema,
+  EvidenceListSchema,
+  FindingResultSchema,
+  ResearchProgressSchema,
   type DebateEvent,
   type Failure,
 } from './contracts.ts'
@@ -71,6 +74,79 @@ function readResultStatus(output: unknown): unknown {
   if ('status' in output) return output.status
 }
 
+/** 도구가 확인한 업무 데이터에서만 진행 세부 정보를 만듭니다. / Builds activity only from verified tool data. */
+function resolveResearchActivity(
+  meta: DebateProgressMeta,
+  output: unknown,
+): DebateProgressMeta {
+  if (meta.actor !== 'A' && meta.actor !== 'B') return meta
+  const finding = v.safeParse(FindingResultSchema, output)
+
+  if (finding.success) {
+    const citedSourceIds = [
+      ...new Set(
+        finding.output.finding.arguments.flatMap(
+          (argument) => argument.sourceIds ?? [],
+        ),
+      ),
+    ]
+
+    return {
+      ...meta,
+      activity: {
+        step: 'submitted',
+        focus:
+          '당신에게 건네고 싶은 말을 정리했어요. 다른 관점의 조언도 함께 읽어보세요.',
+        sourceIds: citedSourceIds,
+        sourceCount: citedSourceIds.length,
+      },
+    }
+  }
+
+  if (meta.tool === 'report_research_progress') {
+    const progress = v.safeParse(ResearchProgressSchema, output)
+
+    if (!progress.success) return meta
+
+    return {
+      ...meta,
+      activity: {
+        step: 'reviewing',
+        ...progress.output,
+        sourceCount: progress.output.sourceIds.length,
+      },
+    }
+  }
+
+  if (meta.tool !== 'start_debate_research') return meta
+  const briefing = v.safeParse(
+    v.object({ stance: v.string(), evidence: EvidenceListSchema }),
+    output,
+  )
+
+  if (!briefing.success) return meta
+  const sources = briefing.output.evidence.flatMap((entry) => entry.sources)
+  const sourceIds = [
+    ...new Set(
+      sources.flatMap((source) => {
+        if (!source.sourceId) return []
+
+        return [source.sourceId]
+      }),
+    ),
+  ]
+
+  return {
+    ...meta,
+    activity: {
+      step: 'received',
+      focus: briefing.output.stance.slice(0, 240),
+      sourceIds,
+      sourceCount: new Set(sources.map((source) => source.url)).size,
+    },
+  }
+}
+
 /**
  * 토론 결과를 진행 상태로 해석합니다. 범용 보고기는 이 업무 규칙을 알지 못합니다.
  * Maps debate outcomes to progress fields; these business rules remain outside the shared reporter.
@@ -110,7 +186,7 @@ function resolveDebateProgress(
       runStatus: 'complete' as const,
     }
 
-  return meta
+  return resolveResearchActivity(meta, output)
 }
 
 /**

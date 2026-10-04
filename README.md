@@ -1,7 +1,13 @@
-# Debate Agent
+# 고민 상담소
 
-Flue + Hono + React Router로 구성한 Cloudflare Workers용 Debate 에이전트입니다.
+서로 다른 관점을 가진 두 AI 상담사가 사용자의 고민을 살펴보고 조언합니다.
+진로·관계·일상의 선택에서 두 조언을 나란히 읽고, 지금 먼저 생각해볼 선택과
+더 알아야 할 조건을 함께 정리합니다. 승패를 가리거나 선택을 강요하지 않습니다.
+
+Flue + Hono + React Router로 구성한 Cloudflare Workers 앱입니다.
 모델은 `workers/providers/illuwa.ts`에 등록된 `illuwa/mix`를 사용합니다.
+개인적인 고민은 기본적으로 외부 검색 없이 살펴보고, 자료 요청이나 객관적인 사실
+확인이 필요한 경우에 웹 검색을 사용합니다. 참고한 자료는 조언 옆 `[숫자]`에서 확인합니다.
 
 ## 로컬 실행
 

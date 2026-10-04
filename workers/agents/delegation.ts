@@ -19,6 +19,7 @@ import {
   PlanningTaskSchema,
   RunIdSchema,
   TopicSchema,
+  identifyEvidence,
   requireDebate,
   type DebateResult,
   type Failure,
@@ -31,6 +32,12 @@ import {
 } from './debateProgress.ts'
 import { createProgressReporter } from './ProgressReporter.ts'
 import { sanitizeError } from '../observability/sanitizeError.ts'
+import {
+  DebateViewSchema,
+  getViewChannel,
+  publishMainView,
+  type PublishDebateView,
+} from './debateView.ts'
 
 // Module scope: once per isolate, including the CLI entry which does not load app.ts.
 registerRuntimeTelemetry({ logLabel: 'debate.runtime', agents: ['Debate'] })
@@ -63,6 +70,7 @@ export function createMainDebateTools(
   state: DebateState | null,
   save: SaveState,
   publish: PublishProgress,
+  publishView?: PublishDebateView,
 ) {
   const reporter = createProgressReporter({
     adapter: debateProgressAdapter,
@@ -149,7 +157,9 @@ export function createMainDebateTools(
                 '이 실행에서 검색 결과를 기다리고 있지 않습니다.',
               )
               const request = state.result
-              const evidence = v.parse(EvidenceListSchema, ctx.data.evidence)
+              const evidence = identifyEvidence(
+                v.parse(EvidenceListSchema, ctx.data.evidence),
+              )
               requireDebate(
                 evidence.length === request.queries.length &&
                   request.queries.every(
@@ -176,6 +186,8 @@ export function createMainDebateTools(
 
         if (!('mode' in record.output) && state?.task.runId === ctx.data.runId)
           save({ ...state, result: record.output })
+
+        publishMainView(record.output, publishView)
 
         return reporter.publishResult(ctx, record)
       },
@@ -281,6 +293,8 @@ export function createMainDebateTools(
           if (result.status !== 'ready') save({ ...state, result })
         }
 
+        publishMainView(record.output, publishView)
+
         return reporter.publishResult(ctx, record)
       },
     }),
@@ -336,6 +350,8 @@ export function createMainDebateTools(
         if (state?.task.runId === ctx.data.runId)
           save({ ...state, result: record.output })
 
+        publishMainView(record.output, publishView)
+
         return reporter.publishResult(ctx, record)
       },
     }),
@@ -350,6 +366,23 @@ export function useDebate() {
   const write = useDataWriter('debate-progress', {
     schema: DebateProgressSchema,
   })
+  const viewWriters = {
+    'debate-plan': useDataWriter('debate-plan', { schema: DebateViewSchema }),
+    'debate-evidence': useDataWriter('debate-evidence', {
+      schema: DebateViewSchema,
+    }),
+    'debate-finding-A': useDataWriter('debate-finding-A', {
+      schema: DebateViewSchema,
+    }),
+    'debate-finding-B': useDataWriter('debate-finding-B', {
+      schema: DebateViewSchema,
+    }),
+    'debate-result': useDataWriter('debate-result', {
+      schema: DebateViewSchema,
+    }),
+  }
+  const publishView: PublishDebateView = (view) =>
+    viewWriters[getViewChannel(view)](view)
   // Fixed identities on every render. Child writes are immediate durable data parts, not root state mutations.
   const writers: Record<string, typeof write> = {}
   for (const stage of [
@@ -367,10 +400,27 @@ export function useDebate() {
       })
     }
   }
+  // Keep one durable snapshot per research milestone, even after reconnecting.
+  for (const side of ['A', 'B']) {
+    for (const step of ['received', 'reviewing', 'submitted']) {
+      const key = `research-${side}-${step}`
+      writers[key] = useDataWriter(`debate-progress-${key}`, {
+        schema: DebateProgressSchema,
+      })
+    }
+  }
   const publish: PublishProgress = (progressEvent) => {
     const snapshot = { version: 1 as const, events: [progressEvent] }
     writers[`${progressEvent.stage}-${progressEvent.actor}`](snapshot)
     write(snapshot)
+
+    if (
+      progressEvent.activity &&
+      (progressEvent.actor === 'A' || progressEvent.actor === 'B')
+    )
+      writers[`research-${progressEvent.actor}-${progressEvent.activity.step}`](
+        snapshot,
+      )
   }
   const reporter = createProgressReporter({
     adapter: debateProgressAdapter,
@@ -408,6 +458,7 @@ export function useDebate() {
     )
     // Event hooks have their own native Flue checkpoint/atomic commit boundary.
     setState({ ...state, result: record.output })
+    publishMainView(record.output, publishView)
     reporter.publishResult(ctx, record)
     append({
       kind: 'signal',
@@ -431,28 +482,42 @@ export function useDebate() {
       },
     }
   })
-  useSubagent(createOrchestratorSubagent(publish))
-  for (const tool of createMainDebateTools(state, setState, publish))
+  useSubagent(createOrchestratorSubagent(publish, publishView))
+  for (const tool of createMainDebateTools(
+    state,
+    setState,
+    publish,
+    publishView,
+  ))
     useTool(tool)
 }
 
 export const debateDelegationInstructions = `
-토론·찬반 비교·아이디어 평가는 debate_orchestrator에 위임한다.
-1. begin_debate에 {topic: 사용자 주제, search: "request"}를 전달한다.
-검색 없이 비교하라는 요청이면 search: "skip"을 사용한다.
+사용자의 고민을 두 관점에서 살펴보는 상담을 debate_orchestrator에 위임한다.
+도구를 호출하는 각 응답에서 사용자에게 공개할 진행 메모를 한국어 한 문장(160자 이내)으로 먼저 쓰고 같은 응답에서 도구를 호출하라.
+메모에는 실제 검색어, 직전 검색 결과/실패, 다음 확인 대상을 구체적으로 적어라. 내부 사고과정이나 미확인 결론은 적지 마라.
+메모는 독자와 대화하는 해요체로 쓴다. 토론 실행의 도구·API·호출·스키마·검증·ID·로그·오류 코드 같은 내부 용어를 노출하지 마라.
+예: "생산성이 좋아진다는 사례가 이 팀에도 적용될지 살펴볼게요.", "이 쟁점은 확인할 수 있는 근거가 아직 부족해요."
+진행 메모만을 위한 별도 도구 호출이나 반복 턴을 만들지 마라.
+1. begin_debate에 {topic: 사용자가 들려준 고민과 명시한 조건, search}를 전달한다.
+감정·관계·선택의 고민은 기본적으로 search: "skip"을 사용한다.
+사용자가 자료를 요청했거나 정책·제도·객관적 사실의 확인이 조언에 꼭 필요한 경우에만 search: "request"를 사용한다.
+사용자가 검색 없이 조언해달라고 하면 반드시 skip을 사용한다. 개인의 사적인 이야기를 그대로 검색어로 옮기지 말고 필요한 일반적 사실만 확인한다.
 반환된 {mode, runId, topic, search} 전체를 task(debate_orchestrator)의 prompt JSON에 넣는다.
-2. 정상 task 응답을 validate_debate_result에 {runId, result: 원문 문자열}로 전달한다.
+2. 정상 task 응답을 validate_debate_result에 {runId, result: 원문 문자열}로 전달한다. JSON을 요약하거나 조언의 개수를 줄이지 마라.
 task 자체가 실패하면 report_debate_dispatch_failure에 실제 code/message를 기록한다.
 3. needs_evidence면 요청된 검색어마다 mcp__web_search__ 도구로 한 번 검색한다.
 Code Mode 서버라면 도구 설명과 엔드포인트 스키마를 먼저 확인한다.
 각 결과는 {query: 요청된 검색어 그대로, status: "found" | "empty" | "error" | "not_allowed",
 sources: [{title, url, excerpt}]}다. 검색어별 정확히 하나씩, 최대 다섯 출처, excerpt 최대 4000자.
 실제 URL과 발췌만 사용하라. 실패/빈 결과/불가이면 sources: []로 보존한다. 임의 재검색하지 마라.
+500/No results 등 검색 실패도 그대로 기록한다. 같은 검색어를 엔진만 바꾸며 반복하지 말고 실패 또는 빈 결과를 전달하라.
 provide_debate_evidence({runId, evidence})의 반환값 전체를 새 task prompt로 전달한다.
 4. ready면 {mode: "debate", runId, plan, evidence}로 새 task를 호출한다.
 새 task에는 계획과 근거가 모두 필요하다. 메인의 상태를 자식이 직접 읽는다고 가정하지 마라.
-5. 토론 task 결과도 validate_debate_result로 검증한다.
-complete면 승자, 결정적 논거 번호·인용, 상대 논거 비교, 양쪽 요약, 근거 한계와 출처를 답한다.
-error면 runId, stage, actor, code, message를 보존해 설명한다. 임의의 판정을 만들지 마라.
+5. 두 상담사의 조언을 정리한 task 결과도 validate_debate_result로 검증한다.
+complete면 두 조언의 요점, 지금 먼저 생각해볼 선택, 다른 관점에서 기억할 점, 아직 모르는 조건과 참고 자료를 따뜻한 해요체로 안내한다.
+winner와 winningStance는 먼저 생각해볼 조언을 고르는 내부 필드다. 사용자에게 승자·패자·승패·판정이라는 표현을 쓰지 않는다.
+error면 runId, stage, actor, code, message를 도구 결과에 보존하고, 사용자에게는 조언을 준비하는 중 어려움이 생겼다고 안내한다. 임의의 조언을 만들어 채우지 마라.
 단계별 진행 데이터와 오류는 FE 스트림으로 전달된다. 관찰하지 않은 내부 추론을 만들어 설명하지 마라.
 `

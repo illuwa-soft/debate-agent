@@ -1,16 +1,121 @@
 @import 'tailwindcss' source('.');
 
 @theme {
-  --font-sans:
-    'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
-    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-sans: 'Work Sans', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  --font-display: 'Archivo Black', 'Noto Sans KR', 'Arial Black', sans-serif;
+  --font-mono: 'Space Mono', 'Noto Sans KR', monospace;
+}
+
+:root {
+  --paper: #fafafa;
+  --ink: #0a0a0a;
+  --accent: #ef4444;
+  color-scheme: light;
 }
 
 html,
 body {
-  @apply bg-white dark:bg-gray-950;
+  background: var(--paper);
+  color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
 
-  @media (prefers-color-scheme: dark) {
-    color-scheme: dark;
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.speech-card {
+  position: relative;
+}
+
+.speech-card::after {
+  content: '';
+  position: absolute;
+  top: 40px;
+  left: -8px;
+  width: 14px;
+  height: 14px;
+  background: var(--paper);
+  border-bottom: 2px solid var(--ink);
+  border-left: 2px solid var(--ink);
+  transform: rotate(45deg);
+}
+
+.speech-card[data-side='B']::after {
+  left: auto;
+  right: -8px;
+  transform: rotate(225deg);
+}
+
+.citation-mark {
+  position: relative;
+}
+
+.citation-mark::after {
+  content: '';
+  position: absolute;
+  inset: -8px -3px;
+}
+
+@media (pointer: coarse) {
+  .citation-mark {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+.debate-reveal {
+  animation: arrival 300ms ease-out both;
+}
+
+.thinking-dots i {
+  width: 5px;
+  height: 5px;
+  background: var(--ink);
+  animation: thinking 1.4s ease-in-out infinite;
+}
+
+.thinking-dots i:nth-child(2) {
+  animation-delay: 150ms;
+}
+.thinking-dots i:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+@keyframes arrival {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes thinking {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
