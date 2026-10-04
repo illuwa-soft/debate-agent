@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.cloudflare.json",
+  "compilerOptions": { "composite": false, "types": ["node"] },
+  "include": ["progress-adapter.types.ts"]
+}

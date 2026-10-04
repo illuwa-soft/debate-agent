@@ -11,31 +11,31 @@ VoiceBox is a high-contrast editorial design system for opinion blogs and cultur
 ### Brand Palette
 
 | Token     | Hex       | Role                                         |
-|-----------|-----------|-----------------------------------------------|
-| Primary   | `#0A0A0A` | Black — headings, primary UI, dominant tone    |
-| Secondary | `#EF4444` | Red — accent, emphasis, editorial highlights   |
-| Tertiary  | `#FAFAFA` | White — backgrounds, inverse text              |
+| --------- | --------- | -------------------------------------------- |
+| Primary   | `#0A0A0A` | Black — headings, primary UI, dominant tone  |
+| Secondary | `#EF4444` | Red — accent, emphasis, editorial highlights |
+| Tertiary  | `#FAFAFA` | White — backgrounds, inverse text            |
 
 ### Surface Palette
 
-| Token          | Hex       | Role                                    |
-|----------------|-----------|------------------------------------------|
-| Background     | `#FAFAFA` | Pure white page background               |
-| Surface        | `#F5F5F5` | Card backgrounds, aside blocks           |
-| Surface Raised | `#E5E5E5` | Hover backgrounds, pull-quote blocks     |
+| Token          | Hex       | Role                                 |
+| -------------- | --------- | ------------------------------------ |
+| Background     | `#FAFAFA` | Pure white page background           |
+| Surface        | `#F5F5F5` | Card backgrounds, aside blocks       |
+| Surface Raised | `#E5E5E5` | Hover backgrounds, pull-quote blocks |
 
 ### Content Palette
 
-| Token          | Hex       | Role                                  |
-|----------------|-----------|---------------------------------------|
-| Text Primary   | `#0A0A0A` | Headlines, body copy                  |
-| Text Secondary | `#525252` | Bylines, datelines, secondary prose   |
-| Text Tertiary  | `#A3A3A3` | Placeholders, disabled text           |
+| Token          | Hex       | Role                                |
+| -------------- | --------- | ----------------------------------- |
+| Text Primary   | `#0A0A0A` | Headlines, body copy                |
+| Text Secondary | `#525252` | Bylines, datelines, secondary prose |
+| Text Tertiary  | `#A3A3A3` | Placeholders, disabled text         |
 
 ### Border Palette
 
 | Token         | Hex       |
-|---------------|-----------|
+| ------------- | --------- |
 | Border Subtle | `#E5E5E5` |
 | Border Medium | `#D4D4D4` |
 | Border Strong | `#0A0A0A` |
@@ -43,7 +43,7 @@ VoiceBox is a high-contrast editorial design system for opinion blogs and cultur
 ### Semantic Colors
 
 | Token   | Hex       |
-|---------|-----------|
+| ------- | --------- |
 | Success | `#16A34A` |
 | Warning | `#CA8A04` |
 | Error   | `#EF4444` |
@@ -54,48 +54,48 @@ VoiceBox is a high-contrast editorial design system for opinion blogs and cultur
 ### Font Stack
 
 | Role             | Font                                                        |
-|------------------|-------------------------------------------------------------|
+| ---------------- | ----------------------------------------------------------- |
 | Display/Headings | Archivo Black, Impact, 'Arial Black', sans-serif            |
 | UI/Body          | Work Sans, -apple-system, 'Segoe UI', Helvetica, sans-serif |
 | Mono/Code        | Space Mono, 'Courier New', Consolas, monospace              |
 
 ### Type Scale
 
-| Level        | Font          | Size   | Weight | Line Height | Letter Spacing | Usage                         |
-|--------------|---------------|--------|--------|-------------|----------------|-------------------------------|
-| Display      | Archivo Black | 56px   | 400    | 1.05        | -0.03em        | Hero opinion headlines        |
-| Headline     | Archivo Black | 38px   | 400    | 1.1         | -0.02em        | Article titles                |
-| Subhead      | Archivo Black | 24px   | 400    | 1.2         | -0.01em        | Section breaks                |
-| Body Large   | Work Sans     | 20px   | 400    | 1.65        | 0              | Lede paragraphs, pull quotes  |
-| Body         | Work Sans     | 16px   | 400    | 1.7         | 0              | Default article text          |
-| Body Small   | Work Sans     | 14px   | 400    | 1.6         | 0              | Sidebar, related links        |
-| Caption      | Work Sans     | 12px   | 500    | 1.5         | 0.01em         | Photo credits, timestamps     |
-| Overline     | Work Sans     | 11px   | 700    | 1.4         | 0.12em         | Section labels, rubrics       |
-| Code         | Space Mono    | 14px   | 400    | 1.6         | 0              | Inline code, embeds           |
+| Level      | Font          | Size | Weight | Line Height | Letter Spacing | Usage                        |
+| ---------- | ------------- | ---- | ------ | ----------- | -------------- | ---------------------------- |
+| Display    | Archivo Black | 56px | 400    | 1.05        | -0.03em        | Hero opinion headlines       |
+| Headline   | Archivo Black | 38px | 400    | 1.1         | -0.02em        | Article titles               |
+| Subhead    | Archivo Black | 24px | 400    | 1.2         | -0.01em        | Section breaks               |
+| Body Large | Work Sans     | 20px | 400    | 1.65        | 0              | Lede paragraphs, pull quotes |
+| Body       | Work Sans     | 16px | 400    | 1.7         | 0              | Default article text         |
+| Body Small | Work Sans     | 14px | 400    | 1.6         | 0              | Sidebar, related links       |
+| Caption    | Work Sans     | 12px | 500    | 1.5         | 0.01em         | Photo credits, timestamps    |
+| Overline   | Work Sans     | 11px | 700    | 1.4         | 0.12em         | Section labels, rubrics      |
+| Code       | Space Mono    | 14px | 400    | 1.6         | 0              | Inline code, embeds          |
 
 ## Spacing
 
-| Property                    | Value   |
-|-----------------------------|---------|
-| Base unit                   | 8px     |
-| Scale                       | 4, 8, 16, 24, 32, 48, 64, 96 |
-| Component padding — small   | 8px     |
-| Component padding — medium  | 16px    |
-| Component padding — large   | 32px    |
-| Section spacing — mobile    | 48px    |
-| Section spacing — tablet    | 64px    |
-| Section spacing — desktop   | 96px    |
+| Property                   | Value                        |
+| -------------------------- | ---------------------------- |
+| Base unit                  | 8px                          |
+| Scale                      | 4, 8, 16, 24, 32, 48, 64, 96 |
+| Component padding — small  | 8px                          |
+| Component padding — medium | 16px                         |
+| Component padding — large  | 32px                         |
+| Section spacing — mobile   | 48px                         |
+| Section spacing — tablet   | 64px                         |
+| Section spacing — desktop  | 96px                         |
 
 ## Border Radius
 
-| Token  | Value | Usage                               |
-|--------|-------|-------------------------------------|
-| None   | 0px   | All elements — default              |
-| Small  | 0px   | Not used                            |
-| Medium | 0px   | Not used                            |
-| Large  | 0px   | Not used                            |
-| XL     | 0px   | Not used                            |
-| Full   | 9999px| Author avatar thumbnails only       |
+| Token  | Value  | Usage                         |
+| ------ | ------ | ----------------------------- |
+| None   | 0px    | All elements — default        |
+| Small  | 0px    | Not used                      |
+| Medium | 0px    | Not used                      |
+| Large  | 0px    | Not used                      |
+| XL     | 0px    | Not used                      |
+| Full   | 9999px | Author avatar thumbnails only |
 
 Sharp, square edges are mandatory across every component. The magazine aesthetic demands geometric precision.
 
@@ -103,12 +103,12 @@ Sharp, square edges are mandatory across every component. The magazine aesthetic
 
 **Philosophy:** VoiceBox is completely flat with borders. Hierarchy comes from weight, scale, and black-white contrast — never from elevation.
 
-| Level   | CSS Value | Usage                            |
-|---------|-----------|----------------------------------|
-| Subtle  | `none`    | —                                |
-| Medium  | `none`    | —                                |
-| Large   | `none`    | —                                |
-| Overlay | `none`    | —                                |
+| Level   | CSS Value | Usage |
+| ------- | --------- | ----- |
+| Subtle  | `none`    | —     |
+| Medium  | `none`    | —     |
+| Large   | `none`    | —     |
+| Overlay | `none`    | —     |
 
 **Special — Focus Ring:** `0 0 0 2px #FAFAFA, 0 0 0 4px #0A0A0A` — stark black focus indicator.
 
@@ -119,6 +119,7 @@ Sharp, square edges are mandatory across every component. The magazine aesthetic
 ### Buttons
 
 **Primary**
+
 - Background: `#0A0A0A`
 - Text: `#FAFAFA`
 - Border: `2px solid #0A0A0A`
@@ -130,6 +131,7 @@ Sharp, square edges are mandatory across every component. The magazine aesthetic
 - Active: Background `#DC2626`, border `#DC2626`
 
 **Secondary**
+
 - Background: transparent
 - Text: `#0A0A0A`
 - Border: `2px solid #0A0A0A`
@@ -141,6 +143,7 @@ Sharp, square edges are mandatory across every component. The magazine aesthetic
 - Active: Background `#262626`
 
 **Ghost**
+
 - Background: transparent
 - Text: `#0A0A0A`
 - Border: none
@@ -152,6 +155,7 @@ Sharp, square edges are mandatory across every component. The magazine aesthetic
 - Active: text `#DC2626`
 
 **Destructive**
+
 - Background: `#EF4444`
 - Text: `#FAFAFA`
 - Border: `2px solid #EF4444`
@@ -169,6 +173,7 @@ Sharp, square edges are mandatory across every component. The magazine aesthetic
 ### Cards
 
 **Default**
+
 - Background: `#FAFAFA`
 - Border: `2px solid #E5E5E5`
 - Radius: 0px
@@ -177,6 +182,7 @@ Sharp, square edges are mandatory across every component. The magazine aesthetic
 - Hover: Border `#0A0A0A`
 
 **Elevated**
+
 - Background: `#FAFAFA`
 - Border-top: `4px solid #EF4444`
 - Border-left/right/bottom: `2px solid #E5E5E5`
@@ -187,6 +193,7 @@ Sharp, square edges are mandatory across every component. The magazine aesthetic
 ### Inputs
 
 **Text Input**
+
 - Height: 44px
 - Background: `#FAFAFA`
 - Border: `2px solid #D4D4D4`
@@ -206,6 +213,7 @@ Sharp, square edges are mandatory across every component. The magazine aesthetic
 ### Chips
 
 **Filter Chip**
+
 - Background: transparent
 - Border: `2px solid #D4D4D4`
 - Radius: 0px
@@ -216,6 +224,7 @@ Sharp, square edges are mandatory across every component. The magazine aesthetic
 - Selected: Background `#0A0A0A`, text `#FAFAFA`, border `#0A0A0A`
 
 **Status Chip**
+
 - Padding: 4px 12px
 - Font: Work Sans, 11px, weight 700, uppercase
 - Letter spacing: 0.06em
@@ -227,6 +236,7 @@ Sharp, square edges are mandatory across every component. The magazine aesthetic
 ### Lists
 
 **Default List Item**
+
 - Padding: 14px 0
 - Border bottom: `1px solid #E5E5E5`
 - Font: Work Sans, 16px, weight 400
