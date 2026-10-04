@@ -48,6 +48,23 @@ CLI 대화는 로컬 SQLite에, HTTP 대화는 Cloudflare Durable Object에 저�
 
 ## 검사와 배포
 
+ESLint는 TypeScript·React Hooks 규칙을 검사하고, Prettier는 포맷을 담당합니다.
+TypeScript 코드에는 위키의 코드 스타일 규칙도 적용합니다: `interface` 대신
+`type` 사용, 삼항연산자·`switch`·`else`·IIFE 금지, 중첩 깊이 최대 2단계,
+`return`·`if`·함수 선언 주변 빈줄, 변수 이름 가림 금지입니다.
+포맷 기준은 세미콜론 생략, 작은따옴표, 공백 2칸, LF입니다.
+VSCode에서는 권장 확장을 설치하면 저장 시 같은 프로젝트 설정을 사용합니다.
+
+```bash
+pnpm lint:check
+pnpm lint          # 자동 수정
+pnpm format:check
+pnpm format        # 포맷 적용
+```
+
+ESLint 캐시는 `node_modules/.cache/eslint`에 저장됩니다.
+생성 파일과 빌드 산출물은 검사·포맷 대상에서 제외합니다.
+
 ```bash
 pnpm typecheck
 pnpm build

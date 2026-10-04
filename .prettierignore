@@ -1,0 +1,15 @@
+node_modules/
+build/
+dist/
+coverage/
+.react-router/
+.wrangler/
+.mf/
+.agents/
+.serena/
+.idea/
+**/*.d.ts
+**/*.d.mts
+**/*.d.cts
+*.tsbuildinfo
+pnpm-lock.yaml
