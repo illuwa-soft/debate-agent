@@ -5,7 +5,8 @@
 더 알아야 할 조건을 함께 정리합니다. 승패를 가리거나 선택을 강요하지 않습니다.
 
 Flue + Hono + React Router로 구성한 Cloudflare Workers 앱입니다.
-모델은 `workers/providers/illuwa.ts`에 등록된 `illuwa/mix`를 사용합니다.
+모델은 `workers/providers/illuwa.ts`에 등록된 `illuwa/dynamic/mix`를 사용합니다.
+Workers의 `AI` 바인딩으로 AI Gateway `default`의 동적 라우트 `dynamic/mix`를 호출합니다.
 개인적인 고민은 기본적으로 외부 검색 없이 살펴보고, 자료 요청이나 객관적인 사실
 확인이 필요한 경우에 웹 검색을 사용합니다. 참고한 자료는 조언 옆 `[숫자]`에서 확인합니다.
 
@@ -17,7 +18,12 @@ Node.js 22.19 이상과 pnpm을 사용합니다.
 pnpm install
 ```
 
-프로젝트 루트 `.env`에 `LLM_API_KEY`와 웹 검색용 `DDGS_KEY`를 설정합니다. 변수 이름은 `.env.example`을 참고하세요.
+프로젝트 루트 `.env`에 웹 검색용 `DDGS_KEY`와 익명 식별용 `VISITOR_ID_SECRET`(최소 32자의 무작위 값)을 설정합니다. 변수 이름은 `.env.example`을 참고하세요.
+AI 호출용 API 키나 계정 ID는 필요하지 않습니다. Worker와 같은 계정의 AI Gateway
+`default`에 `mix` 동적 라우트를 구성하고, 라우트가 사용할 BYOK 또는 통합 결제를 설정해야 합니다.
+로컬 개발에서도 AI 바인딩 호출은 실제 Cloudflare 서비스에 전달되므로 로그인과 사용 요금에 주의하세요.
+익명 브라우저별로 최근 1시간에 새 상담 2건을 접수하며, 상담 내부의 모델·도구·폴백 호출은
+추가 차감하지 않습니다. 한도 초과 시 접수 단계에서 429와 재이용 가능 시각을 안내합니다.
 키는 서버에서만 사용됩니다. Cloudflare 개발 서버는 `.dev.vars`가 있으면 `.env` 대신 그 파일을 사용합니다.
 
 ```bash
@@ -38,6 +44,7 @@ pnpm dev
 - [FE 진행 데이터와 오류 추적](docs/debate-observability.md)
 - [범용 진행 보고기](docs/progress-reporter.md)
 - [런타임 로그](docs/runtime-telemetry.md)
+- [익명 사용자 식별과 Gateway 메타데이터](docs/anonymous-identity.md)
 
 ```bash
 pnpm test
@@ -60,13 +67,8 @@ curl 'http://localhost:5173/agents/debate/debate-1?view=history'
 POST는 메시지 접수 시 `202`를 반환합니다. 모델 응답은 비동기로 생성되므로,
 완료된 응답은 잠시 후 history에서 확인할 수 있습니다.
 
-CLI에서도 동일한 에이전트와 제공자를 실행할 수 있습니다.
-
-```bash
-pnpm exec flue run workers/agents/debate.ts --message "안녕! 짧게 인사해 줘."
-```
-
-CLI 대화는 로컬 SQLite에, HTTP 대화는 Cloudflare Durable Object에 저장됩니다.
+AI 제공자는 Workers의 `AI` 바인딩이 필요하므로 일반 Node.js의 `flue run` 대신
+`pnpm dev`의 HTTP API를 사용합니다. HTTP 대화는 Cloudflare Durable Object에 저장됩니다.
 
 ## 검사와 배포
 
@@ -95,9 +97,9 @@ pnpm preview
 
 `flue.config.ts`가 HTTP 앱 경로와 에이전트 탐색 경로를 지정합니다.
 `flueWorkerConfig()`는 Worker 진입점과 Durable Object 바인딩을 생성하고,
-`wrangler.jsonc`는 `FlueDebateAgent`의 SQLite 마이그레이션을 선언합니다.
+`wrangler.jsonc`는 `FlueDebateAgent`와 상담 접수 한도용 `ConsultationQuota`의 SQLite 마이그레이션을 선언합니다.
 
-루트 `.env`에 `LLM_API_KEY`와 `DDGS_KEY`를 설정한 뒤 배포합니다.
+루트 `.env`에 `DDGS_KEY`와 `VISITOR_ID_SECRET`을 설정한 뒤 배포합니다. 기존 `LLM_API_KEY`는 더 이상 사용하지 않으므로 `.env`에서 제거할 수 있습니다.
 `pnpm deploy`는 빌드 후 `wrangler deploy --secrets-file .env`를 실행하여
 코드와 시크릿을 함께 배포합니다. 새 Worker의 최초 배포에도 같은 명령을 사용합니다.
 이후 배포에서도 `.env`에 있는 값으로 해당 시크릿을 갱신합니다.
@@ -109,6 +111,5 @@ pnpm deploy
 Worker가 생성된 뒤 시크릿 하나만 변경하려면 다음 명령을 사용할 수 있습니다.
 
 ```bash
-pnpm exec wrangler secret put LLM_API_KEY
 pnpm exec wrangler secret put DDGS_KEY
 ```

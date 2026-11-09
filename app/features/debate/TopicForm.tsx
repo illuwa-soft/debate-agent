@@ -138,21 +138,38 @@ export function TopicForm() {
 /** 오류는 작성된 논거와 함께 남깁니다. / Keeps completed arguments visible alongside a failure. */
 export function DebateError() {
   const error = useDebateStore((state) => state.error)
+  const quotaRetryAt = useDebateStore((state) => state.quotaRetryAt)
 
   if (!error) return null
+  let heading = '이야기가 잠시 멈췄어요.'
+  let description =
+    '조언을 준비하는 중 문제가 생겼어요. 지금까지 도착한 이야기는 그대로 남겨둘게요.'
+
+  if (quotaRetryAt) {
+    heading = '이번 시간의 상담을 모두 이용했어요.'
+    description =
+      '최근 1시간 동안 상담 2건까지 이용할 수 있어요. 작성한 고민은 그대로 남겨둘게요.'
+  }
 
   return (
     <div
       role="alert"
       className="mt-6 border-2 border-neutral-950 bg-neutral-100 p-5"
     >
-      <p className="text-base font-bold">이야기가 잠시 멈췄어요.</p>
+      <p className="text-base font-bold">{heading}</p>
       <p className="mt-2 break-words text-sm leading-relaxed text-neutral-600">
-        조언을 준비하는 중 문제가 생겼어요. 지금까지 도착한 이야기는 그대로
-        남겨둘게요.
+        {description}
       </p>
       <p className="mt-3 text-xs text-neutral-500">
-        잠시 후 다시 이야기를 나눠주세요.
+        {quotaRetryAt && (
+          <>
+            <time dateTime={quotaRetryAt}>
+              {new Date(quotaRetryAt).toLocaleString('ko-KR')}
+            </time>
+            부터 다시 상담할 수 있어요.
+          </>
+        )}
+        {!quotaRetryAt && '잠시 후 다시 이야기를 나눠주세요.'}
       </p>
     </div>
   )

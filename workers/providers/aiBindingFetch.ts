@@ -1,0 +1,46 @@
+import type { GatewayMetadata } from '../identity/gatewayMetadata.ts'
+
+type RunModel = (
+  modelId: string,
+  inputs: Record<string, unknown>,
+  options: {
+    gateway: { id: string; metadata: GatewayMetadata }
+    returnRawResponse: true
+  },
+) => Promise<unknown>
+
+// Keep the SDK's request/stream handling while using the authenticated AI binding.
+export function createAiBindingFetch(
+  run: RunModel,
+  metadata: () => GatewayMetadata,
+): typeof fetch {
+  return async (input, init) => {
+    const request = new Request(input, init)
+    request.signal.throwIfAborted()
+    const payload: unknown = await request.json()
+
+    if (!payload || typeof payload !== 'object' || !('model' in payload)) {
+      throw new Error(
+        'AI binding requires a chat completion request with a model',
+      )
+    }
+
+    const { model: modelId, ...inputs } = payload
+
+    if (modelId !== 'dynamic/mix') {
+      throw new Error('AI binding only supports dynamic/mix')
+    }
+
+    const response = await run(modelId, inputs, {
+      gateway: { id: 'default', metadata: metadata() },
+      returnRawResponse: true,
+    })
+    request.signal.throwIfAborted()
+
+    if (!(response instanceof Response)) {
+      throw new Error('AI binding did not return a raw response')
+    }
+
+    return response
+  }
+}

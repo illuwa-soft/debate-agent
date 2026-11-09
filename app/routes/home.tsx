@@ -1,4 +1,6 @@
 import type { Route } from './+types/home'
+import { data } from 'react-router'
+import { visitorResponseHeaders } from '../visitor.server'
 import { DebateProvider } from '../features/debate/DebateProvider'
 import { ArenaHeader, ArenaFooter } from '../features/debate/ArenaEditorial'
 import { TopicForm, DebateError } from '../features/debate/TopicForm'
@@ -18,8 +20,17 @@ export function meta() {
 }
 
 /** 서버와 브라우저가 동일한 대화 ID로 시작합니다. / Keeps conversation identity stable across hydration. */
-export function loader() {
-  return { conversationId: crypto.randomUUID() }
+export async function loader({ request }: Route.LoaderArgs) {
+  return data(
+    { conversationId: crypto.randomUUID() },
+    {
+      headers: await visitorResponseHeaders(request),
+    },
+  )
+}
+
+export function headers({ loaderHeaders }: Route.HeadersArgs) {
+  return loaderHeaders
 }
 
 /** 라우트는 배치만 소유합니다. / Composes the page; feature components select their own state. */

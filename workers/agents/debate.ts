@@ -1,12 +1,18 @@
 'use agent'
 
-import { useMcpConnection, useModel } from '@flue/runtime'
+import { useInitialData, useMcpConnection, useModel } from '@flue/runtime'
+import { getCloudflareContext } from '@flue/runtime/cloudflare'
+import {
+  bindGatewayMetadata,
+  GatewayMetadataSchema,
+} from '../identity/gatewayMetadata'
 import '../providers/illuwa'
 import { webSearch } from '../mcps/webSearch.ts'
 import { debateDelegationInstructions, useDebate } from './delegation.ts'
 
 export function Debate() {
-  useModel('illuwa/mix')
+  bindGatewayMetadata(getCloudflareContext().storage.sql, useInitialData())
+  useModel('illuwa/dynamic/mix')
   useMcpConnection(webSearch)
   useDebate()
 
@@ -15,3 +21,5 @@ export function Debate() {
 사용자가 말하지 않은 감정·상황을 사실로 단정하지 않고, 선택권을 존중한다.
 ${debateDelegationInstructions}`
 }
+
+Debate.initialData = GatewayMetadataSchema

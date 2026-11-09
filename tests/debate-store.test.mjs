@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { createDebateStore } from '../app/features/debate/debate-store.ts'
 import { deriveDebateView } from '../app/features/debate/debate-view.ts'
 import { completedParts, messages, settled } from './fixtures/debate-ui.mjs'
+import { consultationRetryAt } from '../app/features/debate/consultation-error.ts'
 
 test('route stores isolate drafts, sources, and sessions across SSR requests', () => {
   const first = createDebateStore('first')
@@ -65,4 +66,38 @@ test('failed send preserves the draft and a stale bridge cleanup cannot disconne
   assert.equal(store.getState().busy, false)
   assert.equal(store.getState().board.phase, 'error')
   assert.equal(store.getState().error, '네트워크 오류')
+})
+
+test('quota admission preserves retry time and editable draft without treating supplier 429 as consultation limit', async () => {
+  const retryAt = '2026-11-10T01:00:00.000Z'
+  const cause = Object.assign(new Error('quota'), {
+    status: 429,
+    body: { error: { code: 'consultation_limit', retryAt } },
+  })
+  const store = createDebateStore('current')
+  store.getState().connect(async () => {
+    throw cause
+  })
+  store.getState().setInput('보존할 고민')
+  await store.getState().submit()
+  assert.equal(store.getState().quotaRetryAt, retryAt)
+  assert.equal(store.getState().startedAt, undefined)
+  assert.equal(store.getState().input, '보존할 고민')
+  assert.equal(store.getState().busy, false)
+  assert.equal(
+    consultationRetryAt({
+      status: 429,
+      body: { error: { code: 'model_cooldown', retryAt } },
+    }),
+    undefined,
+  )
+  assert.equal(
+    consultationRetryAt({
+      status: 429,
+      body: { error: { code: 'consultation_limit', retryAt: 'bad' } },
+    }),
+    undefined,
+  )
+  store.getState().restart()
+  assert.equal(store.getState().quotaRetryAt, undefined)
 })

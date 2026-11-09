@@ -1,5 +1,6 @@
 import { createStore } from 'zustand/vanilla'
 import { deriveDebateView, type ArenaView } from './debate-view.ts'
+import { consultationRetryAt } from './consultation-error.ts'
 
 type Sender = (message: string) => Promise<unknown>
 type LiveSnapshot = {
@@ -16,6 +17,7 @@ type LocalState = {
   selection?: { runId: string; sourceId: string }
   pending: boolean
   submitError?: string
+  quotaRetryAt?: string
   transportError?: string
   status: string
   view: ArenaView
@@ -122,6 +124,7 @@ export function createDebateStore(conversationId: string) {
         sender: undefined,
         error: undefined,
         submitError: undefined,
+        quotaRetryAt: undefined,
         transportError: undefined,
       })
     },
@@ -145,6 +148,7 @@ export function createDebateStore(conversationId: string) {
           startedAt: Date.now(),
           selection: undefined,
           submitError: undefined,
+          quotaRetryAt: undefined,
           pending: true,
         }),
       )
@@ -152,10 +156,16 @@ export function createDebateStore(conversationId: string) {
         await current.sender(topic)
         set((state) => reconcile(state, { pending: false }))
       } catch (cause) {
+        const quotaRetryAt = consultationRetryAt(cause)
         const message = submissionError(cause)
-        set((state) =>
-          reconcile(state, { pending: false, submitError: message }),
-        )
+        const patch: Partial<LocalState> = {
+          pending: false,
+          submitError: message,
+          quotaRetryAt,
+        }
+
+        if (quotaRetryAt) patch.startedAt = undefined
+        set((state) => reconcile(state, patch))
       }
     },
   }))
