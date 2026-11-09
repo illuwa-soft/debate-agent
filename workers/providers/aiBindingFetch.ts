@@ -1,4 +1,5 @@
 import type { GatewayMetadata } from '../identity/gatewayMetadata.ts'
+import { isGatewayPolicyBlock, policyBlockResponse } from './gatewayPolicy.ts'
 
 type RunModel = (
   modelId: string,
@@ -31,14 +32,31 @@ export function createAiBindingFetch(
       throw new Error('AI binding only supports dynamic/mix')
     }
 
-    const response = await run(modelId, inputs, {
-      gateway: { id: 'default', metadata: metadata() },
-      returnRawResponse: true,
-    })
+    let response: unknown
+    try {
+      response = await run(modelId, inputs, {
+        gateway: { id: 'default', metadata: metadata() },
+        returnRawResponse: true,
+      })
+    } catch (error) {
+      request.signal.throwIfAborted()
+
+      if (isGatewayPolicyBlock(error)) return policyBlockResponse()
+      throw error
+    }
     request.signal.throwIfAborted()
 
     if (!(response instanceof Response)) {
       throw new Error('AI binding did not return a raw response')
+    }
+
+    if (!response.ok) {
+      const error = await response
+        .clone()
+        .json()
+        .catch(() => undefined)
+
+      if (isGatewayPolicyBlock(error)) return policyBlockResponse()
     }
 
     return response

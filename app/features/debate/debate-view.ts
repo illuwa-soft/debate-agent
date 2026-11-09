@@ -13,6 +13,10 @@ import {
 } from '../../../workers/agents/contracts.ts'
 import { readDebateView } from '../../../workers/agents/debateView.ts'
 import { hasSearchErrors, moderatorWork } from './moderator-work.ts'
+import {
+  isGatewayPolicyBlock,
+  SERVICE_POLICY_MESSAGE,
+} from '../../../workers/providers/gatewayPolicy.ts'
 
 export type Finding = FindingResult['finding']
 export type Evidence = DebateTask['evidence']
@@ -200,6 +204,13 @@ export function deriveDebateView(
   if (current.settlement?.outcome === 'failed')
     board.failure ??=
       '연결 또는 에이전트 실행이 실패했습니다. 잠시 후 새 토론을 시작해 주세요.'
+
+  if (
+    isGatewayPolicyBlock(board.failure) ||
+    (current.settlement?.outcome === 'failed' &&
+      isGatewayPolicyBlock(current.settlement.error))
+  )
+    board.failure = SERVICE_POLICY_MESSAGE
 
   if (current.settlement?.outcome === 'aborted')
     board.failure ??= '토론 실행이 중단되었습니다.'

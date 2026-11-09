@@ -82,6 +82,15 @@ Gateway 429 응답의 상태·본문·`Retry-After`는 보존한다. 공급자 `
 익명 사용자 한도 초과로 임의 변환하지 않는다. Flue의 비동기 실행 오류는 기존 오류 상태와
 FE의 `DebateError`(`role="alert"`) 경로를 사용한다. POST의 202 접수가 이후 모델 성공을 의미하지는 않는다.
 
+Gateway 가드레일의 입력 차단 `2016`과 응답 차단 `2017`은 공통 오류
+`service_policy_blocked`로 변환한다. AI 바인딩의 예외와 JSON 오류 응답을 모두 처리하고,
+모델 SDK에는 재시도하지 않는 HTTP 403 오류로 전달한다. Flue 종료 오류·하위 작업 실패에도
+정책 차단 안내가 유지되며 FE에는 **“서비스 안전 정책에 따라 이 요청에 답변할 수 없어요.”**만
+표시한다. 원본 오류·세부 차단 분류는 노출하지 않고, “잠시 후 다시 시도” 안내도 표시하지 않는다.
+일반 403·공급자 429·정치 관련 입력 단어만으로 정책 차단을 추정하지 않는다.
+Gateway의 실제 차단 규칙과 이미 접수된 상담의 횟수 집계 정책은 변경하지 않는다.
+차단 코드 출처: [Cloudflare Guardrails 오류 처리](https://developers.cloudflare.com/ai-gateway/features/guardrails/set-up-guardrail/#error-handling-and-blocked-requests).
+
 ### 운영 전환 순서
 
 1. `cloudflare.ts`의 추가 DO export, `CONSULTATION_QUOTA` 바인딩과 `v2` SQLite 마이그레이션을 포함해 앱을 배포한다.
