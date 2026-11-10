@@ -50,7 +50,12 @@ export function createAiBindingFetch(
       throw new Error('AI binding did not return a raw response')
     }
 
-    if (!response.ok) {
+    // 바인딩의 HTTP 성공 응답도 JSON 본문의 차단 신호를 확인합니다.
+    // Check JSON error envelopes even when the binding reports HTTP success.
+    if (
+      !response.ok ||
+      response.headers.get('content-type')?.includes('application/json')
+    ) {
       const error = await response
         .clone()
         .json()

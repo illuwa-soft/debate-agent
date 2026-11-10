@@ -6,13 +6,22 @@ export const SERVICE_POLICY_CODE = 'service_policy_blocked'
 export function isGatewayPolicyBlock(error: unknown, depth = 0): boolean {
   if (depth > 4 || !error) return false
 
-  if (typeof error === 'string')
-    return (
+  if (typeof error === 'string') {
+    if (
       error.includes(SERVICE_POLICY_MESSAGE) ||
+      /\bservice_policy_blocked\b/.test(error) ||
       /\b(?:Prompt|Response) blocked due to security configurations\b/.test(
         error,
       )
     )
+      return true
+
+    try {
+      return isGatewayPolicyBlock(JSON.parse(error), depth + 1)
+    } catch {
+      return false
+    }
+  }
 
   if (typeof error !== 'object') return false
 

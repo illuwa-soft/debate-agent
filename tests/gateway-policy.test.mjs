@@ -30,6 +30,9 @@ test('only documented policy signals are classified, never generic status codes,
     new Error('AI_ERROR: 2016: Prompt blocked due to security configurations'),
     new Error('Response blocked due to security configurations'),
     { cause: { code: SERVICE_POLICY_CODE } },
+    `403 ${SERVICE_POLICY_CODE}`,
+    JSON.stringify({ errors: [{ code: 2016 }] }),
+    JSON.stringify({ error: { code: '2017' } }),
   ])
     assert.equal(isGatewayPolicyBlock(error), true)
   for (const error of [
@@ -38,6 +41,8 @@ test('only documented policy signals are classified, never generic status codes,
     { status: 429, code: 'model_cooldown' },
     '2016년 정치·선거 관련 질문',
     new Error('Gateway guardrails are temporarily unavailable'),
+    JSON.stringify({ status: 403, message: 'Forbidden' }),
+    JSON.stringify({ year: 2016 }),
     null,
   ])
     assert.equal(isGatewayPolicyBlock(error), false)
@@ -46,7 +51,7 @@ test('only documented policy signals are classified, never generic status codes,
   assert.equal(isGatewayPolicyBlock(cycle), false)
 })
 
-test('thrown AI binding errors and raw JSON rejections normalize to the same safe, non-retryable response', async () => {
+test('thrown errors and JSON rejections, including HTTP success envelopes, normalize to a non-retryable response', async () => {
   for (const code of [2016, 2017]) {
     for (const run of [
       async () => {
@@ -59,6 +64,8 @@ test('thrown AI binding errors and raw JSON rejections normalize to the same saf
           { errors: [{ code, message: 'provider details must not leak' }] },
           { status: 400 },
         ),
+      async () =>
+        Response.json({ errors: [{ code, message: 'provider details' }] }),
     ]) {
       const bindingFetch = createAiBindingFetch(run, () => metadata)
       const response = await bindingFetch(request())
@@ -72,6 +79,58 @@ test('thrown AI binding errors and raw JSON rejections normalize to the same saf
       })
     }
   }
+})
+
+test('successful JSON payloads and streaming responses pass through unchanged', async () => {
+  for (const original of [
+    Response.json({ choices: [{ message: { content: 'OK' } }] }),
+    new Response('data: [DONE]\n\n', {
+      headers: { 'Content-Type': 'text/event-stream' },
+    }),
+  ]) {
+    const bindingFetch = createAiBindingFetch(
+      async () => original,
+      () => metadata,
+    )
+    assert.equal(await bindingFetch(request()), original)
+    assert.equal(original.bodyUsed, false)
+  }
+})
+
+test('HTTP-success policy errors reach the real SDK and UI without losing the rejection reason', async () => {
+  let calls = 0
+  const bindingFetch = createAiBindingFetch(
+    async () => {
+      calls++
+      return Response.json({ errors: [{ code: 2017 }] })
+    },
+    () => metadata,
+  )
+  const registry = createModels({
+    authContext: { env: async () => undefined, fileExists: async () => false },
+  })
+  registry.setProvider(createAiBindingProvider(bindingFetch))
+  const result = await registry.completeSimple(
+    registry.getModel('illuwa', 'dynamic/mix'),
+    { messages: [{ role: 'user', content: 'test', timestamp: Date.now() }] },
+  )
+  assert.equal(result.stopReason, 'error')
+  assert.ok(result.errorMessage.includes(SERVICE_POLICY_MESSAGE))
+  assert.equal(calls, 1)
+  const view = deriveDebateView(messages([]), [
+    {
+      submissionId: 'submission-1',
+      outcome: 'failed',
+      error: { type: 'operation_failed', message: result.errorMessage },
+    },
+  ])
+  const store = createDebateStore('current')
+  store.getState().sync({ conversationId: 'current', view, status: 'idle' })
+  assert.deepEqual(debateErrorCopy(store.getState().error), {
+    heading: '상담을 진행할 수 없어요.',
+    description: SERVICE_POLICY_MESSAGE,
+    retry: false,
+  })
 })
 
 test('unrelated 403s and supplier failures keep their original response and are not labeled as policy blocks', async () => {
