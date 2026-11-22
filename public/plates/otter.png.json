@@ -5,7 +5,5 @@
   "model": "gpt-image-2.5-flare",
   "background": "transparent",
   "outputFormat": "png",
-  "refs": [
-    ".impeccable/build/plates-src/otter-crop.png"
-  ]
+  "refs": [".impeccable/build/plates-src/otter-crop.png"]
 }
