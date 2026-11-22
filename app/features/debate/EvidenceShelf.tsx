@@ -1,38 +1,37 @@
 import { useDebateStore } from './debate-context'
 import { sourceDomain } from './debate-view'
 
-/** 검색 출처 목록이 직접 패널 액션을 호출합니다. / Opens sources directly from the shared evidence shelf. */
-export function EvidenceShelf() {
+/** 참고 자료를 같은 크기의 칸으로 모읍니다. / Collects sources as equal cells. */
+export const EvidenceShelf = () => {
   const sources = useDebateStore((state) => state.view.sources)
   const openSource = useDebateStore((state) => state.openSource)
 
-  if (!sources.length) return null
+  if (!sources.length) {
+    return null
+  }
 
   return (
-    <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 border-y border-neutral-300 py-4 text-xs">
-      <span className="font-mono font-bold tracking-wider">
-        참고한 이야기 / {sources.length}
-      </span>
-      {sources.slice(0, 3).map((source) => (
-        <button
-          type="button"
-          key={source.id}
-          onClick={() => openSource(source.id)}
-          className="min-h-8 cursor-pointer border-b border-neutral-400 hover:border-neutral-950"
-        >
-          <span className="mr-2 font-mono">[{source.number}]</span>
-          {sourceDomain(source.url)} <span aria-hidden="true">↗</span>
-        </button>
-      ))}
-      {sources.length > 3 && (
-        <button
-          type="button"
-          onClick={() => openSource(sources[0].id)}
-          className="ml-auto min-h-8 cursor-pointer font-bold underline underline-offset-4"
-        >
-          전체 {sources.length}개 보기 ↗
-        </button>
-      )}
-    </div>
+    <section aria-label="참고한 자료" className="mx-[3.9cqw] mt-[4.8cqw]">
+      <h2 className="text-[max(13px,3.1cqw)] font-bold text-ink">
+        참고한 자료 {sources.length}개
+      </h2>
+      <ul className="mt-[2cqw] grid grid-cols-2 gap-[1.6cqw]">
+        {sources.map((source) => (
+          <li key={source.id}>
+            <button
+              type="button"
+              onClick={() => openSource(source.id)}
+              aria-haspopup="dialog"
+              className="flex min-h-11 w-full cursor-pointer items-center gap-[1.6cqw] rounded-[1.6cqw] bg-black/[0.04] px-[2.6cqw] py-[2cqw] text-left text-[max(13px,3.2cqw)] text-ink transition-colors hover:bg-route hover:text-white"
+            >
+              <span className="font-bold">[{source.number}]</span>
+              <span className="min-w-0 truncate">
+                {sourceDomain(source.url)}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

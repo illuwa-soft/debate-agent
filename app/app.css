@@ -1,57 +1,254 @@
 @import 'tailwindcss' source('.');
+@import '@fontsource/gothic-a1/400.css';
+@import '@fontsource/gothic-a1/700.css';
+@import '@fontsource/gothic-a1/800.css';
+@import '@fontsource/do-hyeon/400.css';
 
 @theme {
-  --font-sans: 'Work Sans', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
-  --font-display: 'Archivo Black', 'Noto Sans KR', 'Arial Black', sans-serif;
-  --font-mono: 'Space Mono', 'Noto Sans KR', monospace;
+  --font-sans: 'Gothic A1', 'Apple SD Gothic Neo', sans-serif;
+  --font-led: 'Do Hyeon', 'Gothic A1', sans-serif;
+
+  --color-night: #0d141a;
+  --color-led: #ffb21a;
+  --color-led-dim: #6b4a0b;
+  --color-board: #0a0b0d;
+  --color-board-row: #121317;
+  --color-box: #f8f8f6;
+  --color-ink: #141414;
+  --color-ink-soft: #5d5d58;
+  --color-slip: #fbfaf6;
+  --color-tape: #e9e4d6;
+  --color-route: #2c74ed;
+  --color-route-soft: #8aa7d5;
+  --color-panel-a: #eaf2fb;
+  --color-tag-a: #2f6fe4;
+  --color-stance-a: #0a2d6b;
+  --color-panel-b: #ecf6f0;
+  --color-tag-b: #2f7f50;
+  --color-stance-b: #1f6644;
+  --color-note: #fcf7da;
+  --color-note-edge: #f1cf45;
+  --color-numeral: #f6c10a;
+  --color-amber: #ffb21a;
+  --color-amber-deep: #e89a00;
+  --color-alert: #b3261e;
 }
 
 :root {
-  --paper: #fafafa;
-  --ink: #0a0a0a;
-  --accent: #ef4444;
-  color-scheme: light;
+  color-scheme: dark;
+  accent-color: var(--color-amber);
 }
 
 html,
 body {
-  background: var(--paper);
-  color: var(--ink);
+  background-color: var(--color-night);
+  color: var(--color-ink);
   word-break: keep-all;
   overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }
 
 ::selection {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--color-led);
+  color: var(--color-ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 4px;
+  outline: 3px solid var(--color-route);
+  outline-offset: 3px;
 }
 
-.speech-card {
+* {
+  scrollbar-color: #2a3540 transparent;
+}
+
+/* 비 오는 밤 정류장: 장면과 기둥이 같은 비율로 함께 스크롤됩니다.
+   지붕(위 0.9W)은 한 번, 유리·빗물 반사는 세로 반복, 레일·바닥(아래 0.3W)은 맨 아래.
+   The scene and the column scroll as one; the shelter stretches with the lightbox. */
+.station {
+  --col: min(720px, max(57.13vw, min(100vw - 24px, 560px)));
+  --scene-w: max(100vw, calc(var(--col) / 0.5713));
+  /* 시안처럼 기둥을 그림의 18% 지점에: 여유가 있을 때만 왼쪽으로 / Sit the column at 18% of the scene, as the comp does */
+  --shift: min(
+    calc(var(--scene-w) * 0.034),
+    max(0px, calc((100vw - var(--col)) / 2 - 12px))
+  );
   position: relative;
+  min-height: max(100dvh, calc(var(--scene-w) * 1.5));
+  overflow-x: clip;
+  background-color: var(--color-night);
 }
 
-.speech-card::after {
+.station-scene {
+  position: absolute;
+  inset-block: 0;
+  left: calc(50% - var(--shift) - var(--scene-w) * 0.466);
+  width: var(--scene-w);
+  pointer-events: none;
+  background-image:
+    url('/plates/scene-top.webp'), url('/plates/scene-bottom.webp'),
+    url('/plates/scene-mid.webp');
+  background-size: 100% auto;
+  background-repeat: no-repeat, no-repeat, repeat-y;
+  background-position:
+    0 0,
+    0 100%,
+    0 calc(var(--scene-w) * 0.9);
+}
+
+/* 데스크톱: 정류장 전체가 화면 높이에 맞게 들어오고, 좌우는 같은 장면을 흐리게 깔아 채웁니다.
+   Desktop fits the whole shelter to the viewport height; the sides carry a blurred copy of the scene. */
+@media (min-width: 768px) and (min-aspect-ratio: 3/4) {
+  .station {
+    --scene-w: calc(100dvh / 1.5);
+    --col: calc(var(--scene-w) * 0.5713);
+    --shift: 0px;
+  }
+
+  .station::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      url('/plates/scene-top.webp'), url('/plates/scene-bottom.webp'),
+      url('/plates/scene-mid.webp');
+    background-size: var(--scene-w) auto;
+    background-repeat: repeat-x, repeat-x, repeat;
+    background-position:
+      calc(50vw - var(--scene-w) * 0.466) 0,
+      calc(50vw - var(--scene-w) * 0.466) 100%,
+      calc(50vw - var(--scene-w) * 0.466) calc(var(--scene-w) * 0.9);
+    filter: blur(14px) brightness(0.6) saturate(1.1);
+  }
+
+  .station-scene {
+    box-shadow: 0 0 120px 40px
+      color-mix(in srgb, var(--color-night) 70%, transparent);
+  }
+}
+
+/* 안내판과 라이트박스가 같은 너비를 공유하는 기둥 / Board and lightbox share one column */
+.station-column {
+  container-type: inline-size;
+  position: relative;
+  width: var(--col);
+  margin-inline: auto;
+  translate: calc(var(--shift) * -1) 0;
+  padding-top: calc(var(--scene-w) * 0.125);
+  padding-bottom: calc(var(--scene-w) * 0.1767);
+  /* 내용이 짧아도 라이트박스가 창문 하단 레일까지 채웁니다 / The lightbox always fills the window down to the rail */
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--scene-w) * 1.5);
+}
+
+.station-column > main {
+  flex: 1;
+}
+
+/* LED 도착 안내기: 점 격자에 켜진 주황 글자 / Amber dot-matrix arrival board */
+.led-board {
+  background:
+    radial-gradient(circle, rgb(255 255 255 / 0.05) 0.9px, transparent 1.3px) 0
+      0 / 5px 5px,
+    var(--color-board);
+  box-shadow:
+    0 0 0 2px #1d2024,
+    0 18px 40px -12px rgb(0 0 0 / 0.7);
+}
+
+.led-row {
+  background: var(--color-board-row);
+  box-shadow: inset 0 0 0 1px #1c1e23;
+}
+
+.led-text {
+  font-family: var(--font-led);
+  color: var(--color-led);
+  text-shadow: 0 0 0.35em rgb(255 160 0 / 0.55);
+  /* 점 크기를 글자 크기에 비례시켜, 작아져도 획이 끊기지 않습니다 / Dots scale with the type so strokes never break */
+  -webkit-mask-image: radial-gradient(
+    circle,
+    black 60%,
+    color-mix(in srgb, black 55%, transparent) 85%
+  );
+  -webkit-mask-size: 0.085em 0.085em;
+  mask-image: radial-gradient(
+    circle,
+    black 60%,
+    color-mix(in srgb, black 55%, transparent) 85%
+  );
+  mask-size: 0.085em 0.085em;
+}
+
+.led-lamp {
+  border-radius: 50%;
+  background: var(--color-led);
+  box-shadow: 0 0 0.6em rgb(255 160 0 / 0.7);
+}
+
+.led-lamp[data-state='idle'] {
+  background: var(--color-led-dim);
+  box-shadow: none;
+}
+
+.led-lamp[data-state='active'] {
+  animation: blink 1.6s steps(2, jump-none) infinite;
+}
+
+/* 라이트박스: 밤 속에서 스스로 빛나는 흰 면 / The lightbox face glows on its own */
+.lightbox {
+  background: var(--color-box);
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 clamp(6px, 1.8cqw, 12px) #191c20,
+    0 0 0 calc(clamp(6px, 1.8cqw, 12px) + 1px) #2c3036,
+    0 30px 80px -20px rgb(255 236 190 / 0.25);
+}
+
+.taped-slip {
+  position: relative;
+  background: var(--color-slip);
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.04),
+    0 10px 24px -14px rgb(0 0 0 / 0.35);
+}
+
+.taped-slip::before {
   content: '';
   position: absolute;
-  top: 40px;
-  left: -8px;
-  width: 14px;
-  height: 14px;
-  background: var(--paper);
-  border-bottom: 2px solid var(--ink);
-  border-left: 2px solid var(--ink);
-  transform: rotate(45deg);
+  top: -0.6em;
+  left: 50%;
+  width: 17%;
+  height: 1.2em;
+  translate: -50% 0;
+  background: rgb(233 228 214 / 0.85);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-ink) 8%, transparent);
 }
 
-.speech-card[data-side='B']::after {
-  left: auto;
-  right: -8px;
-  transform: rotate(225deg);
+/* 진행 단계: 끝난 구간은 실선, 남은 구간은 점선 / Done legs are solid, pending legs dashed */
+.route-leg {
+  height: 0;
+  border-top: 0.45cqw solid var(--color-route);
+}
+
+.route-leg[data-done='false'] {
+  border-top-style: dashed;
+  border-top-color: var(--color-route-soft);
+}
+
+/* 새로 도착한 조언은 읽을 때까지 형광펜이 켜져 있습니다 / Fresh advice stays lit until read */
+.advice-note {
+  background: white;
+  box-shadow: 0 0 0 1px rgb(20 20 20 / 0.08);
+  transition:
+    background-color 900ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.advice-note[data-fresh='true'] {
+  background: var(--color-note);
+  box-shadow: 0 0 0 2px var(--color-note-edge);
 }
 
 .citation-mark {
@@ -71,42 +268,50 @@ body {
   }
 }
 
-.debate-reveal {
-  animation: arrival 300ms ease-out both;
+.arrive {
+  animation: arrive 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .thinking-dots i {
-  width: 5px;
-  height: 5px;
-  background: var(--ink);
+  border-radius: 50%;
+  background: currentColor;
   animation: thinking 1.4s ease-in-out infinite;
 }
 
 .thinking-dots i:nth-child(2) {
-  animation-delay: 150ms;
-}
-.thinking-dots i:nth-child(3) {
-  animation-delay: 300ms;
+  animation-delay: 160ms;
 }
 
-@keyframes arrival {
+.thinking-dots i:nth-child(3) {
+  animation-delay: 320ms;
+}
+
+@keyframes arrive {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    translate: 0 12px;
+    filter: blur(4px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    translate: 0 0;
+    filter: blur(0);
   }
 }
 
 @keyframes thinking {
   0%,
   100% {
-    opacity: 0.25;
+    opacity: 0.3;
   }
   50% {
     opacity: 1;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.35;
   }
 }
 

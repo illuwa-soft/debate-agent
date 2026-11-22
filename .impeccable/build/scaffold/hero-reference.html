@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Scaffold reference: comp-2.png</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitcount+Prop+Single+Ink:wght@400&family=Revalia:wght@400&display=swap">
+  <link rel="stylesheet" href="layout.css">
+  <style>html,body{margin:0}body{background:#f3f7f6}.region{box-sizing:border-box}.region.text p{white-space:pre-wrap}</style>
+</head>
+<body>
+<!-- Reference only. Every region sits at its measured box inside a comp-aspect frame. Take the boxes (layout.css), keep your own semantic structure. -->
+<main class="comp-frame" style="max-width:1024px">
+  <figure class="r-scene region plate" data-region="scene"><img src="../../../public/plates/scene.png" alt="" style="width:100%;height:100%;object-fit:contain;object-position:top left"></figure>
+  <div class="r-led-board region chrome" data-region="led-board"><!-- black LED arrival board panel with faint dot grid, two row separators --></div>
+  <div class="r-led-icon region chrome" data-region="led-icon"><!-- amber dot-matrix bus pictogram --></div>
+  <div class="r-led-title region text" data-region="led-title"><!-- amber LED dot text 고민 상담소 --><p style="font-size:var(--r-led-title-font);font-family:var(--r-led-title-family),sans-serif;font-weight:var(--r-led-title-weight);line-height:1.05;margin:0">led-title</p></div>
+  <div class="r-led-time region text" data-region="led-time"><!-- amber LED dot elapsed time 01:42 --><p style="font-size:var(--r-led-time-font);line-height:1.05;margin:0">led-time</p></div>
+  <div class="r-led-row-a region text" data-region="led-row-a"><!-- LED row: amber dot, 상담사 A, 조언 도착 --><p style="font-size:var(--r-led-row-a-font);line-height:1.05;margin:0">led-row-a</p></div>
+  <div class="r-led-row-b region text" data-region="led-row-b"><!-- LED row: amber dot, 상담사 B, 생각하는 중 --><p style="font-size:var(--r-led-row-b-font);line-height:1.05;margin:0">led-row-b</p></div>
+  <div class="r-lightbox region chrome" data-region="lightbox"><!-- bright white lightbox face holding all reading content --></div>
+  <div class="r-topic-slip region chrome" data-region="topic-slip"><!-- pale paper slip taped at top with a piece of translucent tape, soft shadow --></div>
+  <div class="r-topic-text region text" data-region="topic-text"><!-- the visitor worry 이직하고 싶은데 안정적인 직장을 떠나기가 두려워요. --><p style="font-size:var(--r-topic-text-font);line-height:1.05;margin:0">topic-text</p></div>
+  <div class="r-steps region control" data-region="steps"><!-- four steps 고민 근거 조언 정리: blue check circles joined by solid blue lines for done, dashed line and dashed circle for the pending last step: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop steps); a control need not have button chrome --></div>
+  <div class="r-panel-a region chrome" data-region="panel-a"><!-- very light blue rounded panel for counselor A --></div>
+  <figure class="r-capy region plate" data-region="capy"><img src="../../../public/plates/capy.png" alt="" style="width:100%;height:100%;object-fit:contain;object-position:top left"></figure>
+  <div class="r-tag-a region control" data-region="tag-a"><!-- blue pill label 상담사 A: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop tag-a); a control need not have button chrome --></div>
+  <div class="r-stance-a region text" data-region="stance-a"><!-- bold navy stance 지금의 불안을 구체적인 조건으로 바꿔보세요. --><p style="font-size:var(--r-stance-a-font);font-family:var(--r-stance-a-family),sans-serif;font-weight:var(--r-stance-a-weight);line-height:1.05;margin:0">stance-a</p></div>
+  <div class="r-advice-a region chrome" data-region="advice-a"><!-- pale yellow highlighted advice card with yellow border, freshly arrived --></div>
+  <div class="r-advice-a-num region control" data-region="advice-a-num"><!-- amber circle numeral 1: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop advice-a-num); a control need not have button chrome --></div>
+  <div class="r-advice-a-text region text" data-region="advice-a-text"><!-- advice text in two lines plus grey example line --><p style="font-size:var(--r-advice-a-text-font);line-height:1.05;margin:0">advice-a-text</p></div>
+  <div class="r-panel-b region chrome" data-region="panel-b"><!-- very light green rounded panel for counselor B --></div>
+  <figure class="r-otter region plate" data-region="otter"><img src="../../../public/plates/otter.png" alt="" style="width:100%;height:100%;object-fit:contain;object-position:top left"></figure>
+  <div class="r-tag-b region control" data-region="tag-b"><!-- green pill label 상담사 B: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop tag-b); a control need not have button chrome --></div>
+  <div class="r-dots-b region control" data-region="dots-b"><!-- three green thinking dots: match the control's lettering and visible shape to the crop (comp-spec.mjs --crop dots-b); a control need not have button chrome --></div>
+  <div class="r-focus-b region text" data-region="focus-b"><!-- 여기에 주목하고 있어요: then green bold 지금 회사에서 지친 이유 --><p style="font-size:var(--r-focus-b-font);line-height:1.05;margin:0">focus-b</p></div>
+</main>
+</body>
+</html>

@@ -2,50 +2,50 @@ import type { Side } from '../../../workers/agents/contracts'
 import { useDebateStore } from './debate-context'
 import { ArgumentCard } from './ArgumentCard'
 import { AdvocateProgress } from './AdvocateProgress'
-import { advocateProgress } from './advocate-progress'
+import { CounselorFigure, CounselorTag } from './Counselor'
 
-/** 대변인은 자신에게 필요한 스냅샷만 구독합니다. / Subscribes to one advocate rather than the full arena. */
-export function AdvocateCard({ side }: { side: Side }) {
+/** 상담사마다 하나의 패널: 그림, 이름표, 관점, 조언 쪽지. / One panel per counselor. */
+export const AdvocateCard = ({ side }: { side: Side }) => {
   const stance = useDebateStore(
     (state) => state.view.plan?.stances[{ A: 0, B: 1 }[side]],
   )
   const finding = useDebateStore((state) => state.view.findings[side])
-  const advocateState = useDebateStore(
-    (state) => advocateProgress(state.board, side).label,
-  )
 
   return (
     <article
-      className="speech-card min-w-0 self-start border-2 border-neutral-950 bg-[var(--paper)]"
       data-side={side}
       aria-label={`상담사 ${side}`}
+      className="mx-[3.9cqw] min-w-0 rounded-[3cqw] bg-panel-a pb-[3cqw] data-[side=B]:bg-panel-b"
     >
-      <header className="px-5 py-6 sm:px-7">
-        <div className="mb-5 flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span
-              className="flex size-11 items-center justify-center border-2 border-neutral-950 font-display text-xl data-[side=B]:bg-neutral-950 data-[side=B]:text-white"
-              data-side={side}
-            >
-              {side}
-            </span>
-            <span className="font-mono text-xs tracking-widest">
-              상담사 {side}
-            </span>
-          </div>
-          <span className="pt-3 text-xs text-neutral-500">{advocateState}</span>
+      <header className="grid grid-cols-[36.6cqw_1fr] items-start">
+        <CounselorFigure
+          side={side}
+          className="-mt-[2cqw] -ml-[1.4cqw] block w-[36.6cqw]"
+        />
+        <div className="pt-[6.8cqw] pr-[4cqw]">
+          <CounselorTag side={side} />
+          <h2
+            data-side={side}
+            data-arrived={Boolean(finding)}
+            className="mt-[3cqw] text-[max(17px,4.7cqw)] leading-[1.38] font-extrabold tracking-[-0.03em] text-stance-a data-[arrived=false]:sr-only data-[side=B]:text-stance-b"
+          >
+            {stance ?? '당신의 이야기를 기다리고 있어요'}
+          </h2>
+          {finding && (
+            <p className="arrive mt-[1.6cqw] text-[max(14px,3.3cqw)] leading-[1.6] text-ink-soft">
+              {finding.opening}
+            </p>
+          )}
+          {!finding && <AdvocateProgress side={side} />}
         </div>
-        <h2 className="text-base leading-relaxed font-bold">
-          {stance ?? '당신의 이야기를 기다리고 있어요'}
-        </h2>
       </header>
-      <AdvocateProgress side={side} />
       {finding && (
-        <div className="debate-reveal px-5 pb-7 sm:px-7">
-          <p className="mb-7 border-t border-neutral-300 pt-6 text-base leading-[1.8] text-neutral-600">
-            {finding.opening}
-          </p>
-          <ol className="space-y-7">
+        <div className="arrive">
+          <ol
+            tabIndex={0}
+            aria-label={`상담사 ${side}의 조언 ${finding.arguments.length}가지, 옆으로 넘겨 읽기`}
+            className="mt-[2.6cqw] grid snap-x snap-mandatory auto-cols-[100%] grid-flow-col gap-[5cqw] overflow-x-auto overscroll-x-contain scroll-px-[2.7cqw] px-[2.7cqw] pb-[1cqw] [scrollbar-width:none] focus-visible:outline-offset-[-3px]"
+          >
             {finding.arguments.map((_argument, index) => (
               <ArgumentCard
                 key={`${side}-${index}`}
@@ -53,10 +53,33 @@ export function AdvocateCard({ side }: { side: Side }) {
                 index={index}
               />
             ))}
+            <li className="flex snap-start items-center rounded-[2.4cqw] bg-white/70 px-[4cqw] py-[3.6cqw]">
+              <p className="text-[max(15px,4.1cqw)] leading-[1.6] font-bold text-ink">
+                {finding.closing}
+              </p>
+            </li>
           </ol>
-          <p className="mt-7 border-t border-neutral-300 pt-6 text-base leading-[1.8]">
-            {finding.closing}
+          <p
+            aria-hidden="true"
+            className="mx-[4cqw] mt-[1.6cqw] flex items-center justify-end gap-[0.4em] text-[max(12px,2.9cqw)] text-ink-soft"
+          >
+            옆으로 넘기면 조언 {finding.arguments.length}가지와 마무리 말이
+            이어져요
+            <svg
+              viewBox="0 0 24 24"
+              className="size-[1.1em] shrink-0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
           </p>
+          <div className="mx-[4cqw]">
+            <AdvocateProgress side={side} />
+          </div>
         </div>
       )}
     </article>

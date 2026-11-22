@@ -1,0 +1,269 @@
+{
+ "regions": [
+  {
+   "id": "scene",
+   "kind": "plate",
+   "pixelBox": {
+    "x": 0,
+    "y": 0,
+    "w": 1024,
+    "h": 1536
+   },
+   "bleed": true,
+   "note": "rainy night Seoul bus shelter scene: dark glass shelter frame and roof, city lights and towers through rain, a blue 400 bus and a green 7212 bus on the right, wet asphalt with amber, blue and green reflections, bench at lower left; the empty black LED board housing at top and the empty lit lightbox frame in the middle belong to the scene",
+   "plate": "public/plates/scene.png"
+  },
+  {
+   "id": "led-board",
+   "kind": "chrome",
+   "container": true,
+   "pixelBox": {
+    "x": 185,
+    "y": 128,
+    "w": 585,
+    "h": 205
+   },
+   "note": "black LED arrival board panel with faint dot grid, two row separators"
+  },
+  {
+   "id": "led-icon",
+   "kind": "chrome",
+   "pixelBox": {
+    "x": 205,
+    "y": 146,
+    "w": 48,
+    "h": 48
+   },
+   "note": "amber dot-matrix bus pictogram"
+  },
+  {
+   "id": "led-title",
+   "kind": "text",
+   "pixelBox": {
+    "x": 282,
+    "y": 146,
+    "w": 212,
+    "h": 50
+   },
+   "note": "amber LED dot text 고민 상담소"
+  },
+  {
+   "id": "led-time",
+   "kind": "text",
+   "pixelBox": {
+    "x": 632,
+    "y": 148,
+    "w": 140,
+    "h": 46
+   },
+   "note": "amber LED dot elapsed time 01:42"
+  },
+  {
+   "id": "led-row-a",
+   "kind": "text",
+   "pixelBox": {
+    "x": 208,
+    "y": 214,
+    "w": 400,
+    "h": 48
+   },
+   "note": "LED row: amber dot, 상담사 A, 조언 도착"
+  },
+  {
+   "id": "led-row-b",
+   "kind": "text",
+   "pixelBox": {
+    "x": 208,
+    "y": 272,
+    "w": 430,
+    "h": 48
+   },
+   "note": "LED row: amber dot, 상담사 B, 생각하는 중"
+  },
+  {
+   "id": "lightbox",
+   "kind": "chrome",
+   "container": true,
+   "pixelBox": {
+    "x": 185,
+    "y": 355,
+    "w": 585,
+    "h": 1010
+   },
+   "note": "bright white lightbox face holding all reading content"
+  },
+  {
+   "id": "topic-slip",
+   "kind": "chrome",
+   "container": true,
+   "pixelBox": {
+    "x": 234,
+    "y": 392,
+    "w": 488,
+    "h": 134
+   },
+   "note": "pale paper slip taped at top with a piece of translucent tape, soft shadow"
+  },
+  {
+   "id": "topic-text",
+   "kind": "text",
+   "pixelBox": {
+    "x": 256,
+    "y": 418,
+    "w": 384,
+    "h": 80
+   },
+   "note": "the visitor worry 이직하고 싶은데 안정적인 직장을 떠나기가 두려워요."
+  },
+  {
+   "id": "steps",
+   "kind": "control",
+   "pixelBox": {
+    "x": 236,
+    "y": 548,
+    "w": 486,
+    "h": 86
+   },
+   "note": "four steps 고민 근거 조언 정리: blue check circles joined by solid blue lines for done, dashed line and dashed circle for the pending last step"
+  },
+  {
+   "id": "panel-a",
+   "kind": "chrome",
+   "container": true,
+   "pixelBox": {
+    "x": 208,
+    "y": 660,
+    "w": 536,
+    "h": 388
+   },
+   "note": "very light blue rounded panel for counselor A"
+  },
+  {
+   "id": "capy",
+   "kind": "plate",
+   "pixelBox": {
+    "x": 200,
+    "y": 648,
+    "w": 214,
+    "h": 236
+   },
+   "note": "chibi capybara counselor A holding a blue umbrella with rain drops, gouache and marker style, white sticker keyline; the tinted panel ground behind the figure reaches the box edge, the figure itself sits inside the box",
+   "bleed": true,
+   "plate": "public/plates/capy.png"
+  },
+  {
+   "id": "tag-a",
+   "kind": "control",
+   "pixelBox": {
+    "x": 414,
+    "y": 700,
+    "w": 124,
+    "h": 46
+   },
+   "note": "blue pill label 상담사 A"
+  },
+  {
+   "id": "stance-a",
+   "kind": "text",
+   "pixelBox": {
+    "x": 420,
+    "y": 764,
+    "w": 280,
+    "h": 78
+   },
+   "note": "bold navy stance 지금의 불안을 구체적인 조건으로 바꿔보세요."
+  },
+  {
+   "id": "advice-a",
+   "kind": "chrome",
+   "container": true,
+   "pixelBox": {
+    "x": 224,
+    "y": 872,
+    "w": 506,
+    "h": 156
+   },
+   "note": "pale yellow highlighted advice card with yellow border, freshly arrived"
+  },
+  {
+   "id": "advice-a-num",
+   "kind": "control",
+   "pixelBox": {
+    "x": 238,
+    "y": 894,
+    "w": 46,
+    "h": 46
+   },
+   "note": "amber circle numeral 1"
+  },
+  {
+   "id": "advice-a-text",
+   "kind": "text",
+   "pixelBox": {
+    "x": 300,
+    "y": 898,
+    "w": 416,
+    "h": 106
+   },
+   "note": "advice text in two lines plus grey example line"
+  },
+  {
+   "id": "panel-b",
+   "kind": "chrome",
+   "container": true,
+   "pixelBox": {
+    "x": 208,
+    "y": 1076,
+    "w": 536,
+    "h": 258
+   },
+   "note": "very light green rounded panel for counselor B"
+  },
+  {
+   "id": "otter",
+   "kind": "plate",
+   "pixelBox": {
+    "x": 204,
+    "y": 1066,
+    "w": 214,
+    "h": 270
+   },
+   "note": "chibi otter counselor B holding a green umbrella, gouache and marker style, white sticker keyline; the tinted panel ground behind the figure reaches the box edge, the figure itself sits inside the box",
+   "bleed": true,
+   "plate": "public/plates/otter.png"
+  },
+  {
+   "id": "tag-b",
+   "kind": "control",
+   "pixelBox": {
+    "x": 416,
+    "y": 1110,
+    "w": 124,
+    "h": 46
+   },
+   "note": "green pill label 상담사 B"
+  },
+  {
+   "id": "dots-b",
+   "kind": "control",
+   "pixelBox": {
+    "x": 420,
+    "y": 1180,
+    "w": 82,
+    "h": 28
+   },
+   "note": "three green thinking dots"
+  },
+  {
+   "id": "focus-b",
+   "kind": "text",
+   "pixelBox": {
+    "x": 420,
+    "y": 1222,
+    "w": 272,
+    "h": 76
+   },
+   "note": "여기에 주목하고 있어요: then green bold 지금 회사에서 지친 이유"
+  }
+ ]
+}

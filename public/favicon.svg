@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.7" fill="#ffffff" fill-opacity="0.07"/>
+    </pattern>
+    <radialGradient id="glow" cx="50%" cy="44%" r="50%">
+      <stop offset="0" stop-color="#ffb21a" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ffb21a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0a0b0d"/>
+  <rect width="64" height="64" rx="14" fill="url(#dots)"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="11.5" fill="none" stroke="#2a2d33" stroke-width="2"/>
+  <circle cx="32" cy="28" r="26" fill="url(#glow)"/>
+  <g transform="translate(13 8) scale(1.58)" fill="#ffb21a">
+    <path d="M6 2h12a3 3 0 0 1 3 3v12a2 2 0 0 1-1.5 1.94V21a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-2H8v2a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1v-2.06A2 2 0 0 1 3 17V5a3 3 0 0 1 3-3Zm-.5 4v5h13V6h-13Zm1.5 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm10 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/>
+  </g>
+  <circle cx="25" cy="53" r="3.6" fill="#2f6fe4"/>
+  <circle cx="39" cy="53" r="3.6" fill="#2f7f50"/>
+</svg>

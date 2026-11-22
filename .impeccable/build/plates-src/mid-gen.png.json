@@ -1,0 +1,11 @@
+{
+  "prompt": "Use the provided crop as the approved visual reference: the middle band of a rainy-night Seoul bus shelter scene seen from inside the shelter. Recreate it as a production texture that tiles seamlessly in the vertical direction only: the top edge must continue exactly into the bottom edge. Keep the same horizontal layout as the reference at the same scale: the dark metal shelter posts stay perfectly vertical at the same x positions (left post near 17% and right post near 75% of the width, a narrower post at the far left), the open middle is rain-streaked glass in front of a wet street at night, and the right side shows the wet street beyond the shelter. Inside the glass, only vertical long streaks of reflected light run top to bottom: amber street-lamp reflections, blue and green bus-light reflections, falling rain streaks and drops on the glass. No horizon, no buildings, no buses, no sky, no bench, no horizontal frame rails, no people, no text. No mirror symmetry and no repeating pattern inside the tile; the streaks vary in width and brightness like a real photograph. Same photographic style, palette, grain and lighting as the reference.\n",
+  "createdAt": "2026-11-22T06:37:07.827Z",
+  "tool": "impeccable generate-image",
+  "model": "gpt-image-2.5-flare",
+  "background": "opaque",
+  "outputFormat": "png",
+  "refs": [
+    ".impeccable/build/plates-src/mid-crop.png"
+  ]
+}

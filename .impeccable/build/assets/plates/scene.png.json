@@ -1,0 +1,11 @@
+{
+  "prompt": "Use the provided crop as the approved visual reference and recreate it as a clean production asset at the target aspect ratio. This is a designed illustration plate. Output the same drawing, same style, same line weight and shading. Preserve silhouette, composition, perspective, palette (#f3f7f6, #171413, #272738), lighting, material, and texture exactly. Remove every piece of UI text, label, caption, button, and interface chrome that is not part of the artwork itself. Remove letterboxing, borders, card corners, drop shadows, and any layout background that the page will draw in code. Do not add objects. Do not change the concept. Do not restyle. The artwork fills the whole frame edge to edge at the same scale as the reference; no margins, no border, no background band. Region: rainy night Seoul bus shelter scene: dark glass shelter frame and roof, city lights and towers through rain, a blue 400 bus and a green 7212 bus on the right, wet asphalt with amber, blue and green reflections, bench at lower left. Leave out the LED board and the lightbox poster panel entirely: the middle of the shelter is open dark glass streaked with rain, so the page can lay its own panels over it; keep the shelter roof and side frames, the buses, the bench and the reflections.\n",
+  "createdAt": "2026-11-22T06:01:59.539Z",
+  "tool": "impeccable generate-image",
+  "model": "gpt-image-2.5-flare",
+  "background": "opaque",
+  "outputFormat": "png",
+  "refs": [
+    ".impeccable/build/plates-src/scene-crop.png"
+  ]
+}

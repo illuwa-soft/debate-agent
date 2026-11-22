@@ -1,0 +1,640 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-22T06:41:39.488044+00:00",
+  "title": "Design System: 고민 상담소",
+  "extensions": {
+    "colorMeta": {
+      "led-amber": {
+        "role": "primary",
+        "displayName": "LED 주황 (Arrival Amber)",
+        "canonical": "#ffb21a",
+        "tonalRamp": [
+          "#160800",
+          "#3a1d00",
+          "#633600",
+          "#8f5100",
+          "#b47300",
+          "#ce9b4b",
+          "#e7c38e",
+          "#ffebcd"
+        ]
+      },
+      "led-dim": {
+        "role": "primary",
+        "displayName": "꺼진 램프 (Dim Lamp)",
+        "canonical": "#6b4a0b",
+        "tonalRamp": [
+          "#110a02",
+          "#30220c",
+          "#533e1a",
+          "#795b2a",
+          "#9c7c4c",
+          "#baa17c",
+          "#d8c6ac",
+          "#f7edde"
+        ]
+      },
+      "board-black": {
+        "role": "neutral",
+        "displayName": "안내기 검정 (Board Black)",
+        "canonical": "#0a0b0d",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#242527",
+          "#414244",
+          "#606164",
+          "#818285",
+          "#a3a5a8",
+          "#c7c9cc",
+          "#edeef2"
+        ]
+      },
+      "board-row": {
+        "role": "neutral",
+        "displayName": "안내기 줄 (Board Row)",
+        "canonical": "#121317",
+        "tonalRamp": [
+          "#0a0b0f",
+          "#242529",
+          "#404246",
+          "#606166",
+          "#818287",
+          "#a3a5aa",
+          "#c7c9cf",
+          "#edeef4"
+        ]
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "밤 (Night)",
+        "canonical": "#0d141a",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222629",
+          "#3d4348",
+          "#5b6269",
+          "#7b838b",
+          "#9fa6ac",
+          "#c5cace",
+          "#eceff1"
+        ]
+      },
+      "lightbox-face": {
+        "role": "neutral",
+        "displayName": "라이트박스 면 (Lightbox Face)",
+        "canonical": "#f8f8f6",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252524",
+          "#424240",
+          "#616160",
+          "#828281",
+          "#a5a5a3",
+          "#c9c9c7",
+          "#eeeeec"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "잉크 (Ink)",
+        "canonical": "#141414",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "연한 잉크 (Soft Ink)",
+        "canonical": "#5d5d58",
+        "tonalRamp": [
+          "#0b0b08",
+          "#252521",
+          "#42423e",
+          "#62625c",
+          "#83837d",
+          "#a5a5a0",
+          "#c9c9c4",
+          "#efefe9"
+        ]
+      },
+      "slip-paper": {
+        "role": "neutral",
+        "displayName": "쪽지 종이 (Slip Paper)",
+        "canonical": "#fbfaf6",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262522",
+          "#43423f",
+          "#62615e",
+          "#83827f",
+          "#a6a5a1",
+          "#cac9c5",
+          "#efeeea"
+        ]
+      },
+      "tape": {
+        "role": "neutral",
+        "displayName": "테이프 (Tape)",
+        "canonical": "#e9e4d6",
+        "tonalRamp": [
+          "#0c0b09",
+          "#272520",
+          "#45423a",
+          "#656156",
+          "#868277",
+          "#a8a59c",
+          "#cbc9c2",
+          "#f0eeea"
+        ]
+      },
+      "route-blue": {
+        "role": "secondary",
+        "displayName": "노선 파랑 (Route Blue)",
+        "canonical": "#2c74ed",
+        "tonalRamp": [
+          "#010a21",
+          "#062252",
+          "#0f3d88",
+          "#1b5ac3",
+          "#3e7eea",
+          "#72a5f9",
+          "#a6caff",
+          "#daf0ff"
+        ]
+      },
+      "route-blue-soft": {
+        "role": "secondary",
+        "displayName": "흐린 노선 (Pending Route)",
+        "canonical": "#8aa7d5",
+        "tonalRamp": [
+          "#060b14",
+          "#1b2537",
+          "#32425d",
+          "#4a6287",
+          "#6b83ab",
+          "#92a6c6",
+          "#bccae1",
+          "#e7effd"
+        ]
+      },
+      "panel-a": {
+        "role": "tertiary",
+        "displayName": "간선 파랑 패널 (Trunk-Bus Panel A)",
+        "canonical": "#eaf2fb",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#232528",
+          "#3e4247",
+          "#5c6269",
+          "#7d838a",
+          "#a0a6ab",
+          "#c6c9ce",
+          "#eceff1"
+        ]
+      },
+      "tag-a": {
+        "role": "tertiary",
+        "displayName": "상담사 A 이름표 (Tag A)",
+        "canonical": "#2f6fe4",
+        "tonalRamp": [
+          "#020a20",
+          "#082250",
+          "#153d86",
+          "#235ac0",
+          "#447ee7",
+          "#76a4f7",
+          "#a8caff",
+          "#dbf0ff"
+        ]
+      },
+      "stance-a": {
+        "role": "tertiary",
+        "displayName": "A 관점 남색 (Stance A)",
+        "canonical": "#0a2d6b",
+        "tonalRamp": [
+          "#050b18",
+          "#152540",
+          "#29416c",
+          "#3e609c",
+          "#5e82c0",
+          "#89a6d7",
+          "#b5caee",
+          "#e3efff"
+        ]
+      },
+      "panel-b": {
+        "role": "tertiary",
+        "displayName": "지선 초록 패널 (Branch-Bus Panel B)",
+        "canonical": "#ecf6f0",
+        "tonalRamp": [
+          "#0a0c0b",
+          "#232624",
+          "#3e4440",
+          "#5c635f",
+          "#7d8580",
+          "#a0a7a3",
+          "#c6cac8",
+          "#ecefed"
+        ]
+      },
+      "tag-b": {
+        "role": "tertiary",
+        "displayName": "상담사 B 이름표 (Tag B)",
+        "canonical": "#2f7f50",
+        "tonalRamp": [
+          "#020f06",
+          "#0c2c19",
+          "#1b4d30",
+          "#2c7148",
+          "#4f9368",
+          "#80b390",
+          "#b0d4ba",
+          "#e0f5e6"
+        ]
+      },
+      "stance-b": {
+        "role": "tertiary",
+        "displayName": "B 관점 초록 (Stance B)",
+        "canonical": "#1f6644",
+        "tonalRamp": [
+          "#030e07",
+          "#102b1d",
+          "#214c36",
+          "#346f50",
+          "#569170",
+          "#84b197",
+          "#b2d2bf",
+          "#e2f4e8"
+        ]
+      },
+      "note-highlight": {
+        "role": "tertiary",
+        "displayName": "형광펜 노랑 (Fresh-Note Highlight)",
+        "canonical": "#fcf7da",
+        "tonalRamp": [
+          "#0c0b07",
+          "#27251b",
+          "#454232",
+          "#66624c",
+          "#87836c",
+          "#a9a693",
+          "#cccabc",
+          "#f0efe7"
+        ]
+      },
+      "note-edge": {
+        "role": "tertiary",
+        "displayName": "형광펜 테두리 (Fresh-Note Edge)",
+        "canonical": "#f1cf45",
+        "tonalRamp": [
+          "#110a00",
+          "#312300",
+          "#543f00",
+          "#7a5e00",
+          "#9d8000",
+          "#baa452",
+          "#d8c992",
+          "#f7efcf"
+        ]
+      },
+      "numeral-yellow": {
+        "role": "tertiary",
+        "displayName": "번호 노랑 (Numeral Yellow)",
+        "canonical": "#f6c10a",
+        "tonalRamp": [
+          "#130900",
+          "#352100",
+          "#5b3c00",
+          "#845800",
+          "#a77b00",
+          "#c3a145",
+          "#dfc78c",
+          "#fbeecc"
+        ]
+      },
+      "amber": {
+        "role": "primary",
+        "displayName": "주황 버튼 (Action Amber)",
+        "canonical": "#ffb21a",
+        "tonalRamp": [
+          "#160800",
+          "#3a1d00",
+          "#633600",
+          "#8f5100",
+          "#b47300",
+          "#ce9b4b",
+          "#e7c38e",
+          "#ffebcd"
+        ]
+      },
+      "amber-deep": {
+        "role": "primary",
+        "displayName": "깊은 주황 (Deep Amber)",
+        "canonical": "#e89a00",
+        "tonalRamp": [
+          "#160700",
+          "#3a1d00",
+          "#643500",
+          "#905000",
+          "#b47200",
+          "#ce9a52",
+          "#e8c292",
+          "#ffebcf"
+        ]
+      },
+      "alert": {
+        "role": "neutral",
+        "displayName": "경고 빨강 (Alert)",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "#1b0302",
+          "#460e0a",
+          "#761e17",
+          "#a92f26",
+          "#d15547",
+          "#e88678",
+          "#fcb4aa",
+          "#ffe3dc"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "board-title": {
+        "displayName": "Board Title",
+        "purpose": "LED 안내기의 서비스 이름과 경과 시간. 점 격자 마스크와 주황 번짐 포함."
+      },
+      "board-row": {
+        "displayName": "Board Row",
+        "purpose": "안내기의 상담사별 상태 줄."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "첫 화면 제목과 다음 한 걸음."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "상담사 관점 제목, A/B 색."
+      },
+      "slip": {
+        "displayName": "Slip",
+        "purpose": "붙여 둔 고민 쪽지."
+      },
+      "body-lead": {
+        "displayName": "Body Lead",
+        "purpose": "조언 쪽지의 요점."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "근거 설명과 보조 본문."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "구역 안의 작은 소제목과 안내."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "주요 행동 버튼 글자."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lightbox-frame",
+        "value": "0 0 0 clamp(6px, 1.8cqw, 12px) #191c20, 0 0 0 calc(clamp(6px, 1.8cqw, 12px) + 1px) #2c3036, 0 30px 80px -20px rgb(255 236 190 / 0.25)",
+        "purpose": "라이트박스의 검은 틀과 아래로 새는 따뜻한 빛."
+      },
+      {
+        "name": "board-body",
+        "value": "0 0 0 2px #1d2024, 0 18px 40px -12px rgb(0 0 0 / 0.7)",
+        "purpose": "LED 안내기 몸체."
+      },
+      {
+        "name": "led-glow",
+        "value": "text-shadow: 0 0 0.35em rgb(255 160 0 / 0.55)",
+        "purpose": "켜진 LED 글자의 번짐."
+      },
+      {
+        "name": "lamp-glow",
+        "value": "0 0 0.6em rgb(255 160 0 / 0.7)",
+        "purpose": "켜진 상태 램프."
+      },
+      {
+        "name": "paper-slip",
+        "value": "0 1px 0 rgb(0 0 0 / 0.04), 0 10px 24px -14px rgb(0 0 0 / 0.35)",
+        "purpose": "테이프로 붙인 쪽지."
+      },
+      {
+        "name": "note-hairline",
+        "value": "0 0 0 1px rgb(20 20 20 / 0.08)",
+        "purpose": "읽은 조언 쪽지의 윤곽."
+      },
+      {
+        "name": "note-fresh",
+        "value": "0 0 0 2px #f1cf45",
+        "purpose": "새로 도착한 조언 쪽지의 형광펜 테두리."
+      },
+      {
+        "name": "next-step-ring",
+        "value": "0 0 0 2px #ffb21a",
+        "purpose": "다음 한 걸음 카드의 주황 윤곽."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-arrive",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "도착과 형광펜이 꺼지는 전환."
+      },
+      {
+        "name": "arrive",
+        "value": "560ms ease-arrive; opacity 0→1, translateY 12px→0, blur 4px→0",
+        "purpose": "조언과 다음 한 걸음이 도착할 때."
+      },
+      {
+        "name": "note-read",
+        "value": "900ms ease-arrive (background-color, box-shadow)",
+        "purpose": "화면에 75% 이상 2.4초 머문 쪽지가 읽음으로 꺼짐."
+      },
+      {
+        "name": "lamp-blink",
+        "value": "1.6s steps(2, jump-none) infinite",
+        "purpose": "생각하는 중인 상담사 램프."
+      },
+      {
+        "name": "thinking-dots",
+        "value": "1.4s ease-in-out infinite, 160ms stagger",
+        "purpose": "패널 안 생각하는 중 점 세 개."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce 에서 모든 animation/transition 끔",
+        "purpose": "접근성."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "column-max",
+        "value": "720px"
+      },
+      {
+        "name": "column-min",
+        "value": "560px (또는 100vw - 24px)"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ],
+    "scene": {
+      "columnRatio": 0.5713,
+      "boardTop": "12.5% of scene width",
+      "columnOffset": "scene-w * 0.034 left shift when room allows",
+      "slices": {
+        "top": "/plates/scene-top.webp (once, 0.9W)",
+        "mid": "/plates/scene-mid.webp (repeat-y)",
+        "bottom": "/plates/scene-bottom.webp (page end)"
+      },
+      "counselors": {
+        "A": "/plates/capy.webp",
+        "B": "/plates/otter.webp"
+      }
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "주황 주요 행동 버튼. 화면에 하나.",
+      "html": "<button class=\"ds-btn-primary\">두 사람에게 털어놓기 <svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button>",
+      "css": ".ds-btn-primary{display:flex;align-items:center;justify-content:center;gap:.5em;width:100%;min-height:52px;padding:12px 0;border:0;border-radius:10px;background:#ffb21a;color:#141414;font:800 17px/1.5 'Gothic A1','Apple SD Gothic Neo',sans-serif;cursor:pointer;transition:background-color .2s}.ds-btn-primary:hover{background:#e89a00}.ds-btn-primary:focus-visible{outline:3px solid #2c74ed;outline-offset:3px}.ds-btn-primary:disabled{opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "Suggestion Chip",
+      "kind": "chip",
+      "refersTo": "chip-suggestion",
+      "description": "예시 고민을 입력칸에 채우는 알약 칩.",
+      "html": "<button class=\"ds-chip\">이직 고민</button>",
+      "css": ".ds-chip{min-height:44px;padding:0 14px;border:1px solid rgb(0 0 0/.12);border-radius:9999px;background:#fff;color:#141414;font:400 14px/1 'Gothic A1','Apple SD Gothic Neo',sans-serif;cursor:pointer;transition:color .2s,border-color .2s}.ds-chip:hover{border-color:#2c74ed;color:#2c74ed}.ds-chip:focus-visible{outline:3px solid #2c74ed;outline-offset:3px}"
+    },
+    {
+      "name": "Worry Input",
+      "kind": "input",
+      "refersTo": "input-worry",
+      "description": "고민을 적는 흰 입력칸.",
+      "html": "<textarea class=\"ds-input\" rows=\"3\" placeholder=\"예: 요즘 이직을 고민하고 있어요.\"></textarea>",
+      "css": ".ds-input{display:block;width:100%;min-height:96px;padding:11px 13px;border:1px solid rgb(0 0 0/.15);border-radius:9px;background:#fff;color:#141414;font:400 16px/1.65 'Gothic A1','Apple SD Gothic Neo',sans-serif;resize:vertical}.ds-input::placeholder{color:#5d5d58}.ds-input:focus{outline:none;border-color:#2c74ed}"
+    },
+    {
+      "name": "LED Arrival Board",
+      "kind": "nav",
+      "refersTo": "led-board",
+      "description": "서비스 이름, 경과 시간, 상담사별 상태를 보여 주는 주황 점 격자 안내기.",
+      "html": "<header class=\"ds-led\"><div class=\"ds-led-top\"><span class=\"ds-led-t\">고민 상담소</span><span class=\"ds-led-t\">01:42</span></div><div class=\"ds-led-row\"><i class=\"ds-lamp\"></i><span class=\"ds-led-t ds-sm\">상담사 A</span><span class=\"ds-led-t ds-sm\">조언 도착</span></div><div class=\"ds-led-row\"><i class=\"ds-lamp ds-blink\"></i><span class=\"ds-led-t ds-sm\">상담사 B</span><span class=\"ds-led-t ds-sm\">생각하는 중</span></div></header>",
+      "css": ".ds-led{padding:12px 10px 10px;border-radius:3px;background:radial-gradient(circle,rgb(255 255 255/.05) .9px,transparent 1.3px) 0 0/5px 5px,#0a0b0d;box-shadow:0 0 0 2px #1d2024,0 18px 40px -12px rgb(0 0 0/.7)}.ds-led-top{display:flex;justify-content:space-between;padding-bottom:8px}.ds-led-t{font:400 30px/1 'Do Hyeon','Gothic A1',sans-serif;color:#ffb21a;text-shadow:0 0 .35em rgb(255 160 0/.55);-webkit-mask-image:radial-gradient(circle,#000 55%,transparent 75%);-webkit-mask-size:4px 4px;mask-image:radial-gradient(circle,#000 55%,transparent 75%);mask-size:4px 4px}.ds-sm{font-size:24px}.ds-led-row{display:grid;grid-template-columns:36px 120px 1fr;align-items:center;margin-top:6px;padding:5px 0;background:#121317;box-shadow:inset 0 0 0 1px #1c1e23}.ds-lamp{width:9px;height:9px;margin-left:13px;border-radius:50%;background:#ffb21a;box-shadow:0 0 .6em rgb(255 160 0/.7)}.ds-blink{animation:ds-blink 1.6s steps(2,jump-none) infinite}@keyframes ds-blink{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.ds-blink{animation:none}}"
+    },
+    {
+      "name": "Counselor Panel A",
+      "kind": "card",
+      "refersTo": "counselor-panel-a",
+      "description": "상담사 A의 연한 파랑 패널: 이름표와 관점 제목.",
+      "html": "<article class=\"ds-panel\"><span class=\"ds-tag\">상담사 A</span><h2 class=\"ds-stance\">더 적게 일하고, 더 잘 일할 수 있다</h2><p class=\"ds-open\">질문의 전제를 먼저 살펴볼게요.</p></article>",
+      "css": ".ds-panel{padding:16px;border-radius:12px;background:#eaf2fb;font-family:'Gothic A1','Apple SD Gothic Neo',sans-serif}.ds-tag{display:inline-flex;align-items:center;min-height:32px;padding:0 13px;border-radius:9999px;background:#2f6fe4;color:#fff;font-weight:800;font-size:14px}.ds-stance{margin:12px 0 0;color:#0a2d6b;font-weight:800;font-size:18px;line-height:1.38;letter-spacing:-.03em}.ds-open{margin:6px 0 0;color:#5d5d58;font-size:14px;line-height:1.6}"
+    },
+    {
+      "name": "Counselor Panel B",
+      "kind": "card",
+      "refersTo": "counselor-panel-b",
+      "description": "상담사 B의 연한 초록 패널.",
+      "html": "<article class=\"ds-panel-b\"><span class=\"ds-tag-b\">상담사 B</span><h2 class=\"ds-stance-b\">시간을 줄이기 전에, 일하는 구조부터</h2></article>",
+      "css": ".ds-panel-b{padding:16px;border-radius:12px;background:#ecf6f0;font-family:'Gothic A1','Apple SD Gothic Neo',sans-serif}.ds-tag-b{display:inline-flex;align-items:center;min-height:32px;padding:0 13px;border-radius:9999px;background:#2f7f50;color:#fff;font-weight:800;font-size:14px}.ds-stance-b{margin:12px 0 0;color:#1f6644;font-weight:800;font-size:18px;line-height:1.38;letter-spacing:-.03em}"
+    },
+    {
+      "name": "Advice Note",
+      "kind": "custom",
+      "refersTo": "advice-note-fresh",
+      "description": "패널 너비를 채운 조언 쪽지. 읽기 전에는 형광펜 노랑, 읽으면 흰색.",
+      "html": "<div class=\"ds-note\" tabindex=\"0\"><span class=\"ds-num\">1</span><div><h3 class=\"ds-point\">집중할 수 있는 시간이 더 좋은 성과를 만든다.</h3><p class=\"ds-why\">불필요한 회의를 줄이고 업무를 재설계한다면 근무 시간의 감소가 곧바로 성과의 감소를 의미하지는 않습니다.</p></div></div>",
+      "css": ".ds-note{display:grid;grid-template-columns:32px 1fr;gap:12px;padding:14px 10px;border-radius:9px;background:#fcf7da;box-shadow:0 0 0 2px #f1cf45;font-family:'Gothic A1','Apple SD Gothic Neo',sans-serif;transition:background-color 900ms cubic-bezier(.16,1,.3,1),box-shadow 900ms cubic-bezier(.16,1,.3,1)}.ds-note:hover,.ds-note:focus-visible{background:#fff;box-shadow:0 0 0 1px rgb(20 20 20/.08);outline:none}.ds-num{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#f6c10a;color:#fff;font-weight:800;font-size:15px}.ds-point{margin:2px 0 0;font-size:15px;line-height:1.5;font-weight:400;color:#141414}.ds-why{margin:5px 0 0;font-size:14px;line-height:1.65;color:#5d5d58}"
+    },
+    {
+      "name": "Taped Slip",
+      "kind": "card",
+      "refersTo": "taped-slip",
+      "description": "테이프로 붙인 고민 쪽지.",
+      "html": "<section class=\"ds-slip\"><p>주 4일제, 지금 도입해야 할까?</p></section>",
+      "css": ".ds-slip{position:relative;padding:18px 15px;border-radius:3px;background:#fbfaf6;box-shadow:0 1px 0 rgb(0 0 0/.04),0 10px 24px -14px rgb(0 0 0/.35);font:400 18px/1.4 'Gothic A1','Apple SD Gothic Neo',sans-serif;color:#141414}.ds-slip p{margin:0}.ds-slip::before{content:'';position:absolute;top:-.6em;left:50%;width:17%;height:1.2em;translate:-50% 0;background:rgb(233 228 214/.85);box-shadow:0 1px 2px rgb(0 0 0/.08)}"
+    },
+    {
+      "name": "Route Line",
+      "kind": "custom",
+      "refersTo": "route-blue",
+      "description": "고민-근거-조언-정리 네 정류장. 끝난 구간 실선, 남은 구간 점선.",
+      "html": "<ol class=\"ds-route\"><li class=\"ds-stop ds-done\"></li><li class=\"ds-leg\"></li><li class=\"ds-stop ds-active\"><i></i></li><li class=\"ds-leg ds-pend\"></li><li class=\"ds-stop\"></li></ol>",
+      "css": ".ds-route{display:grid;grid-template-columns:auto 1fr auto 1fr auto;align-items:center;gap:6px;margin:0;padding:0;list-style:none}.ds-stop{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:2px dashed #8aa7d5;box-sizing:border-box}.ds-done{border:2px solid #2c74ed;background:#2c74ed}.ds-active{border:2px solid #2c74ed}.ds-active i{width:9px;height:9px;border-radius:50%;background:#2c74ed}.ds-leg{border-top:2px solid #2c74ed}.ds-pend{border-top:2px dashed #8aa7d5}"
+    }
+  ],
+  "narrative": {
+    "northStar": "비 오는 밤의 정류장 (The Rainy-Night Bus Stop)",
+    "overview": "화면 전체가 비에 젖은 서울 밤거리의 버스 정류장입니다. 사용자는 고민을 쪽지로 붙여 두고 기다리고, 두 상담사는 버스처럼 도착합니다. 정류장 그림(지붕, 유리와 빗물 반사, 레일과 벤치)은 배경으로 깔리는 장식이 아니라 내용과 함께 늘어나고 함께 스크롤되는 장소입니다. 읽을 내용은 모두 그 정류장 안의 스스로 빛나는 라이트박스 면 위에 놓입니다.\n\n빛은 세 종류뿐입니다. 위쪽의 주황 LED 도착 안내기는 서비스 이름, 실제 경과 시간, 상담사별 상태를 보여 줍니다. 가운데의 흰 라이트박스는 읽기용 면입니다. 그 위에서 상담사 A(파란 우산의 카피바라, 간선버스 파랑)와 B(초록 우산의 수달, 지선버스 초록)가 연한 색 패널로 나뉩니다. 밀도는 휴대폰 한 손 읽기에 맞춰 차분하고, 모든 치수는 기둥 너비 기준(cqw)으로 움직이며 글자에는 px 하한이 있습니다.\n\n이 세계는 흰 카드를 쌓은 채팅 앱 기본값을 거부합니다. 승패 표시, 점수판, 대결 연출도 쓰지 않습니다. 끝은 언제나 두 상담사가 함께 건네는 \"다음 한 걸음\"입니다.\n\n- 장면 그림과 기둥이 시안 비율 그대로 한 몸으로 늘어나고 스크롤됨\n- 주황 점 격자 LED 안내기가 이름, 경과 시간, 상태를 담당\n- 라이트박스 위의 A 파랑 / B 초록 패널, 테이프 쪽지, 노선도 진행선\n- 모든 치수는 cqw, 글자는 px 하한\n- 주요 행동은 주황 버튼 하나",
+    "keyCharacteristics": [
+      "장면 그림과 기둥이 시안 비율 그대로 한 몸으로 늘어나고 스크롤됨",
+      "주황 점 격자 LED 안내기가 이름, 경과 시간, 상태를 담당",
+      "라이트박스 위의 A 파랑 / B 초록 패널, 테이프 쪽지, 노선도 진행선",
+      "모든 치수는 cqw, 글자는 px 하한",
+      "주요 행동은 주황 버튼 하나"
+    ],
+    "rules": [
+      {
+        "name": "The Two Buses Rule",
+        "body": "A는 언제나 파랑, B는 언제나 초록입니다. 그림의 우산, 이름표, 패널, 관점 제목, 마무리의 \"건네는 말\"까지 같은 쌍을 지킵니다. 두 색은 대립이 아니라 노선의 차이입니다.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Amber Action Rule",
+        "body": "주황 바탕은 LED와 주요 행동 버튼에만 씁니다. 화면에 주황 버튼은 한 번에 하나입니다.",
+        "section": "colors"
+      },
+      {
+        "name": "The Legibility Floor Rule",
+        "body": "글자 크기는 `max(Npx, Ncqw)`로 씁니다. 본문 14px, 라벨 13px, 입력 16px 아래로 내려가지 않습니다. 기둥이 좁아져도 글자는 지켜집니다.",
+        "section": "typography"
+      },
+      {
+        "name": "The LED Is Only for the Board Rule",
+        "body": "Do Hyeon과 점 격자 마스크는 도착 안내기(와 같은 재질의 출처 패널 머리)에서만 씁니다. 본문 제목에 쓰지 않습니다.",
+        "section": "typography"
+      },
+      {
+        "name": "The Things That Glow Rule",
+        "body": "그림자는 빛나는 기구(안내기, 라이트박스)와 종이(쪽지)에만 있습니다. 패널과 버튼은 평평한 색면입니다.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** 새 화면도 정류장 장면 위 기둥 안, 라이트박스 면 위에 놓으세요. 장면은 내용과 함께 늘어나고 스크롤됩니다.",
+      "**Do** 기둥 안 치수는 cqw로, 글자는 `max(px, cqw)` 하한으로 쓰세요.",
+      "**Do** A는 파랑, B는 초록 쌍을 모든 표면에서 지키세요.",
+      "**Do** 진행 상태는 LED 안내기의 실제 상태와 실제 경과 시간, 노선도의 실선/점선으로만 보여 주세요.",
+      "**Do** 새로 도착한 내용은 읽을 때까지 형광펜 노랑으로 켜 두세요.",
+      "**Do** 터치 대상은 44px 이상, 움직임은 `prefers-reduced-motion`에서 모두 끄세요."
+    ],
+    "donts": [
+      "**Don't** 흰 카드를 세로로 쌓은 채팅 앱 화면으로 돌아가지 마세요.",
+      "**Don't** 승패, 점수, 판정, 대결 연출을 그리지 마세요. 끝은 두 상담사가 함께 건네는 \"다음 한 걸음\"입니다.",
+      "**Don't** 퍼센트 진행률이나 가짜 진행 막대를 쓰지 마세요.",
+      "**Don't** 주황 바탕을 LED와 주요 버튼 밖에서 쓰지 마세요.",
+      "**Don't** Do Hyeon과 점 격자 효과를 안내기 밖 본문 제목에 쓰지 마세요."
+    ]
+  }
+}

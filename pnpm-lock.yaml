@@ -17,6 +17,12 @@ importers:
       '@flue/runtime':
         specifier: ^2.2.2
         version: 2.2.2(@modelcontextprotocol/sdk@1.30.0(@cfworker/json-schema@4.1.1)(zod@4.6.5))(typescript@5.9.3)(ws@8.21.0)(zod@4.6.5)
+      '@fontsource/do-hyeon':
+        specifier: ^5.3.0
+        version: 5.3.0
+      '@fontsource/gothic-a1':
+        specifier: ^5.3.0
+        version: 5.3.0
       hono:
         specifier: ^4.13.13
         version: 4.13.13
@@ -814,6 +820,12 @@ packages:
     engines: {node: '>=22.19.0'}
     peerDependencies:
       vite: ^8.0.0
+
+  '@fontsource/do-hyeon@5.3.0':
+    resolution: {integrity: sha512-j3h+Y2OIhTW8Bj+WwZ6g2vFG+2vy2kBN3G93N8FEx1vE1EZkg0+wZvjSjvrPsGt70TLUcr8fflIyRJgqDnEryg==}
+
+  '@fontsource/gothic-a1@5.3.0':
+    resolution: {integrity: sha512-0HmmE3YQgdcXkVZd/pRTw7MOc9PffY7tNrR/dovEGO00cno/4ImiHxEXdJoq80Bs2jC52wuvuFRcepJ38mksEw==}
 
   '@google/genai@2.21.0':
     resolution: {integrity: sha512-+PDtco2/Z0ONdzCGekCoCT+O1VJS9xJQNN4XzQpXG/t3El/SWWMkCWlFRO1KmivOHPa4Q0VjUYu1HBKCZ/v33Q==}
@@ -3820,6 +3832,10 @@ snapshots:
       - utf-8-validate
       - ws
       - zod
+
+  '@fontsource/do-hyeon@5.3.0': {}
+
+  '@fontsource/gothic-a1@5.3.0': {}
 
   '@google/genai@2.21.0(@modelcontextprotocol/sdk@1.30.0(@cfworker/json-schema@4.1.1)(zod@4.6.5))':
     dependencies:
