@@ -1,0 +1,340 @@
+<!doctype html>
+<!--
+  PROTOTYPE — 버리는 코드입니다. main에 병합하지 않습니다.
+  질문: LED 안내기(Board Title·Board Row)의 로캘별 폰트, 흐르는 제목의 속도·경과 시간 배치,
+        WCAG 2.2.2 멈춤 수단, prefers-reduced-motion 대체, 스크린리더 처리.
+  계획: 흐름 방식 세 가지(A·B·C)를 ?variant= 로 전환하고, 로캘·폰트·속도는 위쪽 패널에서 바꿉니다.
+  가정: 실제 페이지(/)는 에이전트 워커가 필요해서, 기존 ArenaHeader 마크업과 app.css의 LED 스타일을
+        그대로 옮긴 단일 HTML로 만들었습니다(스트리밍 진행 공지 프로토타입과 같은 방식).
+  폰트: Google Fonts CDN 대용. 본문 폰트는 Source Han Sans 대신 같은 디자인인 Noto Sans SC/TC,
+        Pretendard JP 대신 Noto Sans JP를 씁니다. 상담사 이름·상태 번역은 임시 문구입니다.
+  실행: 파일을 브라우저로 여세요.
+-->
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PROTOTYPE · LED 안내기 제목</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gothic+A1:wght@400;700&family=DotGothic16&family=Noto+Sans+JP:wght@700&family=Noto+Sans+SC:wght@700&family=Noto+Sans+TC:wght@700&display=swap"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <style>
+      :root {
+        --color-night: #0d141a;
+        --color-led: #ffb21a;
+        --color-led-dim: #6b4a0b;
+        --color-board: #0a0b0d;
+        --color-board-row: #121317;
+        --font-led: 'Do Hyeon', 'Gothic A1', sans-serif;
+        --led-weight: 400;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        background: var(--color-night);
+        color: #eee;
+        font: 14px/1.5 'Pretendard Variable', 'Gothic A1', sans-serif;
+        padding: 16px 16px 96px;
+      }
+      .sr-only {
+        position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip: rect(0 0 0 0); white-space: nowrap;
+      }
+
+      /* ---------- 프로토타입 패널 (평가 대상 아님) ---------- */
+      .proto {
+        max-width: 760px; margin: 0 auto 20px; padding: 12px 14px;
+        border: 2px dashed #ff4fa3; border-radius: 8px; background: #1a0f17;
+        display: grid; gap: 10px;
+      }
+      .proto b { color: #ff9ccc; }
+      .proto fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+      .proto legend { font-weight: 700; color: #ff9ccc; margin-bottom: 4px; }
+      .proto label { cursor: pointer; }
+
+      .stage { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; align-items: flex-start; }
+      .phone {
+        width: 390px; max-width: 100%;
+        container-type: inline-size;
+        background: #0d141a; padding: 0;
+      }
+      .state {
+        width: 340px; max-width: 100%; font: 12px/1.5 ui-monospace, Menlo, monospace;
+        background: #111; border: 1px solid #333; border-radius: 6px; padding: 10px; white-space: pre-wrap;
+        color: #bfe;
+      }
+
+      /* ---------- app.css에서 옮긴 LED 재질 ---------- */
+      .led-board {
+        border-radius: 3px;
+        padding: 3.1cqw 2.6cqw 2.4cqw;
+        background:
+          radial-gradient(circle, rgb(255 255 255 / 0.05) 0.9px, transparent 1.3px) 0 0 / 5px 5px,
+          var(--color-board);
+        box-shadow: 0 0 0 2px #1d2024, 0 18px 40px -12px rgb(0 0 0 / 0.7);
+      }
+      .led-row { background: var(--color-board-row); box-shadow: inset 0 0 0 1px #1c1e23; }
+      .led-text {
+        font-family: var(--font-led);
+        font-weight: var(--led-weight);
+        color: var(--color-led);
+        line-height: 1;
+        text-shadow: 0 0 0.35em rgb(255 160 0 / 0.55);
+        -webkit-mask-image: radial-gradient(circle, black 60%, color-mix(in srgb, black 55%, transparent) 85%);
+        -webkit-mask-size: 0.085em 0.085em;
+        mask-image: radial-gradient(circle, black 60%, color-mix(in srgb, black 55%, transparent) 85%);
+        mask-size: 0.085em 0.085em;
+      }
+      .led-lamp { border-radius: 50%; background: var(--color-led); box-shadow: 0 0 0.6em rgb(255 160 0 / 0.7); }
+      .led-lamp[data-state='active'] { animation: blink 1.6s steps(2, jump-none) infinite; }
+      @keyframes blink { 50% { opacity: 0.25; } }
+
+      .top { display: flex; align-items: center; gap: 2cqw; padding: 0 1cqw 2.2cqw 0; }
+      .home { display: flex; align-items: center; gap: 3cqw; min-width: 0; flex: 1; color: inherit; text-decoration: none; border-radius: 2px; }
+      .home:focus-visible, .led-btn:focus-visible { outline: 2px solid var(--color-led); outline-offset: 2px; }
+      .bus { width: 8.2cqw; height: 8.2cqw; flex: none; margin-left: 0.8cqw; }
+      .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6cqw; }
+      .rows li { display: grid; grid-template-columns: 9.4cqw 43cqw 1fr; align-items: center; padding: 1.2cqw 0; }
+      .rows .led-lamp { margin-left: 3.4cqw; width: 2.4cqw; height: 2.4cqw; }
+      .row-text { font-size: 6.9cqw; white-space: nowrap; overflow: hidden; }
+
+      /* 흐르는 창: 같은 이름 두 벌을 이어 붙여 끊김 없이 돌립니다 */
+      .window { position: relative; flex: 1; min-width: 0; overflow: hidden; font-size: 8cqw; height: 1.15em; }
+      .track { position: absolute; left: 0; top: 0.08em; display: flex; white-space: nowrap; will-change: transform; }
+      .track span { padding-right: var(--gap, 2.5em); }
+      .track.run { animation: marquee var(--dur, 10s) linear infinite; }
+      .track.once { animation: marquee var(--dur, 4s) linear 1 forwards; }
+      .track.paused { animation-play-state: paused; }
+      @keyframes marquee { to { transform: translateX(-50%); } }
+      /* 정지 표시: 첫 글자부터, 넘치면 잘림 */
+      .track.static { animation: none; transform: none; }
+      .track.static span + span { display: none; }
+
+      .elapsed { font-size: 7.8cqw; font-variant-numeric: tabular-nums; flex: none; }
+      .led-btn {
+        flex: none; min-width: 11cqw; min-height: 11cqw; /* 390px 기준 약 43px, 24px 목표 크기 이상 */
+        display: inline-flex; align-items: center; justify-content: center;
+        background: var(--color-board-row); border: 1px solid #2a2c31; border-radius: 3px; padding: 0 1.6cqw; cursor: pointer;
+      }
+      .led-btn { color: var(--color-led); }
+      .led-icon { width: 5.6cqw; height: 5.6cqw; filter: drop-shadow(0 0 0.3em rgb(255 160 0 / 0.55)); }
+      /* 멈춤은 안내기 전체: 램프는 켜진 상태로 고정 */
+      .led-board[data-paused='true'] .led-lamp[data-state='active'] { animation: none; }
+
+      .elapsed-row { display: flex !important; align-items: center; gap: 2cqw; padding: 1cqw 1.4cqw 1cqw 3.4cqw !important; }
+      .elapsed-row .label { font-size: 6.9cqw; flex: 1; }
+
+      /* ---------- 하단 전환 막대 (평가 대상 아님) ---------- */
+      .switcher {
+        position: fixed; left: 50%; bottom: 16px; translate: -50% 0; z-index: 10;
+        display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+        background: #ff4fa3; color: #1a0010; border-radius: 999px; font-weight: 700;
+        box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+      }
+      .switcher button { border: 0; background: #1a0010; color: #ff9ccc; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+    </style>
+  </head>
+  <body>
+    <section class="proto" aria-label="프로토타입 설정">
+      <div><b>PROTOTYPE</b> · LED 안내기 제목. 아래 분홍 막대(또는 ← →)로 흐름 방식을 바꿉니다.</div>
+      <fieldset id="locale"><legend>로캘</legend></fieldset>
+      <fieldset id="font"><legend>LED 폰트안</legend></fieldset>
+      <fieldset>
+        <legend>속도·모션</legend>
+        <label>속도 <input id="speed" type="range" min="4" max="24" step="1" value="10" /> <output id="speedOut"></output> cqw/초</label>
+        <label><input id="rm" type="checkbox" /> prefers-reduced-motion 흉내</label>
+        <label><input id="long" type="checkbox" /> 긴 이름 시험(이름 길이 제약 없음 확인)</label>
+      </fieldset>
+    </section>
+
+    <div class="stage">
+      <div class="phone"><header class="led-board" id="board"></header></div>
+      <pre class="state" id="state" aria-label="현재 상태"></pre>
+    </div>
+
+    <nav class="switcher" aria-label="프로토타입 변형 전환">
+      <button type="button" id="prev" aria-label="이전 변형">←</button>
+      <span id="variantLabel"></span>
+      <button type="button" id="next" aria-label="다음 변형">→</button>
+    </nav>
+
+    <script>
+      const LOCALES = {
+        ko: { name: '고민 상담소', a: '카피바라 선생', b: '수달 선생', thinking: '생각하는 중', arrived: '조언 도착', elapsed: '경과', pause: '멈춤', play: '흐르기', pauseLabel: '안내기 움직임 멈추기', home: '처음으로', status: '두 상담사의 상태' },
+        en: { name: 'Worry Stop', a: 'Capybara', b: 'Otter', thinking: 'Thinking', arrived: 'Advice in', elapsed: 'Elapsed', pause: 'Pause', play: 'Play', pauseLabel: 'Pause board motion', home: 'home', status: 'Advisor status' },
+        ja: { name: 'お悩み相談所', a: 'カピバラ先生', b: 'カワウソ先生', thinking: '考え中', arrived: 'アドバイス到着', elapsed: '経過', pause: '停止', play: '再生', pauseLabel: '案内板の動きを止める', home: 'トップへ', status: '二人の相談員の状態' },
+        'zh-Hant': { name: '煩惱諮詢站', a: '水豚老師', b: '水獺老師', thinking: '思考中', arrived: '建議到站', elapsed: '經過', pause: '暫停', play: '播放', pauseLabel: '暫停看板動態', home: '回首頁', status: '兩位諮詢員的狀態' },
+        'zh-Hans': { name: '烦恼咨询站', a: '水豚老师', b: '水獭老师', thinking: '思考中', arrived: '建议到站', elapsed: '经过', pause: '暂停', play: '播放', pauseLabel: '暂停看板动态', home: '回首页', status: '两位咨询员的状态' },
+      }
+      const BODY = { ko: "'Pretendard Variable'", en: "'Pretendard Variable'", ja: "'Noto Sans JP'", 'zh-Hant': "'Noto Sans TC'", 'zh-Hans': "'Noto Sans SC'" }
+      const FONTS = {
+        current: { label: '1 · 현행 Do Hyeon 그대로', led: () => "'Do Hyeon', 'Gothic A1', sans-serif", weight: () => 400 },
+        display: {
+          label: '2 · 로캘별 display (ja DotGothic16, zh 본문 폰트)',
+          led: (l) => (l === 'ja' ? "'DotGothic16', 'Noto Sans JP', sans-serif" : l.startsWith('zh') ? `${BODY[l]}, sans-serif` : "'Do Hyeon', 'Gothic A1', sans-serif"),
+          weight: (l) => (l.startsWith('zh') ? 700 : 400),
+        },
+        body: { label: '3 · ja·zh는 본문 폰트 700 + 점 마스크 (ko·en은 Do Hyeon)', led: (l) => (l === 'ja' || l.startsWith('zh') ? `${BODY[l]}, sans-serif` : "'Do Hyeon', 'Gothic A1', sans-serif"), weight: (l) => (l === 'ja' || l.startsWith('zh') ? 700 : 400) },
+        bodyAll: { label: '4 · 다섯 로캘 모두 본문 폰트 700 + 점 마스크', led: (l) => `${BODY[l]}, sans-serif`, weight: () => 700 },
+        dot: { label: '5 · ja·zh 모두 DotGothic16 (zh 결손 글자 확인용)', led: (l) => (l === 'ja' || l.startsWith('zh') ? `'DotGothic16', ${BODY[l]}, sans-serif` : "'Do Hyeon', 'Gothic A1', sans-serif"), weight: () => 400 },
+      }
+      const VARIANTS = {
+        A: '같은 줄에서 계속 흐름 + 멈춤 버튼',
+        B: '제목 전용 줄 + 경과·멈춤 줄 분리',
+        C: '5초 안에 한 바퀴 후 정지 (버튼 없음)',
+      }
+
+      const params = new URLSearchParams(location.search)
+      const s = {
+        variant: VARIANTS[params.get('variant')] ? params.get('variant') : 'A',
+        locale: LOCALES[params.get('locale')] ? params.get('locale') : 'ko',
+        font: FONTS[params.get('font')] ? params.get('font') : 'current',
+        speed: 10,
+        reducedMotionSim: false,
+        long: false,
+        paused: false,
+        seconds: 83,
+      }
+      const realRM = matchMedia('(prefers-reduced-motion: reduce)')
+
+      const radio = (id, entries, key) => {
+        const box = document.getElementById(id)
+        for (const [value, text] of entries) {
+          const label = document.createElement('label')
+          label.innerHTML = `<input type="radio" name="${id}" value="${value}" ${s[key] === value ? 'checked' : ''}/> ${text}`
+          label.querySelector('input').addEventListener('change', () => { s[key] = value; s.paused = false; render() })
+          box.append(label)
+        }
+      }
+      radio('locale', Object.keys(LOCALES).map((l) => [l, l]), 'locale')
+      radio('font', Object.entries(FONTS).map(([k, v]) => [k, v.label]), 'font')
+      document.getElementById('speed').addEventListener('input', (e) => { s.speed = Number(e.target.value); render() })
+      document.getElementById('rm').addEventListener('change', (e) => { s.reducedMotionSim = e.target.checked; render() })
+      document.getElementById('long').addEventListener('change', (e) => { s.long = e.target.checked; render() })
+      realRM.addEventListener('change', render)
+
+      const cycle = (step) => {
+        const keys = Object.keys(VARIANTS)
+        s.variant = keys[(keys.indexOf(s.variant) + step + keys.length) % keys.length]
+        s.paused = false
+        render()
+      }
+      document.getElementById('prev').onclick = () => cycle(-1)
+      document.getElementById('next').onclick = () => cycle(1)
+      addEventListener('keydown', (e) => {
+        if (e.target.closest('input, textarea, [contenteditable]')) return
+        if (e.key === 'ArrowLeft') cycle(-1)
+        if (e.key === 'ArrowRight') cycle(1)
+      })
+
+      const BUS = '<svg aria-hidden="true" viewBox="0 0 24 24" class="led-text bus" fill="currentColor"><path d="M6 2h12a3 3 0 0 1 3 3v12a2 2 0 0 1-1.5 1.94V21a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-2H8v2a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1v-2.06A2 2 0 0 1 3 17V5a3 3 0 0 1 3-3Zm-.5 4v5h13V6h-13Zm1.5 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm10 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/></svg>'
+      const mmss = (n) => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`
+      const reduced = () => s.reducedMotionSim || realRM.matches
+
+      const render = () => {
+        const t = LOCALES[s.locale]
+        const name = s.long ? `${t.name} · ${t.name} · ${t.name}` : t.name
+        document.documentElement.lang = s.locale
+        const root = document.documentElement.style
+        root.setProperty('--font-led', FONTS[s.font].led(s.locale))
+        root.setProperty('--led-weight', FONTS[s.font].weight(s.locale))
+        history.replaceState(null, '', `?variant=${s.variant}&locale=${s.locale}&font=${s.font}`)
+        document.getElementById('variantLabel').textContent = `${s.variant} (${VARIANTS[s.variant]})`
+
+        // 스크린리더에는 링크 이름으로 서비스명을 한 번만, 흐르는 글자는 aria-hidden
+        const track = `<span class="window" aria-hidden="true"><span class="track led-text"><span>${name}</span><span>${name}</span></span></span>`
+        const home = `<a href="#" class="home" aria-label="${t.name} ${t.home}">${BUS}${track}</a>`
+        const elapsed = `<span class="led-text elapsed" aria-label="${t.elapsed} ${s.seconds}s">${mmss(s.seconds)}</span>`
+        const showButton = s.variant !== 'C' && !reduced()
+        const btn = showButton
+          ? `<button type="button" class="led-btn" id="pause" aria-pressed="${s.paused}" aria-label="${t.pauseLabel}" title="${t.pauseLabel}"><svg aria-hidden="true" viewBox="0 0 24 24" class="led-icon" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${s.paused ? 'M8 5.5v13l10-6.5z' : 'M9 6v12M15 6v12'}"/></svg></button>`
+          : ''
+        const rows = `<li><span class="led-lamp" data-state="active" aria-hidden="true"></span><span class="led-text row-text">${t.a}</span><span class="led-text row-text">${t.thinking}</span></li>
+          <li><span class="led-lamp" data-state="done" aria-hidden="true"></span><span class="led-text row-text">${t.b}</span><span class="led-text row-text">${t.arrived}</span></li>`
+
+        const board = document.getElementById('board')
+        board.dataset.paused = String(s.paused || reduced())
+        if (s.variant === 'B') {
+          board.innerHTML = `<div class="top">${home}</div>
+            <ul class="rows" aria-label="${t.status}">
+              <li class="led-row elapsed-row"><span class="led-text label">${t.elapsed}</span>${elapsed}${btn}</li>
+              ${rows.replaceAll('<li>', '<li class="led-row">')}
+            </ul>`
+        } else {
+          board.innerHTML = `<div class="top">${home}${elapsed}${btn}</div>
+            <ul class="rows" aria-label="${t.status}">${rows.replaceAll('<li>', '<li class="led-row">')}</ul>`
+        }
+
+        const el = board.querySelector('.track')
+        const win = board.querySelector('.window')
+        let duration = 0
+        const setup = () => {
+          el.className = 'track led-text'
+          const cqw = board.closest('.phone').clientWidth / 100
+          const lap = el.scrollWidth / 2 // 이름 한 벌 + 간격
+          if (reduced()) {
+            el.classList.add('static')
+            duration = 0
+          } else if (s.variant === 'C') {
+            duration = Math.min(5, lap / (s.speed * cqw))
+            el.style.setProperty('--dur', `${duration}s`)
+            el.classList.add('once')
+          } else {
+            duration = lap / (s.speed * cqw)
+            el.style.setProperty('--dur', `${duration}s`)
+            el.classList.add('run')
+            if (s.paused) el.classList.add('paused')
+          }
+          dump(duration, win.clientWidth, el.scrollWidth / 2)
+        }
+        if (s.variant === 'C') {
+          const replay = () => { el.classList.remove('once'); void el.offsetWidth; if (!reduced()) el.classList.add('once') }
+          board.querySelector('.home').addEventListener('mouseenter', replay)
+          board.querySelector('.home').addEventListener('focus', replay)
+        }
+        const pause = board.querySelector('#pause')
+        if (pause) pause.onclick = () => { s.paused = !s.paused; render(); document.getElementById('pause').focus() }
+        document.fonts.ready.then(setup)
+      }
+
+      const dump = (duration, windowPx, lapPx) => {
+        const t = LOCALES[s.locale]
+        const fontFiles = performance.getEntriesByType('resource').filter((r) => /fonts\.gstatic|woff2/.test(r.name))
+        const used = [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replaceAll('"', ''))
+        document.getElementById('state').textContent = JSON.stringify(
+          {
+            variant: `${s.variant} · ${VARIANTS[s.variant]}`,
+            locale: s.locale,
+            'html lang': document.documentElement.lang,
+            '--font-led': getComputedStyle(document.documentElement).getPropertyValue('--font-led').trim(),
+            weight: getComputedStyle(document.documentElement).getPropertyValue('--led-weight').trim(),
+            motion: reduced() ? 'reduced → 정지 표시' : s.variant === 'C' ? '한 바퀴 후 정지' : s.paused ? '멈춤' : '흐름',
+            'speed (cqw/s)': s.speed,
+            'lap (s)': Number(duration.toFixed(2)),
+            'window px / name px': `${Math.round(windowPx)} / ${Math.round(lapPx)}`,
+            'pause control': s.variant === 'C' || reduced() ? '없음' : `icon-only button[aria-pressed=${s.paused}] · 제목+램프`,
+            'SR: link name': `${t.name} ${t.home}`,
+            'SR: marquee': 'aria-hidden (읽지 않음)',
+            'font files fetched': fontFiles.length,
+            'faces loaded': [...new Set(used)],
+          },
+          null,
+          2,
+        )
+      }
+
+      setInterval(() => { s.seconds += 1; const e = document.querySelector('.elapsed'); if (e) e.textContent = mmss(s.seconds) }, 1000)
+      document.getElementById('speedOut').textContent = s.speed
+      document.getElementById('speed').addEventListener('input', () => (document.getElementById('speedOut').textContent = s.speed))
+      render()
+    </script>
+  </body>
+</html>
