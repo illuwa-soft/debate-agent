@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>PROTOTYPE · 스트리밍 진행 공지</title>
+<style>
+  body { font: 15px/1.6 system-ui, sans-serif; margin: 0; color: #222; background: #fafafa; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .intro { color: #555; margin: 0 0 20px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  section { background: #fff; border: 1px solid #e3e3e3; border-radius: 10px; padding: 16px; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; }
+  dt { color: #777; } dd { margin: 0; font-weight: 600; }
+  .changed { background: #fff3c4; }
+  button { font: inherit; margin: 3px; padding: 6px 10px; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer; }
+  button:hover { border-color: #c47f00; }
+  .accent { background: #c47f00; color: #fff; border-color: #c47f00; }
+  ol.log { margin: 0; padding-left: 20px; max-height: 340px; overflow: auto; }
+  ol.log li { margin-bottom: 4px; }
+  .tag { display: inline-block; font-size: 12px; padding: 0 6px; border-radius: 4px; margin-right: 6px; }
+  .polite { background: #e6f0ff; } .assertive { background: #ffe1e1; } .dropped { background: #eee; text-decoration: line-through; color: #888; } .silent { background: #f2f2f2; color: #888; }
+  .tabs button[aria-selected="true"] { background: #c47f00; color: #fff; }
+  .steps button { display: block; width: 100%; text-align: left; }
+  .steps button[disabled] { opacity: .4; }
+</style>
+</head>
+<body>
+<main>
+  <h1>PROTOTYPE · 스트리밍 진행 공지 (버려질 코드)</h1>
+  <p class="intro">
+    질문: 수십 초~수 분 걸리는 상담 동안 스크린리더 사용자는 <b>무엇을, 언제, 어떤 강도로</b> 듣고,
+    조언이 도착하면 <b>포커스는 어디에</b> 있나? 아래 버튼으로 상담 사건을 흘리고 시간을 빨리 감으면,
+    오른쪽 "들리는 공지"에 스크린리더가 읽을 내용이 쌓입니다. 공지는 한 곳(숨긴 polite 영역)에서만 나오고,
+    오류만 기존 alert가 assertive로 읽습니다.
+  </p>
+
+  <div class="grid">
+    <section>
+      <h2>지금 상태</h2>
+      <dl id="state"></dl>
+    </section>
+    <section>
+      <h2>들리는 공지 (시각 · 강도 · 문구)</h2>
+      <ol class="log" id="log"></ol>
+    </section>
+
+    <section>
+      <h2>자유롭게 눌러보기</h2>
+      <div id="free"></div>
+    </section>
+    <section>
+      <h2>시나리오</h2>
+      <div class="tabs" id="tabs"></div>
+      <p id="scenario-desc"></p>
+      <div class="steps" id="steps"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+/* ---------- 옮겨 쓸 수 있는 순수 모듈: 공지기 리듀서 ---------- */
+const PHASE_LABEL = {
+  planning: '고민을 읽고 있어요',
+  search: '참고할 자료를 살펴봐요',
+  research: '두 상담사가 생각하고 있어요',
+  judging: '두 조언을 함께 읽어요',
+  validation: '마지막 정리 중',
+  complete: '조언이 도착했어요',
+}
+const NAME = { A: '카피바라 선생', B: '수달 선생' }
+const STOP_SHORT = { A: '카피바라', B: '수달' }
+const STOPS = ['나의 고민', '카피바라 선생', '수달 선생', '다음 한 걸음']
+const HEARTBEAT_SECONDS = 60
+const READ_CHARS_PER_SECOND = 8
+
+const copy = {
+  phase: (p) => `${PHASE_LABEL[p]}.`,
+  arrival: (s) => `${NAME[s]}의 조언이 도착했어요. 노선도에서 ${STOP_SHORT[s]} 정류장을 열면 읽을 수 있어요.`,
+  takeaway: () => '두 상담사가 함께 정리한 다음 한 걸음이 도착했어요. 노선도에서 한 걸음 정류장을 열면 읽을 수 있어요.',
+  heartbeat: (min) => `아직 살펴보고 있어요. ${min}분 지났어요.`,
+  summary: (s) => [
+    copy.phase(s.phase),
+    ...['A', 'B'].filter((x) => s.arrived[x]).map((x) => `${NAME[x]}의 조언이 도착해 있어요.`),
+    s.result ? '다음 한 걸음도 도착해 있어요.' : '',
+  ].filter(Boolean).join(' '),
+}
+
+const initial = () => ({
+  now: 0, startedAt: null, busy: false, phase: 'idle',
+  arrived: { A: false, B: false }, result: false, error: false,
+  lastSpokenAt: 0, focus: '고민 입력창', log: [], queue: [],
+})
+
+/** polite 공지는 큐에 들어가 순서대로 읽히고, 읽는 데 시간이 걸린다. */
+function speak(s, text) {
+  const item = { at: s.now, kind: 'polite', text, status: 'queued' }
+  return { ...s, lastSpokenAt: s.now, queue: [...s.queue, item], log: [...s.log, item] }
+}
+function silent(s, text) {
+  return { ...s, log: [...s.log, { at: s.now, kind: 'silent', text, status: 'silent' }] }
+}
+
+function drain(s, seconds) {
+  let budget = seconds, queue = [...s.queue]
+  while (queue.length && budget > 0) {
+    const head = queue[0]
+    head.left ??= head.text.length / READ_CHARS_PER_SECOND
+    const used = Math.min(budget, head.left)
+    head.left -= used; budget -= used
+    if (head.left <= 0) { head.status = 'read'; queue.shift() }
+  }
+  return { ...s, queue }
+}
+
+function reduce(s, a) {
+  switch (a.type) {
+    case 'submit':
+      return speak({ ...initial(), now: s.now, log: s.log, startedAt: s.now, busy: true, phase: 'planning' }, copy.phase('planning'))
+    case 'phase':
+      if (!s.busy || s.phase === a.phase) return s
+      return speak({ ...s, phase: a.phase }, copy.phase(a.phase))
+    case 'arrive':
+      if (!s.busy || s.arrived[a.side]) return s
+      return speak({ ...s, arrived: { ...s.arrived, [a.side]: true } }, copy.arrival(a.side))
+    case 'takeaway': // complete 단계 변경과 합쳐 한 번만 말한다
+      if (!s.busy) return s
+      return speak({ ...s, phase: 'complete', result: true, busy: false }, copy.takeaway())
+    case 'issue': // 쟁점 변경은 화면에만 보이고 공지하지 않는다
+      return silent(s, `(공지 안 함) ${NAME[a.side]} 쟁점 변경: ${a.focus}`)
+    case 'error': {
+      s.queue.forEach((q) => (q.status = 'dropped'))
+      const item = { at: s.now, kind: 'assertive', text: '[기존 alert] 상담이 잠시 멈췄어요 — 오류 제목·설명·재이용 시각', status: 'read' }
+      return { ...s, busy: false, error: true, phase: 'error', queue: [], log: [...s.log, item] }
+    }
+    case 'reload': { // 스냅샷을 다시 받음: 지난 사건은 다시 말하지 않고 요약 한 번
+      if (!s.busy) return s
+      s.queue.forEach((q) => (q.status = 'dropped'))
+      return speak({ ...s, queue: [], focus: '페이지 처음' }, copy.summary(s))
+    }
+    case 'open':
+      return { ...s, focus: `${STOPS[a.index]} 정류장 section` }
+    case 'tick': {
+      let next = drain({ ...s, now: s.now + a.seconds }, a.seconds)
+      // 하트비트: 상담 중, 마지막 공지 후 60초 침묵마다
+      if (next.busy && next.now - next.lastSpokenAt >= HEARTBEAT_SECONDS) {
+        const minutes = Math.floor((next.now - next.startedAt) / 60)
+        next = speak({ ...next, now: next.lastSpokenAt + HEARTBEAT_SECONDS }, copy.heartbeat(minutes))
+        next = { ...next, now: s.now + a.seconds }
+      }
+      return next
+    }
+  }
+  return s
+}
+
+/* ---------- 버려질 페이지 셸 ---------- */
+let state = initial(), prev = state
+const dispatch = (a) => { prev = state; state = reduce(state, a); render() }
+const tick = (sec) => { for (let i = 0; i < sec; i++) dispatch({ type: 'tick', seconds: 1 }) }
+const mmss = (t) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`
+
+function render() {
+  const rows = [
+    ['경과 시간', mmss(state.now - (state.startedAt ?? state.now))],
+    ['상담 중', state.busy ? '예' : '아니오'],
+    ['단계', PHASE_LABEL[state.phase] ?? (state.phase === 'error' ? '멈춤(오류)' : '시작 전')],
+    ['카피바라 조언', state.arrived.A ? '도착' : '아직'],
+    ['수달 조언', state.arrived.B ? '도착' : '아직'],
+    ['다음 한 걸음', state.result ? '도착' : '아직'],
+    ['포커스 위치', state.focus],
+    ['마지막 공지 후', `${state.now - state.lastSpokenAt}초`],
+    ['읽기 대기 중인 공지', `${state.queue.length}개`],
+  ]
+  const before = new Map([
+    ['포커스 위치', prev.focus], ['단계', PHASE_LABEL[prev.phase]],
+  ])
+  document.getElementById('state').innerHTML = rows.map(([k, v]) =>
+    `<dt>${k}</dt><dd class="${before.has(k) && before.get(k) !== v && k !== '단계' ? 'changed' : ''}">${v}</dd>`).join('')
+  const label = { polite: 'polite', assertive: 'assertive', silent: '무음' }
+  document.getElementById('log').innerHTML = state.log.map((l) =>
+    `<li><span class="tag ${l.status === 'dropped' ? 'dropped' : l.kind}">${mmss(l.at - (state.startedAt ?? 0) < 0 ? 0 : l.at - (state.startedAt ?? 0))} · ${l.status === 'dropped' ? '버려짐' : label[l.kind]}</span><span class="${l.status === 'dropped' ? 'dropped' : ''}">${l.text}</span></li>`).join('')
+}
+
+const free = [
+  ['고민 보내기', { type: 'submit' }],
+  ['자료 찾기 단계로', { type: 'phase', phase: 'search' }],
+  ['두 상담사 생각 단계로', { type: 'phase', phase: 'research' }],
+  ['카피바라 쟁점 변경', { type: 'issue', side: 'A', focus: '지금 회사를 떠나도 괜찮을까' }],
+  ['수달 쟁점 변경', { type: 'issue', side: 'B', focus: '모아둔 돈으로 몇 달 버틸 수 있나' }],
+  ['카피바라 조언 도착', { type: 'arrive', side: 'A' }],
+  ['수달 조언 도착', { type: 'arrive', side: 'B' }],
+  ['함께 읽기 단계로', { type: 'phase', phase: 'judging' }],
+  ['마지막 정리 단계로', { type: 'phase', phase: 'validation' }],
+  ['다음 한 걸음 도착', { type: 'takeaway' }],
+  ['오류로 멈춤', { type: 'error' }],
+  ['새로고침(재연결)', { type: 'reload' }],
+  ['노선도: 카피바라 열기', { type: 'open', index: 1 }],
+  ['다음 정류장 버튼(→ 수달)', { type: 'open', index: 2 }],
+  ['노선도: 한 걸음 열기', { type: 'open', index: 3 }],
+]
+const freeEl = document.getElementById('free')
+free.forEach(([t, a]) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => dispatch(a); freeEl.append(b) })
+;[[10, '10초 흐름'], [30, '30초 흐름'], [60, '1분 흐름']].forEach(([s, t]) => {
+  const b = document.createElement('button'); b.className = 'accent'; b.textContent = t; b.onclick = () => tick(s); freeEl.append(b)
+})
+const reset = document.createElement('button'); reset.textContent = '처음으로'; reset.onclick = () => { state = prev = initial(); render() }; freeEl.append(reset)
+
+const T = (s) => ['tick', s]
+const scenarios = [
+  { name: '보통 상담', desc: '약 2분 30초짜리 정상 상담. 공지가 몇 번, 어떤 간격으로 나오는지, 쟁점 변경이 조용한지 보세요.',
+    steps: [['고민 보내기', { type: 'submit' }], ['10초 흐름', T(10)], ['자료 찾기 단계로', { type: 'phase', phase: 'search' }], ['20초 흐름', T(20)],
+      ['두 상담사 생각 단계로', { type: 'phase', phase: 'research' }], ['카피바라 쟁점 변경', { type: 'issue', side: 'A', focus: '지금 회사를 떠나도 괜찮을까' }],
+      ['수달 쟁점 변경', { type: 'issue', side: 'B', focus: '모아둔 돈으로 몇 달 버틸 수 있나' }], ['40초 흐름', T(40)],
+      ['카피바라 조언 도착', { type: 'arrive', side: 'A' }], ['20초 흐름', T(20)], ['수달 조언 도착', { type: 'arrive', side: 'B' }],
+      ['함께 읽기 단계로', { type: 'phase', phase: 'judging' }], ['30초 흐름', T(30)], ['마지막 정리 단계로', { type: 'phase', phase: 'validation' }],
+      ['20초 흐름', T(20)], ['다음 한 걸음 도착', { type: 'takeaway' }], ['노선도: 한 걸음 열기', { type: 'open', index: 3 }]] },
+  { name: '긴 침묵', desc: '두 상담사가 3분 넘게 조언을 쓰는 경우. 60초 침묵마다 하트비트가 경과 분과 함께 나오는지 보세요.',
+    steps: [['고민 보내기', { type: 'submit' }], ['자료 찾기 단계로', { type: 'phase', phase: 'search' }], ['두 상담사 생각 단계로', { type: 'phase', phase: 'research' }],
+      ['1분 흐름', T(60)], ['1분 흐름', T(60)], ['30초 흐름', T(30)], ['카피바라 조언 도착', { type: 'arrive', side: 'A' }], ['1분 흐름', T(60)]] },
+  { name: '거의 동시 도착', desc: '수달 조언 도착과 함께 읽기 단계 전환이 같은 순간에 일어남. polite 큐가 순서대로 읽는지, 포커스는 그대로인지 보세요.',
+    steps: [['고민 보내기', { type: 'submit' }], ['두 상담사 생각 단계로', { type: 'phase', phase: 'research' }], ['카피바라 조언 도착', { type: 'arrive', side: 'A' }],
+      ['노선도: 카피바라 열기', { type: 'open', index: 1 }], ['10초 흐름', T(10)], ['수달 조언 도착', { type: 'arrive', side: 'B' }], ['함께 읽기 단계로', { type: 'phase', phase: 'judging' }], ['10초 흐름', T(10)]] },
+  { name: '중간 오류', desc: '조언 도착 직후 오류가 나는 경우. 읽지 못한 polite 공지는 버려지고 alert만 assertive로 읽히는지 보세요.',
+    steps: [['고민 보내기', { type: 'submit' }], ['두 상담사 생각 단계로', { type: 'phase', phase: 'research' }], ['30초 흐름', T(30)],
+      ['수달 조언 도착', { type: 'arrive', side: 'B' }], ['함께 읽기 단계로', { type: 'phase', phase: 'judging' }], ['오류로 멈춤', { type: 'error' }], ['1분 흐름', T(60)]] },
+  { name: '새로고침', desc: 'research 중 카피바라 조언이 온 뒤 새로고침. 지난 사건을 다시 읽지 않고 현재 상태 요약 한 번만 나오는지 보세요.',
+    steps: [['고민 보내기', { type: 'submit' }], ['자료 찾기 단계로', { type: 'phase', phase: 'search' }], ['두 상담사 생각 단계로', { type: 'phase', phase: 'research' }],
+      ['30초 흐름', T(30)], ['카피바라 조언 도착', { type: 'arrive', side: 'A' }], ['30초 흐름', T(30)], ['새로고침(재연결)', { type: 'reload' }], ['30초 흐름', T(30)], ['수달 조언 도착', { type: 'arrive', side: 'B' }]] },
+]
+const tabs = document.getElementById('tabs'), stepsEl = document.getElementById('steps'), desc = document.getElementById('scenario-desc')
+function openScenario(i) {
+  [...tabs.children].forEach((b, j) => b.setAttribute('aria-selected', i === j))
+  state = prev = initial(); render()
+  desc.textContent = scenarios[i].desc; stepsEl.innerHTML = ''
+  let at = 0
+  scenarios[i].steps.forEach(([label, a], k) => {
+    const b = document.createElement('button'); b.textContent = `${k + 1}. ${label}`; b.disabled = k !== 0
+    b.onclick = () => { Array.isArray(a) ? tick(a[1]) : dispatch(a); b.disabled = true; at++; if (stepsEl.children[at]) stepsEl.children[at].disabled = false }
+    stepsEl.append(b)
+  })
+}
+scenarios.forEach((s, i) => { const b = document.createElement('button'); b.textContent = s.name; b.onclick = () => openScenario(i); tabs.append(b) })
+openScenario(0)
+</script>
+</body>
+</html>
