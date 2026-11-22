@@ -16,7 +16,7 @@ export const Verdict = () => {
   return (
     <section
       aria-labelledby="verdict-title"
-      className="arrive mx-[3.9cqw] mt-[12cqw]"
+      className="arrive mx-[3.9cqw] mt-[2cqw]"
     >
       <div
         aria-hidden="true"

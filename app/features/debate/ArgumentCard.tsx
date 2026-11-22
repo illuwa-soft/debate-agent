@@ -59,7 +59,7 @@ export const ArgumentCard = ({
     <li
       ref={ref}
       data-fresh={!read}
-      className="advice-note grid snap-start grid-cols-[7.9cqw_1fr] content-start gap-[3cqw] rounded-[2.4cqw] px-[2.6cqw] py-[3.6cqw]"
+      className="advice-note grid grid-cols-[7.9cqw_1fr] content-start gap-[3cqw] rounded-[2.4cqw] px-[2.6cqw] py-[3.6cqw]"
     >
       <span
         aria-hidden="true"

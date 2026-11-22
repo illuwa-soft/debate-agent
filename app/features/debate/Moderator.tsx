@@ -1,4 +1,3 @@
-import { counselorName } from './Counselor'
 import { useDebateStore } from './debate-context'
 import { phaseCopy } from './debate-copy'
 
@@ -37,41 +36,6 @@ const ResearchNotes = () => {
           </li>
         ))}
       </ul>
-    </div>
-  )
-}
-
-/** 판정에 실제로 전달된 논거만 보여줍니다. / Shows submitted comparison targets, not an invented thinking trace. */
-const JudgmentScope = () => {
-  const findings = useDebateStore((state) => state.view.findings)
-  const judging = useDebateStore((state) => state.board.phase === 'judging')
-
-  if (!judging || !findings.A || !findings.B) {
-    return null
-  }
-
-  return (
-    <div className="mt-[3.4cqw] border-t border-black/10 pt-[3cqw]">
-      <p className="text-[max(13px,3.1cqw)] font-bold text-ink">
-        두 조언에서 함께 생각해볼 점
-      </p>
-      <div className="mt-[2cqw] grid gap-[3cqw] sm:grid-cols-2">
-        {(['A', 'B'] as const).map((side) => (
-          <div key={side}>
-            <p
-              data-side={side}
-              className="text-[max(13px,3.1cqw)] font-extrabold text-tag-a data-[side=B]:text-tag-b"
-            >
-              {counselorName[side]}
-            </p>
-            <ol className="mt-[1cqw] list-inside list-decimal space-y-[1cqw] text-[max(14px,3.4cqw)] leading-relaxed text-ink-soft">
-              {findings[side]?.arguments.map((argument, index) => (
-                <li key={index}>{argument.point}</li>
-              ))}
-            </ol>
-          </div>
-        ))}
-      </div>
     </div>
   )
 }
@@ -119,7 +83,6 @@ export const Moderator = () => {
           )}
         </p>
       )}
-      <JudgmentScope />
       <ResearchNotes />
     </section>
   )

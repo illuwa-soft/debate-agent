@@ -54,76 +54,89 @@ const Check = () => {
   )
 }
 
-/** 고민에서 정리까지 네 정류장을 선으로 잇습니다. / Four stops joined by solid (done) or dashed (pending) legs. */
-export const ProgressStrip = () => {
+export type StopId = 'topic' | 'A' | 'B' | 'step'
+
+/** 라이트박스 안의 네 정류장입니다. / The four stops inside the lightbox. */
+export const stops: { id: StopId; label: string; name: string }[] = [
+  { id: 'topic', label: '고민', name: '나의 고민' },
+  { id: 'A', label: '카피바라', name: '카피바라 선생' },
+  { id: 'B', label: '수달', name: '수달 선생' },
+  { id: 'step', label: '한 걸음', name: '다음 한 걸음' },
+]
+
+/** 정류장마다 실제 도착 여부만 표시합니다. / Each stop shows only real arrival state. */
+const useStopStates = () => {
+  const busy = useDebateStore((state) => state.busy)
   const phase = useDebateStore((state) => state.board.phase)
-  const hasPlan = useDebateStore((state) => Boolean(state.view.plan))
-  const evidenceCount = useDebateStore((state) => state.view.evidence.length)
-  const hasBoth = useDebateStore((state) =>
-    Boolean(state.view.findings.A && state.view.findings.B),
-  )
-  const searched = useDebateStore((state) =>
-    ['research', 'judging', 'validation', 'complete'].includes(
-      state.board.phase,
-    ),
-  )
-  const steps = [
-    { label: '고민', active: phase === 'planning', done: hasPlan },
-    {
-      label: '근거',
-      active: phase === 'search',
-      done: evidenceCount > 0 || searched,
-    },
-    { label: '조언', active: phase === 'research', done: hasBoth },
-    {
-      label: '정리',
-      active: ['judging', 'validation'].includes(phase),
-      done: phase === 'complete',
-    },
-  ]
+  const arrivedA = useDebateStore((state) => Boolean(state.view.findings.A))
+  const arrivedB = useDebateStore((state) => Boolean(state.view.findings.B))
+  const resolved = useDebateStore((state) => Boolean(state.view.result))
+  const closing = ['judging', 'validation'].includes(phase)
+
+  return {
+    topic: { done: true, active: false },
+    A: { done: arrivedA, active: busy && !arrivedA },
+    B: { done: arrivedB, active: busy && !arrivedB },
+    step: { done: resolved, active: busy && closing },
+  }
+}
+
+/** 노선도가 곧 정류장 탭입니다: 실선은 도착, 점선은 아직. / The route map is the stop switcher: solid legs arrived, dashed pending. */
+export const StopRoute = ({
+  current,
+  onSelect,
+}: {
+  current: number
+  onSelect: (index: number) => void
+}) => {
+  const states = useStopStates()
 
   return (
     <ol
-      aria-label="상담 진행"
-      className="mx-[8.6cqw] grid grid-cols-[auto_1fr_auto_1fr_auto_1fr_auto] items-start"
+      aria-label="정류장"
+      className="mx-[5cqw] grid grid-cols-[auto_1fr_auto_1fr_auto_1fr_auto] items-start"
     >
-      {steps.map((step, index) => (
-        <li
-          key={step.label}
-          aria-current={step.active && 'step'}
-          className="contents"
-        >
-          {index > 0 && (
-            <span
-              aria-hidden="true"
-              data-done={step.done || step.active}
-              className="route-leg mx-[1.4cqw] mt-[3.4cqw]"
-            />
-          )}
-          <span className="flex w-[11cqw] flex-col items-center gap-[1.4cqw]">
-            <span
-              data-state={
-                (step.done && 'done') || (step.active && 'active') || 'pending'
-              }
-              className="flex size-[6.8cqw] items-center justify-center rounded-full border-[0.45cqw] border-dashed border-route-soft text-white data-[state=active]:border-solid data-[state=active]:border-route data-[state=done]:border-solid data-[state=done]:border-route data-[state=done]:bg-route"
+      {stops.map((entry, index) => {
+        const { done, active } = states[entry.id]
+        const state = (done && 'done') || (active && 'active') || 'pending'
+
+        return (
+          <li key={entry.id} className="contents">
+            {index > 0 && (
+              <span
+                aria-hidden="true"
+                data-done={done || active}
+                className="route-leg mx-[1cqw] mt-[3.4cqw]"
+              />
+            )}
+            <button
+              type="button"
+              onClick={() => onSelect(index)}
+              aria-current={index === current && 'location'}
+              aria-label={`${entry.name}${(done && ', 도착') || ''}`}
+              data-side={entry.id}
+              className="group flex min-h-11 w-[14cqw] cursor-pointer flex-col items-center gap-[1.4cqw] text-route data-[side=A]:text-tag-a data-[side=B]:text-tag-b"
             >
-              {step.done && <Check />}
-              {step.active && !step.done && (
-                <span className="size-[2.2cqw] animate-pulse rounded-full bg-route" />
-              )}
-            </span>
-            <span
-              data-state={
-                (step.done && 'done') || (step.active && 'active') || 'pending'
-              }
-              className="text-[3.8cqw] leading-none text-ink-soft data-[state=active]:font-extrabold data-[state=active]:text-route data-[state=done]:text-route"
-            >
-              {step.label}
-              {step.done && <span className="sr-only"> 완료</span>}
-            </span>
-          </span>
-        </li>
-      ))}
+              <span
+                data-state={state}
+                className="flex size-[6.8cqw] items-center justify-center rounded-full border-[0.45cqw] border-dashed border-route-soft transition-transform group-aria-[current=location]:scale-115 data-[state=active]:border-solid data-[state=active]:border-current data-[state=done]:border-solid data-[state=done]:border-current data-[state=done]:bg-current"
+              >
+                {done && (
+                  <span className="flex size-full items-center justify-center text-white">
+                    <Check />
+                  </span>
+                )}
+                {active && !done && (
+                  <span className="size-[2.2cqw] animate-pulse rounded-full bg-current" />
+                )}
+              </span>
+              <span className="text-[max(12px,3.6cqw)] leading-none whitespace-nowrap text-ink-soft decoration-2 underline-offset-[0.35em] group-hover:text-ink group-aria-[current=location]:font-extrabold group-aria-[current=location]:text-ink group-aria-[current=location]:underline">
+                {entry.label}
+              </span>
+            </button>
+          </li>
+        )
+      })}
     </ol>
   )
 }

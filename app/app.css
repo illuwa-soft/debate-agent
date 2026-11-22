@@ -324,3 +324,15 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* 상담이 시작되면 정류장은 화면 한 장에 고정되고, 라이트박스 안에서 노선을 넘깁니다.
+   Once a run starts the shelter locks to one screen; stops change inside the lightbox. */
+.station[data-started='true'] {
+  height: 100dvh;
+  min-height: 0;
+}
+
+.station[data-started='true'] .station-column {
+  height: 100%;
+  min-height: 0;
+}
