@@ -15,3 +15,17 @@
 - During implementation, use relevant Octocode capabilities for targeted code research, debugging, and change review.
 - Do not skip applicable, available Octocode capabilities in favor of unsupported assumptions. Keep Octocode usage focused on the task and proportionate to the change.
 - If an Octocode capability is unavailable, use available repository navigation and inspection tools, and report the limitation without claiming Octocode was used.
+
+## Agent skills
+
+### Issue tracker
+
+Issues are tracked in GitHub Issues for `illuwa-soft/debate-agent` via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: root `GLOSSARY.md` plus `docs/adr/`, created lazily. See `docs/agents/domain.md`.
