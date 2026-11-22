@@ -6,7 +6,7 @@ import { messages } from './fixtures/debate-ui.mjs'
 
 const request = {
   type: 'dynamic-tool',
-  toolName: 'mcp__web_search__execute',
+  toolName: 'web_search',
   toolCallId: 'request-1',
   state: 'input-available',
   input: { code: 'PRIVATE CODE: never show this' },

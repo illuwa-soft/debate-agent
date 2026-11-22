@@ -104,9 +104,7 @@ const toolTitles: Record<string, string> = {
 
 /** 알려진 공개 작업만 사람이 읽을 수 있는 이름으로 표시합니다. / Labels recognized public operations only. */
 function operationTitle(toolName: string) {
-  if (toolName === 'mcp__web_search__search') return '검색 도구의 사용법 확인'
-
-  if (toolName.startsWith('mcp__web_search__')) return '검색 서비스 호출'
+  if (toolName === 'web_search') return '검색 서비스 호출'
 
   if (Object.hasOwn(toolTitles, toolName)) return toolTitles[toolName]
 }
@@ -131,7 +129,7 @@ export function moderatorWork(parts: FlueConversationPart[]) {
     if (tool.state === 'output-available') {
       entry.state = 'done'
 
-      if (tool.toolName.startsWith('mcp__web_search__'))
+      if (tool.toolName === 'web_search')
         entry.details = searchReports(tool.output)
 
       if (hasSearchErrors(tool.output) || hasDomainFailure(tool.output))

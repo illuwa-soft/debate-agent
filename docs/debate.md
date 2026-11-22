@@ -26,7 +26,7 @@
 2. 오케스트레이터는 직접 계획을 작성하고 `submit_debate_plan({plan, queries})`으로 검증한다.
    검색 필요 시 `needs_evidence`, 생략 시 `ready`를 반환한다.
 3. 메인은 `validate_debate_result({runId, result})`로 계획 결과를 검증·저장한다.
-4. 검색 필요 시 메인이 MCP로 검색하고 `provide_debate_evidence({runId, evidence})`에 제출한다.
+4. 검색 필요 시 메인이 `web_search`(Brave Search API)로 검색하고 `provide_debate_evidence({runId, evidence})`에 제출한다.
    각 요청 검색어에 `found`, `empty`, `error`, `not_allowed` 결과를 정확히 하나씩 보존한다.
 5. 메인은 `{mode: "debate", runId, plan, evidence}` 전체를 새 오케스트레이터 task에 전달한다.
 6. 오케스트레이터는 A/B 대변인을 같은 배치에서 호출한다. 각 대변인은 자기 입장과 공유 근거만 받는다.
@@ -63,8 +63,8 @@ return { output: record.output }
 - 로그와 데이터 이벤트는 재발행될 수 있다. FE는 `eventId`로 중복 제거한다.
 - 도구 안에서 `harness.prompt()`를 호출하지 않아 기존의 자기 도구 재귀 호출 경로가 없다.
 - Flue 단계 보장은 exactly-once-recorded / at-least-once-executed다. 현재 체크포인트 내부 작업은 검증·패킷 생성뿐이다.
-- **MCP 웹 검색 실행 자체는 이 체크포인트 밖**이다. 현재 체크포인트는 검색 후 제출한 근거 패킷을 보존한다.
-  중단된 MCP 호출의 처리에는 Flue의 일반 도구 복구 규칙이 적용된다.
+- **웹 검색 실행 자체는 이 체크포인트 밖**이다. 현재 체크포인트는 검색 후 제출한 근거 패킷을 보존한다.
+  중단된 검색 호출의 처리에는 Flue의 일반 도구 복구 규칙이 적용된다.
 - `durable: true`는 임의의 예외를 자동 재시도하는 설정이 아니다. 입력/모델 실패는 오류 결과로 전달한다.
 
 메인이 미완료 상태로 응답을 끝내면 종료 훅의 Flue 체크포인트에서 `INCOMPLETE`를 기록한다.

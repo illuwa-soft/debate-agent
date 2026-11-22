@@ -29,7 +29,7 @@
     ],
   },
   "secrets": {
-    "required": ["DDGS_KEY", "VISITOR_ID_SECRET"],
+    "required": ["BRAVE_API_KEY", "VISITOR_ID_SECRET"],
   },
   "observability": {
     "enabled": true,

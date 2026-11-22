@@ -124,7 +124,7 @@ test('shared search requests update both bubbles without pretending each advocat
   ]
   const active = {
     type: 'dynamic-tool',
-    toolName: 'mcp__web_search__execute',
+    toolName: 'web_search',
     toolCallId: 'search-1',
     state: 'input-available',
     input: {},

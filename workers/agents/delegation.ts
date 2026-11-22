@@ -506,8 +506,8 @@ export const debateDelegationInstructions = `
 반환된 {mode, runId, topic, search} 전체를 task(debate_orchestrator)의 prompt JSON에 넣는다.
 2. 정상 task 응답을 validate_debate_result에 {runId, result: 원문 문자열}로 전달한다. JSON을 요약하거나 조언의 개수를 줄이지 마라.
 task 자체가 실패하면 report_debate_dispatch_failure에 실제 code/message를 기록한다.
-3. needs_evidence면 요청된 검색어마다 mcp__web_search__ 도구로 한 번 검색한다.
-Code Mode 서버라면 도구 설명과 엔드포인트 스키마를 먼저 확인한다.
+3. needs_evidence면 요청된 검색어 전체를 web_search({queries})로 한 번에 검색한다.
+results가 있으면 found, 빈 배열이면 empty, error면 error로 기록한다.
 각 결과는 {query: 요청된 검색어 그대로, status: "found" | "empty" | "error" | "not_allowed",
 sources: [{title, url, excerpt}]}다. 검색어별 정확히 하나씩, 최대 다섯 출처, excerpt 최대 4000자.
 실제 URL과 발췌만 사용하라. 실패/빈 결과/불가이면 sources: []로 보존한다. 임의 재검색하지 마라.

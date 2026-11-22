@@ -120,7 +120,7 @@ export function deriveDebateView(
     ...new Map(
       parts
         .filter((part) => part.type === 'dynamic-tool')
-        .filter((part) => part.toolName.startsWith('mcp__web_search__'))
+        .filter((part) => part.toolName === 'web_search')
         .map((part) => [part.toolCallId, part]),
     ).values(),
   ]
