@@ -3,6 +3,7 @@ import { counselorName } from './Counselor'
 import { useDebateStore } from './debate-context'
 import { CitationMarks } from './CitationPanel'
 import { advocateProgress } from './advocate-progress'
+import { Icon } from '../../components/ui/Icon'
 
 const stepLabels = {
   received: '나의 관점',
@@ -27,7 +28,7 @@ export const AdvocateProgress = ({ side }: { side: Side }) => {
     <div
       data-side={side}
       aria-label={`${counselorName[side]}의 진행`}
-      className="text-stance-a data-[side=B]:text-stance-b"
+      className="text-side-stance"
     >
       {!work.finding && (
         <>
@@ -56,13 +57,13 @@ export const AdvocateProgress = ({ side }: { side: Side }) => {
             {!reviewing && work.message}
           </p>
           {reviewing && (work.activity?.sourceCount ?? 0) > 0 && (
-            <p className="mt-[1.4cqw] text-[max(13px,3.1cqw)] text-ink-soft">
+            <p className="mt-[1.4cqw] text-label text-ink-soft">
               참고 자료 {work.activity?.sourceCount}개{' '}
               <CitationMarks sourceIds={work.activity?.sourceIds} />
             </p>
           )}
           {sharedSearch && view.queries.length > 0 && (
-            <div className="mt-[2.6cqw] text-[max(14px,3.4cqw)] text-ink">
+            <div className="mt-[2.6cqw] text-body text-ink">
               <p className="font-bold">이런 질문을 살펴볼게요</p>
               <ul className="mt-[1cqw] grid gap-[1cqw] leading-relaxed text-ink-soft">
                 {view.queries.map((query) => (
@@ -74,20 +75,13 @@ export const AdvocateProgress = ({ side }: { side: Side }) => {
         </>
       )}
       {milestones.length > 0 && (
-        <details className="mt-[2.6cqw] text-[max(13px,3.1cqw)] text-ink-soft">
+        <details className="mt-[2.6cqw] text-label text-ink-soft">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-[1.4cqw] py-[2cqw] font-bold [&::-webkit-details-marker]:hidden">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
+            <Icon
+              name="chevron"
+              strokeWidth={2.6}
               className="size-[1.1em] transition-transform [[open]>summary>&]:rotate-90"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="m9 6 6 6-6 6" />
-            </svg>
+            />
             조언을 다듬은 과정
           </summary>
           <ol className="grid gap-[2cqw] border-l-2 border-dashed border-current/30 pl-[3cqw]">

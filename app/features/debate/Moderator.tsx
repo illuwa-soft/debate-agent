@@ -1,5 +1,6 @@
 import { useDebateStore } from './debate-context'
 import { phaseCopy } from './debate-copy'
+import { Panel } from '../../components/ui/Panel'
 
 /** 실행 로그 대신 질문별 최신 이해 상태를 보여줍니다. / Presents research notes rather than an execution log. */
 const ResearchNotes = () => {
@@ -18,19 +19,15 @@ const ResearchNotes = () => {
 
   return (
     <div className="mt-[3.4cqw] border-t border-black/10 pt-[3cqw]">
-      <h3 className="text-[max(13px,3.1cqw)] font-bold text-ink">
-        함께 살펴보는 질문
-      </h3>
+      <h3 className="text-label font-bold text-ink">함께 살펴보는 질문</h3>
       <ul
         aria-label="상담 참고 메모"
         className="mt-[2cqw] grid max-h-64 gap-[2.6cqw] overflow-y-auto overscroll-contain pr-2"
       >
         {notes.map((note) => (
           <li key={note.query}>
-            <p className="text-[max(14px,3.4cqw)] leading-relaxed text-ink">
-              {note.query}
-            </p>
-            <p className="mt-[0.6cqw] text-[max(13px,3.1cqw)] leading-relaxed text-ink-soft">
+            <p className="text-body leading-relaxed text-ink">{note.query}</p>
+            <p className="mt-[0.6cqw] text-label leading-relaxed text-ink-soft">
               {note.message}
             </p>
           </li>
@@ -58,12 +55,9 @@ export const Moderator = () => {
   const note = (phase === 'judging' && judgeFocus) || work.note
 
   return (
-    <section
-      aria-label="함께 생각하는 시간"
-      className="mx-[3.9cqw] mt-[4.8cqw] rounded-[3cqw] border border-black/10 bg-white px-[4.4cqw] py-[4cqw]"
-    >
+    <Panel as="section" aria-label="함께 생각하는 시간" className="mt-[4.8cqw]">
       <p
-        className="flex items-center gap-[2cqw] text-[max(15px,3.9cqw)] leading-relaxed font-bold text-ink"
+        className="flex items-center gap-[2cqw] text-reading leading-relaxed font-bold text-ink"
         role="status"
       >
         <span
@@ -84,6 +78,6 @@ export const Moderator = () => {
         </p>
       )}
       <ResearchNotes />
-    </section>
+    </Panel>
   )
 }

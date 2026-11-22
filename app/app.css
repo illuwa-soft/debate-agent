@@ -1,4 +1,5 @@
 @import 'tailwindcss' source('.');
+@source '../stories';
 @import '@fontsource/gothic-a1/400.css';
 @import '@fontsource/gothic-a1/700.css';
 @import '@fontsource/gothic-a1/800.css';
@@ -32,6 +33,39 @@
   --color-amber: #ffb21a;
   --color-amber-deep: #e89a00;
   --color-alert: #b3261e;
+
+  /* 글자 크기는 max(px, cqw) 하한을 지킵니다 / Type sizes keep the legibility floor */
+  --text-label: max(13px, 3.1cqw);
+  --text-body: max(14px, 3.4cqw);
+  --text-reading: max(15px, 3.9cqw);
+  --text-body-lead: max(15px, 4.1cqw);
+  --text-button: max(17px, 4.4cqw);
+
+  --spacing-inset: 3.9cqw;
+
+  --radius-note: 2.4cqw;
+  --radius-button: 2.6cqw;
+  --radius-panel: 3cqw;
+}
+
+/* A는 언제나 파랑, B는 언제나 초록: data-side가 상담사 색을 정합니다.
+   The Two Buses Rule lives here; data-side picks the counselor's colors. */
+@theme inline {
+  --color-side-panel: var(--side-panel);
+  --color-side-tag: var(--side-tag);
+  --color-side-stance: var(--side-stance);
+}
+
+[data-side='A'] {
+  --side-panel: var(--color-panel-a);
+  --side-tag: var(--color-tag-a);
+  --side-stance: var(--color-stance-a);
+}
+
+[data-side='B'] {
+  --side-panel: var(--color-panel-b);
+  --side-tag: var(--color-tag-b);
+  --side-stance: var(--color-stance-b);
 }
 
 :root {

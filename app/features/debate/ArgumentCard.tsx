@@ -59,7 +59,7 @@ export const ArgumentCard = ({
     <li
       ref={ref}
       data-fresh={!read}
-      className="advice-note grid grid-cols-[7.9cqw_1fr] content-start gap-[3cqw] rounded-[2.4cqw] px-[2.6cqw] py-[3.6cqw]"
+      className="advice-note grid grid-cols-[7.9cqw_1fr] content-start gap-[3cqw] rounded-note px-[2.6cqw] py-[3.6cqw]"
     >
       <span
         aria-hidden="true"
@@ -68,7 +68,7 @@ export const ArgumentCard = ({
         {index + 1}
       </span>
       <div className="pt-[0.6cqw]">
-        <h3 className="text-[max(15px,4.1cqw)] leading-[1.5] font-normal text-ink">
+        <h3 className="text-body-lead leading-[1.5] font-normal text-ink">
           <span className="sr-only">{index + 1}번째 조언: </span>
           {words.slice(0, -1).join(' ')}{' '}
           <span className="whitespace-nowrap">
@@ -76,7 +76,7 @@ export const ArgumentCard = ({
             <CitationMarks sourceIds={argument.sourceIds} />
           </span>
         </h3>
-        <p className="mt-[1.2cqw] text-[max(14px,3.4cqw)] leading-[1.65] whitespace-pre-wrap text-ink-soft">
+        <p className="mt-[1.2cqw] text-body leading-[1.65] whitespace-pre-wrap text-ink-soft">
           {argument.reasoning}
         </p>
         {!read && <span className="sr-only">새로 도착한 조언</span>}

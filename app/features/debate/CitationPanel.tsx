@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { sourceDomain } from './debate-view'
 import { useDebateStore } from './debate-context'
+import { Icon } from '../../components/ui/Icon'
 
 /** 논거와 원문 사이의 접근 가능한 연결입니다. / Opens the source behind an explicit citation. */
 export const CitationMarks = ({ sourceIds }: { sourceIds?: string[] }) => {
@@ -82,17 +83,7 @@ export const CitationPanel = () => {
             autoFocus
             className="flex size-11 cursor-pointer items-center justify-center rounded-full text-led hover:bg-white/10"
           >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="size-6"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-            >
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
+            <Icon name="close" className="size-6" />
           </button>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-6 sm:p-8">
@@ -125,18 +116,7 @@ export const CitationPanel = () => {
             className="mt-8 flex min-h-12 items-center justify-between rounded-xl bg-amber px-5 py-3 text-base font-extrabold text-ink hover:bg-amber-deep"
           >
             원문에서 확인하기
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="size-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M7 17 17 7M8 7h9v9" />
-            </svg>
+            <Icon name="external" className="size-5" />
           </a>
         </div>
         <nav

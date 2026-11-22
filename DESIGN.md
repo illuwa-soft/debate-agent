@@ -59,6 +59,11 @@ typography:
     fontSize: 'max(15px, 4.1cqw)'
     fontWeight: 400
     lineHeight: 1.5
+  reading:
+    fontFamily: "'Gothic A1', 'Apple SD Gothic Neo', sans-serif"
+    fontSize: 'max(15px, 3.9cqw)'
+    fontWeight: 400
+    lineHeight: 1.7
   body:
     fontFamily: "'Gothic A1', 'Apple SD Gothic Neo', sans-serif"
     fontSize: 'max(14px, 3.4cqw)'
@@ -224,6 +229,7 @@ components:
 - **Title** (800, max(17px, 4.7cqw), 1.38, -0.03em): 상담사의 관점(stance) 제목, A/B 색.
 - **Slip** (400, max(16px, 5.1cqw), 1.4): 붙여 둔 고민 쪽지.
 - **Body Lead** (max(15px, 4.1cqw), 1.5): 조언 쪽지의 요점.
+- **Reading** (400, max(15px, 3.9cqw), 1.7): 흰 안내 상자와 "다음 한 걸음" 카드의 본문.
 - **Body** (400, max(14px, 3.4cqw), 1.65): 근거 설명과 보조 본문.
 - **Label** (700, max(13px, 3.1cqw)): 섹션 안의 작은 소제목("먼저 생각해볼 제안")과 안내 문구.
 
@@ -262,6 +268,20 @@ components:
 기구는 각지고, 읽을 면은 부드럽습니다. 안내기와 쪽지는 거의 직각(3px), 라이트박스는 4px. 라이트박스 안의 상담사 패널은 3cqw, 조언 쪽지와 입력칸은 2.4cqw, 버튼은 2.6cqw로 둥글고, 이름표와 제안 칩은 알약 모양입니다. 진행 정류장과 번호, 램프는 원입니다. 상담사 그림은 패널 위쪽 가장자리를 살짝 넘어 걸쳐 앉습니다.
 
 ## Components
+
+### In Code
+
+토큰은 `app/app.css`의 `@theme`에 있고, Tailwind 유틸리티로 씁니다. 새 화면에서는 임의값(`text-[max(...)]`, `mx-[3.9cqw]`) 대신 이 이름을 먼저 쓰세요.
+
+- **글자 크기:** `text-label`, `text-body`, `text-reading`, `text-body-lead`, `text-button`. 크기만 정하므로 줄 간격은 `leading-*`로 따로 줍니다.
+- **간격·모서리:** `mx-inset`(라이트박스 안쪽 여백), `rounded-panel`, `rounded-note`, `rounded-button`.
+- **상담사 색:** 요소나 조상에 `data-side="A" | "B"`를 두고 `bg-side-panel`, `bg-side-tag`, `text-side-tag`, `text-side-stance`를 씁니다. A/B 색 쌍은 `app.css`의 `[data-side]` 규칙 한 곳에서만 정해집니다.
+
+공용 컴포넌트는 `app/components/ui/`에 있습니다.
+
+- **`PrimaryButton`:** 주황 주요 행동 버튼. 너비와 바깥 여백만 `className`으로 줍니다.
+- **`Panel`:** 라이트박스 안의 흰 안내 상자. `as`로 `div | section | p`를 고르고, `tone="alert"`는 오류 상자입니다.
+- **`Icon`:** 선 아이콘(`arrow`, `chevron`, `close`, `external`, `check`). 기본 선 굵기 2.4, 필요하면 `strokeWidth`로 바꿉니다.
 
 ### Buttons
 

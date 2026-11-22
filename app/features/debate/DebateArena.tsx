@@ -7,6 +7,9 @@ import { EvidenceShelf } from './EvidenceShelf'
 import { Verdict } from './Verdict'
 import { TopicForm, DebateError } from './TopicForm'
 import { ArenaFooter } from './ArenaEditorial'
+import { Icon } from '../../components/ui/Icon'
+import { PrimaryButton } from '../../components/ui/Button'
+import { Panel } from '../../components/ui/Panel'
 
 /** 상담이 끝나면 새 고민을 받을 수 있습니다. / Offers a fresh story once the run has stopped. */
 const RestartButton = () => {
@@ -18,13 +21,12 @@ const RestartButton = () => {
   }
 
   return (
-    <button
-      type="button"
+    <PrimaryButton
       onClick={() => void submit()}
-      className="mx-[3.9cqw] mt-[6cqw] flex min-h-13 w-[calc(100%-7.8cqw)] cursor-pointer items-center justify-center rounded-[2.6cqw] bg-amber py-[3.2cqw] text-[max(17px,4.4cqw)] font-extrabold text-ink transition-colors hover:bg-amber-deep"
+      className="mx-inset mt-[6cqw] w-[calc(100%-7.8cqw)]"
     >
       다른 고민 나누기
-    </button>
+    </PrimaryButton>
   )
 }
 
@@ -44,10 +46,13 @@ const StepWaiting = () => {
   }
 
   return (
-    <p className="mx-[3.9cqw] mt-[4cqw] rounded-[3cqw] border border-black/10 bg-white px-[4.4cqw] py-[4cqw] text-[max(15px,3.9cqw)] leading-relaxed text-ink-soft">
+    <Panel
+      as="p"
+      className="mt-[4cqw] text-reading leading-relaxed text-ink-soft"
+    >
       두 상담사의 조언이 모두 도착하면, 이 정류장에서 함께 다음 한 걸음을
       정리해요.
-    </p>
+    </Panel>
   )
 }
 
@@ -65,7 +70,7 @@ const NextStop = ({
     <button
       type="button"
       onClick={() => go(index + 1)}
-      className="mx-[3.9cqw] mt-[5cqw] flex min-h-12 w-[calc(100%-7.8cqw)] cursor-pointer items-center justify-between gap-[2cqw] rounded-[2.6cqw] border border-black/12 bg-white px-[4cqw] py-[2.6cqw] text-left text-[max(15px,3.9cqw)] font-bold text-ink transition-colors hover:border-route hover:text-route"
+      className="mx-inset mt-[5cqw] flex min-h-12 w-[calc(100%-7.8cqw)] cursor-pointer items-center justify-between gap-[2cqw] rounded-button border border-black/12 bg-white px-[4cqw] py-[2.6cqw] text-left text-reading font-bold text-ink transition-colors hover:border-route hover:text-route"
     >
       <span>
         <span className="block text-[max(12px,3cqw)] font-normal text-ink-soft">
@@ -73,18 +78,7 @@ const NextStop = ({
         </span>
         {next.name}
       </span>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        className="size-[1.2em] shrink-0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M5 12h14M13 6l6 6-6 6" />
-      </svg>
+      <Icon name="arrow" className="size-[1.2em] shrink-0" />
     </button>
   )
 }

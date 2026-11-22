@@ -11,8 +11,8 @@ export const EvidenceShelf = () => {
   }
 
   return (
-    <section aria-label="참고한 자료" className="mx-[3.9cqw] mt-[4.8cqw]">
-      <h2 className="text-[max(13px,3.1cqw)] font-bold text-ink">
+    <section aria-label="참고한 자료" className="mx-inset mt-[4.8cqw]">
+      <h2 className="text-label font-bold text-ink">
         참고한 자료 {sources.length}개
       </h2>
       <ul className="mt-[2cqw] grid grid-cols-2 gap-[1.6cqw]">

@@ -15,7 +15,7 @@ export const AdvocateCard = ({ side }: { side: Side }) => {
     <article
       data-side={side}
       aria-label={counselorName[side]}
-      className="mx-[3.9cqw] min-w-0 rounded-[3cqw] bg-panel-a pb-[3cqw] data-[side=B]:bg-panel-b"
+      className="mx-inset min-w-0 rounded-panel bg-side-panel pb-[3cqw]"
     >
       <header className="grid grid-cols-[24cqw_1fr] items-start">
         <CounselorFigure
@@ -25,9 +25,8 @@ export const AdvocateCard = ({ side }: { side: Side }) => {
         <div className="pt-[4cqw] pr-[4cqw]">
           <CounselorTag side={side} />
           <h2
-            data-side={side}
             data-arrived={Boolean(finding)}
-            className="mt-[2.4cqw] text-[max(17px,4.7cqw)] leading-[1.38] font-extrabold tracking-[-0.03em] text-stance-a data-[arrived=false]:sr-only data-[side=B]:text-stance-b"
+            className="mt-[2.4cqw] text-[max(17px,4.7cqw)] leading-[1.38] font-extrabold tracking-[-0.03em] text-side-stance data-[arrived=false]:sr-only"
           >
             {stance ?? '당신의 이야기를 기다리고 있어요'}
           </h2>
@@ -52,8 +51,8 @@ export const AdvocateCard = ({ side }: { side: Side }) => {
                 index={index}
               />
             ))}
-            <li className="rounded-[2.4cqw] bg-white/70 px-[4cqw] py-[3.6cqw]">
-              <p className="text-[max(15px,4.1cqw)] leading-[1.6] font-bold text-ink">
+            <li className="rounded-note bg-white/70 px-[4cqw] py-[3.6cqw]">
+              <p className="text-body-lead leading-[1.6] font-bold text-ink">
                 {finding.closing}
               </p>
             </li>

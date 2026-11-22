@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.cloudflare.json",
+  "include": [".storybook/**/*", "stories/**/*", "app/components/ui/**/*"]
+}

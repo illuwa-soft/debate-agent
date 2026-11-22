@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useDebateStore } from './debate-context'
+import { Icon } from '../../components/ui/Icon'
 
 /** 실제 대기 시간을 보여줍니다. / Shows elapsed time instead of fabricated percentages. */
 export const Elapsed = () => {
@@ -34,23 +35,6 @@ export const Elapsed = () => {
       {String(Math.floor(seconds / 60)).padStart(2, '0')}:
       {String(seconds % 60).padStart(2, '0')}
     </span>
-  )
-}
-
-const Check = () => {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className="size-[60%]"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="m5 12.5 4.5 4.5L19 7.5" />
-    </svg>
   )
 }
 
@@ -123,7 +107,11 @@ export const StopRoute = ({
               >
                 {done && (
                   <span className="flex size-full items-center justify-center text-white">
-                    <Check />
+                    <Icon
+                      name="check"
+                      strokeWidth={3.2}
+                      className="size-[60%]"
+                    />
                   </span>
                 )}
                 {active && !done && (

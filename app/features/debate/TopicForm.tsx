@@ -1,6 +1,9 @@
 import { useDebateStore } from './debate-context'
 import { debateErrorCopy } from './debate-error-copy'
 import { CounselorFigure, CounselorTag } from './Counselor'
+import { Icon } from '../../components/ui/Icon'
+import { PrimaryButton } from '../../components/ui/Button'
+import { Panel } from '../../components/ui/Panel'
 
 const suggestions = [
   {
@@ -118,39 +121,26 @@ export const TopicForm = () => {
             '예: 요즘 이직을 고민하고 있어요.\n새로운 일을 해보고 싶지만, 지금의 안정감을 놓치기가 두려워요.'
           }
           autoComplete="off"
-          className="mt-[2.4cqw] block min-h-24 w-full resize-y rounded-[2.4cqw] border border-black/15 bg-white px-[3.4cqw] py-[2.8cqw] text-[max(16px,3.9cqw)] leading-relaxed text-ink placeholder:text-ink-soft focus:border-route focus:outline-none"
+          className="mt-[2.4cqw] block min-h-24 w-full resize-y rounded-note border border-black/15 bg-white px-[3.4cqw] py-[2.8cqw] text-[max(16px,3.9cqw)] leading-relaxed text-ink placeholder:text-ink-soft focus:border-route focus:outline-none"
         />
-        <p className="mt-[2cqw] flex items-center justify-between gap-3 text-[max(13px,3.1cqw)] text-ink-soft">
+        <p className="mt-[2cqw] flex items-center justify-between gap-3 text-label text-ink-soft">
           <span className="flex items-center gap-[0.4em]">
             <LockIcon />
             익명으로, 한 시간에 두 번까지
           </span>
           <span aria-hidden="true">{input.length}/2000</span>
         </p>
-        <button
+        <PrimaryButton
           type="submit"
           disabled={busy || !input.trim()}
-          className="mt-[3.4cqw] flex min-h-13 w-full cursor-pointer items-center justify-center gap-[0.5em] rounded-[2.6cqw] bg-amber py-[3.2cqw] text-[max(17px,4.4cqw)] font-extrabold text-ink transition-colors enabled:hover:bg-amber-deep disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-[3.4cqw] w-full"
         >
           두 사람에게 털어놓기
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            className="size-[1.1em]"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
-        </button>
+          <Icon name="arrow" strokeWidth={2.6} className="size-[1.1em]" />
+        </PrimaryButton>
       </form>
       <div className="mt-[4.4cqw]">
-        <p className="text-[max(13px,3.1cqw)] text-ink-soft">
-          이런 고민도 괜찮아요
-        </p>
+        <p className="text-label text-ink-soft">이런 고민도 괜찮아요</p>
         <div className="mt-[2cqw] flex flex-wrap gap-[2cqw]">
           {suggestions.map((suggestion) => (
             <button
@@ -160,7 +150,7 @@ export const TopicForm = () => {
                 setInput(suggestion.text)
                 document.getElementById('debate-topic')?.focus()
               }}
-              className="min-h-11 cursor-pointer rounded-full border border-black/12 bg-white px-[3.6cqw] text-[max(14px,3.4cqw)] text-ink transition-colors hover:border-route hover:text-route"
+              className="min-h-11 cursor-pointer rounded-full border border-black/12 bg-white px-[3.6cqw] text-body text-ink transition-colors hover:border-route hover:text-route"
             >
               {suggestion.label}
             </button>
@@ -182,10 +172,7 @@ export const DebateError = () => {
   const { heading, description, retry } = debateErrorCopy(error, quotaRetryAt)
 
   return (
-    <div
-      role="alert"
-      className="mx-[3.9cqw] mt-[5cqw] rounded-[3cqw] border-2 border-alert bg-white px-[4.4cqw] py-[4cqw]"
-    >
+    <Panel role="alert" tone="alert" className="mt-[5cqw]">
       <p className="text-[max(16px,4.3cqw)] font-extrabold text-alert">
         {heading}
       </p>
@@ -193,7 +180,7 @@ export const DebateError = () => {
         {description}
       </p>
       {retry && (
-        <p className="mt-[1.6cqw] text-[max(13px,3.1cqw)] text-ink-soft">
+        <p className="mt-[1.6cqw] text-label text-ink-soft">
           {quotaRetryAt && (
             <>
               <time dateTime={quotaRetryAt}>
@@ -205,6 +192,6 @@ export const DebateError = () => {
           {!quotaRetryAt && '잠시 후 다시 이야기를 나눠주세요.'}
         </p>
       )}
-    </div>
+    </Panel>
   )
 }
