@@ -1,6 +1,6 @@
 import { useDebateStore } from './debate-context'
 import { CitationMarks } from './CitationPanel'
-import { CounselorFigure } from './Counselor'
+import { CounselorFigure, counselorName } from './Counselor'
 
 /** 루트가 승인한 정리만, 두 상담사가 함께 건네는 '다음 한 걸음'으로 보여줍니다. / The approved takeaway, handed over by both. */
 export const Verdict = () => {
@@ -64,13 +64,13 @@ export const Verdict = () => {
         <div className="mt-[4cqw] grid gap-[3cqw] border-t border-black/10 pt-[4cqw]">
           <p className="text-[max(15px,3.9cqw)] leading-[1.7] text-ink">
             <strong className="mb-[1cqw] block text-[max(13px,3.1cqw)] text-tag-a">
-              상담사 A가 건네는 말
+              {counselorName.A}이 건네는 말
             </strong>
             {result.verdict.summaryA}
           </p>
           <p className="text-[max(15px,3.9cqw)] leading-[1.7] text-ink">
             <strong className="mb-[1cqw] block text-[max(13px,3.1cqw)] text-tag-b">
-              상담사 B가 건네는 말
+              {counselorName.B}이 건네는 말
             </strong>
             {result.verdict.summaryB}
           </p>

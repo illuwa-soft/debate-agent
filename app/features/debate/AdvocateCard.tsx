@@ -2,7 +2,7 @@ import type { Side } from '../../../workers/agents/contracts'
 import { useDebateStore } from './debate-context'
 import { ArgumentCard } from './ArgumentCard'
 import { AdvocateProgress } from './AdvocateProgress'
-import { CounselorFigure, CounselorTag } from './Counselor'
+import { CounselorFigure, CounselorTag, counselorName } from './Counselor'
 
 /** 상담사마다 하나의 패널: 그림, 이름표, 관점, 조언 쪽지. / One panel per counselor. */
 export const AdvocateCard = ({ side }: { side: Side }) => {
@@ -14,7 +14,7 @@ export const AdvocateCard = ({ side }: { side: Side }) => {
   return (
     <article
       data-side={side}
-      aria-label={`상담사 ${side}`}
+      aria-label={counselorName[side]}
       className="mx-[3.9cqw] min-w-0 rounded-[3cqw] bg-panel-a pb-[3cqw] data-[side=B]:bg-panel-b"
     >
       <header className="grid grid-cols-[36.6cqw_1fr] items-start">
@@ -43,7 +43,7 @@ export const AdvocateCard = ({ side }: { side: Side }) => {
         <div className="arrive">
           <ol
             tabIndex={0}
-            aria-label={`상담사 ${side}의 조언 ${finding.arguments.length}가지, 옆으로 넘겨 읽기`}
+            aria-label={`${counselorName[side]}의 조언 ${finding.arguments.length}가지, 옆으로 넘겨 읽기`}
             className="mt-[2.6cqw] grid snap-x snap-mandatory auto-cols-[100%] grid-flow-col gap-[5cqw] overflow-x-auto overscroll-x-contain scroll-px-[2.7cqw] px-[2.7cqw] pb-[1cqw] [scrollbar-width:none] focus-visible:outline-offset-[-3px]"
           >
             {finding.arguments.map((_argument, index) => (

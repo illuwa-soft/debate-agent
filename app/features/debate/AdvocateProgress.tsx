@@ -1,4 +1,5 @@
 import type { Side } from '../../../workers/agents/contracts'
+import { counselorName } from './Counselor'
 import { useDebateStore } from './debate-context'
 import { CitationMarks } from './CitationPanel'
 import { advocateProgress } from './advocate-progress'
@@ -25,7 +26,7 @@ export const AdvocateProgress = ({ side }: { side: Side }) => {
   return (
     <div
       data-side={side}
-      aria-label={`상담사 ${side}의 진행`}
+      aria-label={`${counselorName[side]}의 진행`}
       className="text-stance-a data-[side=B]:text-stance-b"
     >
       {!work.finding && (
@@ -33,7 +34,7 @@ export const AdvocateProgress = ({ side }: { side: Side }) => {
           {work.active && (
             <span
               className="thinking-dots mt-[4cqw] flex gap-[1.6cqw]"
-              aria-label={`상담사 ${side} 조언을 다듬는 중`}
+              aria-label={`${counselorName[side]}이 조언을 다듬는 중`}
             >
               <i className="size-[2.7cqw]" />
               <i className="size-[2.7cqw]" />

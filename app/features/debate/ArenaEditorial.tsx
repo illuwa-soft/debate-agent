@@ -1,4 +1,5 @@
 import type { Side } from '../../../workers/agents/contracts'
+import { counselorName } from './Counselor'
 import { useDebateStore } from './debate-context'
 import { advocateProgress } from './advocate-progress'
 import { Elapsed } from './ProgressStrip'
@@ -36,13 +37,15 @@ const BoardRow = ({ side }: { side: Side }) => {
   const lamp = boardStatus(board, side, started)
 
   return (
-    <li className="led-row grid grid-cols-[9.4cqw_30.6cqw_1fr] items-center py-[1.2cqw]">
+    <li className="led-row grid grid-cols-[9.4cqw_43cqw_1fr] items-center py-[1.2cqw]">
       <span
         aria-hidden="true"
         data-state={lamp.state}
         className="led-lamp ml-[3.4cqw] size-[2.4cqw]"
       />
-      <span className="led-text text-[6.9cqw] leading-none">상담사 {side}</span>
+      <span className="led-text text-[6.9cqw] leading-none">
+        {counselorName[side]}
+      </span>
       <span className="led-text text-[6.9cqw] leading-none">{lamp.label}</span>
     </li>
   )

@@ -1,15 +1,21 @@
 import type { Side } from '../../../workers/agents/contracts'
 
+/** 상담사의 이름입니다. / Each counselor's display name. */
+export const counselorName = {
+  A: '카피바라 선생',
+  B: '수달 선생',
+} as const
+
 const counselors = {
   A: {
     webp: '/plates/capy.webp',
     png: '/plates/capy.png',
-    alt: '파란 우산을 쓴 카피바라 상담사 A',
+    alt: '파란 우산을 쓴 카피바라 선생',
   },
   B: {
     webp: '/plates/otter.webp',
     png: '/plates/otter.png',
-    alt: '초록 우산을 쓴 수달 상담사 B',
+    alt: '초록 우산을 쓴 수달 선생',
   },
 }
 
@@ -30,7 +36,7 @@ export const CounselorFigure = ({
         src={counselor.png}
         alt={counselor.alt}
         width={512}
-        height={{ A: 512, B: 640 }[side]}
+        height={576}
         className="block h-full w-full object-contain object-bottom"
       />
     </picture>
@@ -44,7 +50,7 @@ export const CounselorTag = ({ side }: { side: Side }) => {
       data-side={side}
       className="inline-flex h-[7.9cqw] min-h-8 items-center rounded-full bg-tag-a px-[3.4cqw] text-[max(14px,3.7cqw)] font-extrabold text-white data-[side=B]:bg-tag-b"
     >
-      상담사 {side}
+      {counselorName[side]}
     </span>
   )
 }

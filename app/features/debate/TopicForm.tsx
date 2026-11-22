@@ -29,7 +29,7 @@ const WaitingPair = () => {
           <CounselorFigure side={side} className="block size-[26cqw]" />
           <CounselorTag side={side} />
           <span className="mt-[1.6cqw] text-[max(13px,3.2cqw)] leading-snug text-ink-soft">
-            당신의 이야기를 기다리고 있어요
+            이야기를 기다려요
           </span>
         </li>
       ))}

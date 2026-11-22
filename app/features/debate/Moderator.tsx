@@ -1,3 +1,4 @@
+import { counselorName } from './Counselor'
 import { useDebateStore } from './debate-context'
 import { phaseCopy } from './debate-copy'
 
@@ -61,7 +62,7 @@ const JudgmentScope = () => {
               data-side={side}
               className="text-[max(13px,3.1cqw)] font-extrabold text-tag-a data-[side=B]:text-tag-b"
             >
-              상담사 {side}
+              {counselorName[side]}
             </p>
             <ol className="mt-[1cqw] list-inside list-decimal space-y-[1cqw] text-[max(14px,3.4cqw)] leading-relaxed text-ink-soft">
               {findings[side]?.arguments.map((argument, index) => (
