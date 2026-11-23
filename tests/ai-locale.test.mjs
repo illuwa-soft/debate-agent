@@ -56,6 +56,7 @@ test('all three agents render the bound conversation language, regardless of tas
       binding.storage,
       () => {},
     ).agent()
+    assert.ok(orchestrator.includes(`검색어 1~4개를 ${language}로만 작성하라.`))
     binding.delivery = { runId: task.runId, side: 'A', locale: 'fr' }
     const researcher = createResearcherSubagent(
       binding.storage,

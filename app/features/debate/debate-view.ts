@@ -36,6 +36,7 @@ export type CitationSource = {
   title: string
   url: string
   excerpt: string
+  language?: string
   query: string
 }
 export type ArenaView = {

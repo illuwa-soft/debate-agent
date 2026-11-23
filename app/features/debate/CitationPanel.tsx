@@ -98,6 +98,7 @@ export const CitationPanel = () => {
           </p>
           <h2
             id="source-title"
+            lang={source.language}
             className="mt-2 text-xl leading-relaxed font-extrabold break-words"
           >
             {source.title}
@@ -106,7 +107,10 @@ export const CitationPanel = () => {
             <p className="text-xs font-bold text-ink-soft">
               {t('sources.excerpt')}
             </p>
-            <blockquote className="mt-2 text-base leading-[1.8] break-words whitespace-pre-wrap">
+            <blockquote
+              lang={source.language}
+              className="mt-2 text-base leading-[1.8] break-words whitespace-pre-wrap"
+            >
               {source.excerpt}
             </blockquote>
           </div>
