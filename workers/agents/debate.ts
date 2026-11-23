@@ -14,7 +14,7 @@ export function Debate() {
   const storage = getCloudflareContext().storage.sql
   bindConversationData(storage, useInitialData())
   useModel('illuwa/dynamic/mix')
-  useTool(webSearchTool)
+  useTool(webSearchTool(storage))
   useDebate(storage)
 
   return `사용자의 고민을 따뜻하게 듣고, 서로 다른 관점을 가진 두 AI 상담사의 조언을 안내한다.

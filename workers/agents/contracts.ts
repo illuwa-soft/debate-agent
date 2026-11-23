@@ -157,6 +157,7 @@ export const EvidenceSchema = v.pipe(
           title: text(500),
           url: v.pipe(v.string(), v.url(), v.regex(/^https?:\/\//)),
           excerpt: text(4000),
+          language: v.optional(text(100)),
           sourceId: v.optional(text(250)),
         }),
       ),

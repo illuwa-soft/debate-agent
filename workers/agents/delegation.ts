@@ -514,7 +514,8 @@ task 자체가 실패하면 report_debate_dispatch_failure에 실제 code/messag
 3. needs_evidence면 요청된 검색어 전체를 web_search({queries})로 한 번에 검색한다.
 results가 있으면 found, 빈 배열이면 empty, error면 error로 기록한다.
 각 결과는 {query: 요청된 검색어 그대로, status: "found" | "empty" | "error" | "not_allowed",
-sources: [{title, url, excerpt}]}다. 검색어별 정확히 하나씩, 최대 다섯 출처, excerpt 최대 4000자.
+sources: [{title, url, excerpt, language?}]}다. 검색어별 정확히 하나씩, 최대 다섯 출처, excerpt 최대 4000자.
+title·excerpt는 번역하지 말고 원문 그대로 보존하라. 항목별 language가 있으면 그대로 전달하고, 없으면 추정하거나 추가하지 마라.
 실제 URL과 발췌만 사용하라. 실패/빈 결과/불가이면 sources: []로 보존한다. 임의 재검색하지 마라.
 500/No results 등 검색 실패도 그대로 기록한다. 같은 검색어를 엔진만 바꾸며 반복하지 말고 실패 또는 빈 결과를 전달하라.
 provide_debate_evidence({runId, evidence})의 반환값 전체를 새 task prompt로 전달한다.

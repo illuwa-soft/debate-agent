@@ -92,13 +92,17 @@ export const CitationPanel = () => {
           </p>
           <h2
             id="source-title"
+            lang={source.language}
             className="mt-2 text-xl leading-relaxed font-extrabold break-words"
           >
             {source.title}
           </h2>
           <div className="taped-slip mt-8 rounded-[3px] px-5 pt-6 pb-5">
             <p className="text-xs font-bold text-ink-soft">검색 자료의 발췌</p>
-            <blockquote className="mt-2 text-base leading-[1.8] break-words whitespace-pre-wrap">
+            <blockquote
+              lang={source.language}
+              className="mt-2 text-base leading-[1.8] break-words whitespace-pre-wrap"
+            >
               {source.excerpt}
             </blockquote>
           </div>
