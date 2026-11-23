@@ -5,14 +5,12 @@ import { TopicForm, DebateError } from './TopicForm'
 import { DebateArena } from './DebateArena'
 import { useDebateStore } from './debate-context'
 import { CitationPanel } from './CitationPanel'
-import { useTranslation } from 'react-i18next'
 
 /** 비 오는 밤 정류장: 장면과 기둥이 한 몸으로 스크롤됩니다. / The rainy stop scrolls as one with its column. */
 export const DebateStation = () => {
   const { t } = useTranslation()
   const started = useDebateStore((state) => Boolean(state.startedAt))
   const [motionPaused, setMotionPaused] = useState(false)
-  const { t } = useTranslation()
 
   return (
     <div
