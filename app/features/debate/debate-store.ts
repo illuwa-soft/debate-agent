@@ -171,9 +171,30 @@ export function createDebateStore(conversationId: string) {
   }))
 }
 
-/** 전송 오류를 표시 가능한 메시지로 바꿉니다. / Converts a send failure into readable copy. */
+/** 접수 코드를 보존하고 나머지는 실패 표식으로 남깁니다. / Preserves admission codes; diagnostics never become UI copy. */
 function submissionError(cause: unknown) {
+  const code = submissionErrorCode(cause)
+
+  if (code) return code
+
   if (cause instanceof Error) return cause.message
 
   return '이야기를 전달하지 못했어요. 잠시 후 다시 나눠주세요.'
+}
+
+function submissionErrorCode(cause: unknown) {
+  if (!cause || typeof cause !== 'object' || !('body' in cause)) return
+  const body = cause.body
+
+  if (!body || typeof body !== 'object' || !('error' in body)) return
+  const error = body.error
+
+  if (!error || typeof error !== 'object' || !('code' in error)) return
+
+  if (
+    error.code === 'consultation_limit' ||
+    error.code === 'consultation_conflict' ||
+    error.code === 'service_policy_blocked'
+  )
+    return error.code
 }

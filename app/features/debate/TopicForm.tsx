@@ -4,7 +4,8 @@ import { CounselorFigure, CounselorTag } from './Counselor'
 import { Icon } from '../../components/ui/Icon'
 import { PrimaryButton } from '../../components/ui/Button'
 import { Panel } from '../../components/ui/Panel'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
+import { CONSULTATION_LIMIT, CONSULTATION_WINDOW_MS } from '../../consultation'
 
 const suggestions = ['jobChange', 'friendship', 'rest'] as const
 
@@ -120,7 +121,10 @@ export const TopicForm = () => {
         <p className="mt-[2cqw] flex items-center justify-between gap-3 text-label text-ink-soft">
           <span className="flex items-center gap-[0.4em]">
             <LockIcon />
-            익명으로, 한 시간에 두 번까지
+            {t('error.limit.allowance', {
+              hours: CONSULTATION_WINDOW_MS / (60 * 60 * 1000),
+              count: CONSULTATION_LIMIT,
+            })}
           </span>
           <span aria-hidden="true">{input.length}/2000</span>
         </p>
@@ -159,13 +163,18 @@ export const TopicForm = () => {
 
 /** 오류는 작성된 논거와 함께 남깁니다. / Keeps completed arguments visible alongside a failure. */
 export const DebateError = () => {
+  const { t } = useTranslation()
   const error = useDebateStore((state) => state.error)
   const quotaRetryAt = useDebateStore((state) => state.quotaRetryAt)
 
   if (!error) {
     return null
   }
-  const { heading, description, retry } = debateErrorCopy(error, quotaRetryAt)
+  const { heading, description, retry } = debateErrorCopy(
+    error,
+    t,
+    quotaRetryAt,
+  )
 
   return (
     <Panel role="alert" tone="alert" className="mt-[5cqw]">
@@ -178,14 +187,14 @@ export const DebateError = () => {
       {retry && (
         <p className="mt-[1.6cqw] text-label text-ink-soft">
           {quotaRetryAt && (
-            <>
-              <time dateTime={quotaRetryAt}>
-                {new Date(quotaRetryAt).toLocaleString('ko-KR')}
-              </time>
-              부터 다시 상담할 수 있어요.
-            </>
+            <Trans
+              t={t}
+              i18nKey="error.limit.retryAt"
+              values={{ retryAt: new Date(quotaRetryAt) }}
+              components={{ time: <time dateTime={quotaRetryAt} /> }}
+            />
           )}
-          {!quotaRetryAt && '잠시 후 다시 이야기를 나눠주세요.'}
+          {!quotaRetryAt && t('error.retry')}
         </p>
       )}
     </Panel>

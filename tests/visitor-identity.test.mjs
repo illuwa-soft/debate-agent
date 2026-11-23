@@ -76,7 +76,12 @@ function send(
         'content-type': 'application/json',
         'cf-aig-metadata': '{"anonymous_id":"forged"}',
       },
-      body: JSON.stringify({ kind: 'user', body: 'hello', ...extra }),
+      body: JSON.stringify({
+        kind: 'user',
+        body: 'hello',
+        locale: 'ko',
+        ...extra,
+      }),
     },
     env,
   )
@@ -157,6 +162,7 @@ test('server overwrites forged creation metadata and scopes conversations to the
   assert.deepEqual(forwarded.body.initialData, {
     anonymous_id: anonymousId,
     network_id: createNetworkId('203.0.113.10', secret),
+    locale: 'ko',
   })
   const restarted = await (await send(app, cookie, nextConversation)).json()
   assert.deepEqual(restarted.body.initialData, forwarded.body.initialData)
@@ -168,6 +174,24 @@ test('server overwrites forged creation metadata and scopes conversations to the
     otherForwarded.body.initialData.network_id,
     forwarded.body.initialData.network_id,
   )
+})
+
+test('creation accepts only the five page locales and persists them with server identity', async () => {
+  const app = fixture()
+  const first = await app.request('https://talk.example/', {}, env)
+  const cookie = cookieFrom(first)
+  for (const locale of ['ko', 'en', 'ja', 'zh-Hant', 'zh-Hans']) {
+    const response = await send(app, cookie, conversationId, {
+      locale,
+      initialData: { locale: 'ko', anonymous_id: 'forged' },
+    })
+    assert.equal(response.status, 200)
+    assert.equal((await response.json()).body.initialData.locale, locale)
+  }
+  for (const locale of [undefined, null, '', 'fr', 'EN', 'zh-TW', 1]) {
+    const response = await send(app, cookie, conversationId, { locale })
+    assert.equal(response.status, 400)
+  }
 })
 
 test('network identity is independent, canonical, and purpose-scoped', () => {
@@ -239,6 +263,7 @@ test('read/abort/download routes use the same owner scope; continue conditions n
         kind: 'user',
         body: 'continue',
         uid: 'existing-incarnation',
+        locale: 'fr',
         initialData: { anonymous_id: 'forged' },
       }),
     },
@@ -247,6 +272,7 @@ test('read/abort/download routes use the same owner scope; continue conditions n
   const body = await forwarded.json()
   assert.equal(body.uid, 'existing-incarnation')
   assert.equal(body.initialData, undefined)
+  assert.equal(body.locale, undefined)
 })
 
 test('metadata is isolated by DO storage and restored from durable creation data', async () => {

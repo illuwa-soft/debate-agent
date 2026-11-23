@@ -3,6 +3,7 @@ import * as v from 'valibot'
 import { isLocalRequest } from './anonymousVisitor.ts'
 import { createNetworkId } from './networkIdentity.ts'
 import type { GatewayMetadata } from './gatewayMetadata.ts'
+import { locales } from '../../app/i18n/locale.ts'
 
 export function clientNetworkId(request: Request, secret: string): string {
   // Local clients cannot select network buckets with a forged CF header.
@@ -45,7 +46,14 @@ export async function prepareDebateRequest(
   delete body.initialData
 
   // A uid condition can only continue an existing instance; it cannot create one.
-  if (typeof body.uid !== 'string') body.initialData = metadata
+  if (typeof body.uid !== 'string') {
+    const locale = v.safeParse(v.picklist(locales), body.locale)
+
+    if (!locale.success)
+      throw new HTTPException(400, { message: 'Invalid conversation locale.' })
+    body.initialData = { ...metadata, locale: locale.output }
+  }
+  delete body.locale
   const headers = new Headers(scoped.headers)
   headers.delete('content-length')
   headers.delete('cf-aig-metadata')

@@ -1,5 +1,3 @@
-export const SERVICE_POLICY_MESSAGE =
-  '서비스 안전 정책에 따라 이 요청에 답변할 수 없어요.'
 export const SERVICE_POLICY_CODE = 'service_policy_blocked'
 
 /** 확인된 Gateway 차단 신호만 판별합니다. / Recognizes policy errors, never arbitrary HTTP 403/429s or topic keywords. */
@@ -8,7 +6,6 @@ export function isGatewayPolicyBlock(error: unknown, depth = 0): boolean {
 
   if (typeof error === 'string') {
     if (
-      error.includes(SERVICE_POLICY_MESSAGE) ||
       /\bservice_policy_blocked\b/.test(error) ||
       /\b(?:Prompt|Response) blocked due to security configurations\b/.test(
         error,
@@ -48,7 +45,7 @@ export function policyBlockResponse(): Response {
       error: {
         code: SERVICE_POLICY_CODE,
         type: SERVICE_POLICY_CODE,
-        message: SERVICE_POLICY_MESSAGE,
+        message: SERVICE_POLICY_CODE,
       },
     },
     { status: 403 },

@@ -26,6 +26,7 @@ import {
   type OrchestratorTask,
 } from './contracts.ts'
 import { createOrchestratorSubagent } from './Orchestrator.ts'
+import { responseLanguage } from './responseLanguage.ts'
 import {
   debateProgressAdapter,
   type PublishProgress,
@@ -358,7 +359,7 @@ export function createMainDebateTools(
   ]
 }
 
-export function useDebate() {
+export function useDebate(storage: object) {
   const [state, setState] = usePersistentState<DebateState | null>(
     'debate-v3',
     null,
@@ -482,7 +483,7 @@ export function useDebate() {
       },
     }
   })
-  useSubagent(createOrchestratorSubagent(publish, publishView))
+  useSubagent(createOrchestratorSubagent(storage, publish, publishView))
   for (const tool of createMainDebateTools(
     state,
     setState,
@@ -492,11 +493,15 @@ export function useDebate() {
     useTool(tool)
 }
 
-export const debateDelegationInstructions = `
+export function debateDelegationInstructions(storage: object) {
+  const language = responseLanguage(storage)
+
+  return `
+${language.instructions}
 사용자의 고민을 두 관점에서 살펴보는 상담을 debate_orchestrator에 위임한다.
-도구를 호출하는 각 응답에서 사용자에게 공개할 진행 메모를 한국어 한 문장(160자 이내)으로 먼저 쓰고 같은 응답에서 도구를 호출하라.
+도구를 호출하는 각 응답에서 사용자에게 공개할 진행 메모를 한 문장(160자 이내)으로 먼저 쓰고 같은 응답에서 도구를 호출하라.
 메모에는 실제 검색어, 직전 검색 결과/실패, 다음 확인 대상을 구체적으로 적어라. 내부 사고과정이나 미확인 결론은 적지 마라.
-메모는 독자와 대화하는 해요체로 쓴다. 토론 실행의 도구·API·호출·스키마·검증·ID·로그·오류 코드 같은 내부 용어를 노출하지 마라.
+메모의 말투: ${language.tone}. 토론 실행의 도구·API·호출·스키마·검증·ID·로그·오류 코드 같은 내부 용어를 노출하지 마라.
 예: "생산성이 좋아진다는 사례가 이 팀에도 적용될지 살펴볼게요.", "이 쟁점은 확인할 수 있는 근거가 아직 부족해요."
 진행 메모만을 위한 별도 도구 호출이나 반복 턴을 만들지 마라.
 1. begin_debate에 {topic: 사용자가 들려준 고민과 명시한 조건, search}를 전달한다.
@@ -516,8 +521,9 @@ provide_debate_evidence({runId, evidence})의 반환값 전체를 새 task promp
 4. ready면 {mode: "debate", runId, plan, evidence}로 새 task를 호출한다.
 새 task에는 계획과 근거가 모두 필요하다. 메인의 상태를 자식이 직접 읽는다고 가정하지 마라.
 5. 두 상담사의 조언을 정리한 task 결과도 validate_debate_result로 검증한다.
-complete면 두 조언의 요점, 지금 먼저 생각해볼 선택, 다른 관점에서 기억할 점, 아직 모르는 조건과 참고 자료를 따뜻한 해요체로 안내한다.
-winner와 winningStance는 먼저 생각해볼 조언을 고르는 내부 필드다. 사용자에게 승자·패자·승패·판정이라는 표현을 쓰지 않는다.
+complete면 두 조언의 요점, 지금 먼저 생각해볼 선택, 다른 관점에서 기억할 점, 아직 모르는 조건과 참고 자료를 안내한다. 말투: ${language.tone}.
+winner와 winningStance는 먼저 생각해볼 조언을 고르는 내부 필드다. 사용자에게 승자·패자·승패·판정(${language.forbidden})이라는 표현을 쓰지 않는다.
 error면 runId, stage, actor, code, message를 도구 결과에 보존하고, 사용자에게는 조언을 준비하는 중 어려움이 생겼다고 안내한다. 임의의 조언을 만들어 채우지 마라.
 단계별 진행 데이터와 오류는 FE 스트림으로 전달된다. 관찰하지 않은 내부 추론을 만들어 설명하지 마라.
 `
+}
