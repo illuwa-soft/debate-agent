@@ -42,7 +42,7 @@ export const AdvocateProgress = ({ side }: { side: Side }) => {
           )}
           <p
             role="status"
-            className="mt-[2.6cqw] text-[max(15px,4.4cqw)] leading-[1.45] text-ink"
+            className="mt-[2.6cqw] text-[1.0725rem] leading-[1.45] text-ink"
           >
             {reviewing && (
               <Trans

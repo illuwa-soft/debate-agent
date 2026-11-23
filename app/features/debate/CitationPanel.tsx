@@ -12,7 +12,7 @@ export const CitationMarks = ({ sourceIds }: { sourceIds?: string[] }) => {
   const sources = allSources.filter((source) => sourceIds?.includes(source.id))
 
   return (
-    <sup className="ml-1 inline-flex gap-0.5 align-super text-[0.72em] font-bold">
+    <sup className="ml-1 inline-flex max-w-full flex-wrap gap-0.5 align-super text-[0.72em] font-bold">
       {sources.map((source) => (
         <button
           key={source.id}
@@ -75,10 +75,10 @@ export const CitationPanel = () => {
       ref={ref}
       aria-labelledby="source-title"
       onCancel={closeSource}
-      className="m-0 mt-auto ml-auto h-[80dvh] max-h-none w-full max-w-none rounded-t-2xl bg-box p-0 text-ink backdrop:bg-night/70 lg:mt-0 lg:h-dvh lg:w-[440px] lg:rounded-none"
+      className="m-0 mt-auto ml-auto h-[80dvh] max-h-none w-full max-w-none rounded-t-2xl bg-box p-0 text-ink backdrop:bg-night/70 lg:mt-0 lg:h-dvh lg:w-[440px] lg:rounded-none [@media(max-height:30rem)]:h-dvh"
     >
-      <div className="flex h-full flex-col">
-        <header className="led-board flex items-center justify-between px-5 py-3">
+      <div className="flex h-full flex-col [@media(max-height:30rem)]:block [@media(max-height:30rem)]:h-auto">
+        <header className="led-board flex shrink-0 items-center justify-between gap-2 px-5 py-3">
           <span className="led-text text-2xl leading-none">
             {t('sources.note', { n: source.number })}
           </span>
@@ -87,12 +87,12 @@ export const CitationPanel = () => {
             onClick={closeSource}
             aria-label={t('sources.close')}
             autoFocus
-            className="flex size-11 cursor-pointer items-center justify-center rounded-full text-led hover:bg-white/10"
+            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-led hover:bg-white/10"
           >
             <Icon name="close" className="size-6" />
           </button>
         </header>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-6 sm:p-8">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-6 sm:p-8 [@media(max-height:30rem)]:overflow-visible">
           <p className="text-sm font-bold text-route">
             {sourceDomain(source.url)}
           </p>
