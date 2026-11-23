@@ -55,7 +55,7 @@ export const ArgumentCard = ({
   if (!argument) {
     return null
   }
-  const words = argument.point.split(' ')
+  const characters = Array.from(argument.point)
 
   return (
     <li
@@ -74,9 +74,9 @@ export const ArgumentCard = ({
           <span className="sr-only">
             {t('argument.heading', { n: index + 1 })}
           </span>
-          {words.slice(0, -1).join(' ')}{' '}
+          {characters.slice(0, -1).join('')}
           <span className="whitespace-nowrap">
-            {words.at(-1)}
+            {characters.at(-1)}
             <CitationMarks sourceIds={argument.sourceIds} />
           </span>
         </h3>
