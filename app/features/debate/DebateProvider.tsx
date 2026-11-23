@@ -1,4 +1,6 @@
 import { useFlueAgent } from '@flue/react'
+import { createFlueClient } from '@flue/sdk'
+import { useTranslation } from 'react-i18next'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createDebateStore } from './debate-store'
 import { deriveDebateView } from './debate-view'
@@ -6,7 +8,32 @@ import { DebateContext, useDebateStore } from './debate-context'
 
 /** Flue는 원본을 소유하고 스토어에는 화면 투영만 전달합니다. / Bridges canonical Flue state into the UI store. */
 function AgentBridge({ conversationId }: { conversationId: string }) {
-  const agent = useFlueAgent({ url: `/agents/debate/${conversationId}` })
+  const { i18n } = useTranslation()
+  const locale = i18n.language
+  const url = `/agents/debate/${conversationId}`
+  const client = useMemo(() => {
+    if (typeof window === 'undefined') return undefined
+
+    return createFlueClient({
+      url,
+      async fetch(input, init) {
+        const request = new Request(input, init)
+
+        if (request.method !== 'POST' || new URL(request.url).pathname !== url)
+          return fetch(request)
+        const body = await request.json()
+
+        if (!body || typeof body !== 'object')
+          throw new Error('Invalid message body.')
+
+        if (!('uid' in body) || typeof body.uid !== 'string')
+          Object.assign(body, { locale })
+
+        return fetch(new Request(request, { body: JSON.stringify(body) }))
+      },
+    })
+  }, [url, locale])
+  const agent = useFlueAgent({ url, client })
   const connect = useDebateStore((state) => state.connect)
   const sync = useDebateStore((state) => state.sync)
   const view = useMemo(
