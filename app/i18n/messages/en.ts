@@ -1,6 +1,7 @@
 import type { Messages } from './ko.ts'
 
 export default {
+  motion: { pause: 'Pause motion' },
   ledBoard: { home: 'Home' },
   error: {
     policy: {

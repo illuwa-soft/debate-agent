@@ -1,6 +1,7 @@
 import type { Messages } from './ko.ts'
 
 export default {
+  motion: { pause: '暂停动态效果' },
   ledBoard: { home: '回到首页' },
   error: {
     policy: {

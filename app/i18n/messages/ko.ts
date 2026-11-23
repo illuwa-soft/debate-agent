@@ -1,4 +1,5 @@
 const ko = {
+  motion: { pause: '움직임 멈추기' },
   ledBoard: { home: '처음으로' },
   error: {
     policy: {

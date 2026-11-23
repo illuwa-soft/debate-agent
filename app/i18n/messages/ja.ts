@@ -1,6 +1,7 @@
 import type { Messages } from './ko.ts'
 
 export default {
+  motion: { pause: '動きを止める' },
   ledBoard: { home: 'ホームへ' },
   error: {
     policy: {
