@@ -1,17 +1,26 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { createInstance } from 'i18next'
+import ICU from 'i18next-icu'
+import ko from '../app/i18n/messages/ko.ts'
 import { createModels } from '@earendil-works/pi-ai'
 import { createAiBindingFetch } from '../workers/providers/aiBindingFetch.ts'
 import { createAiBindingProvider } from '../workers/providers/createAiBindingProvider.ts'
 import {
   isGatewayPolicyBlock,
   SERVICE_POLICY_CODE,
-  SERVICE_POLICY_MESSAGE,
 } from '../workers/providers/gatewayPolicy.ts'
 import { deriveDebateView } from '../app/features/debate/debate-view.ts'
 import { createDebateStore } from '../app/features/debate/debate-store.ts'
 import { debateErrorCopy } from '../app/features/debate/debate-error-copy.ts'
 import { messages, progressPart } from './fixtures/debate-ui.mjs'
+
+const i18n = createInstance()
+await i18n.use(ICU).init({
+  lng: 'ko',
+  resources: { ko: { translation: ko } },
+})
+const t = i18n.t.bind(i18n)
 
 const metadata = {
   anonymous_id: '613f652c-5817-40c2-ab00-0b38308374a9',
@@ -36,6 +45,7 @@ test('only documented policy signals are classified, never generic status codes,
   ])
     assert.equal(isGatewayPolicyBlock(error), true)
   for (const error of [
+    '서비스 안전 정책에 따라 이 요청에 답변할 수 없어요.',
     { status: 403, message: 'Forbidden' },
     { code: 2042 },
     { status: 429, code: 'model_cooldown' },
@@ -74,7 +84,7 @@ test('thrown errors and JSON rejections, including HTTP success envelopes, norma
         error: {
           code: SERVICE_POLICY_CODE,
           type: SERVICE_POLICY_CODE,
-          message: SERVICE_POLICY_MESSAGE,
+          message: 'service_policy_blocked',
         },
       })
     }
@@ -115,7 +125,7 @@ test('HTTP-success policy errors reach the real SDK and UI without losing the re
     { messages: [{ role: 'user', content: 'test', timestamp: Date.now() }] },
   )
   assert.equal(result.stopReason, 'error')
-  assert.ok(result.errorMessage.includes(SERVICE_POLICY_MESSAGE))
+  assert.ok(result.errorMessage.includes('service_policy_blocked'))
   assert.equal(calls, 1)
   const view = deriveDebateView(messages([]), [
     {
@@ -126,9 +136,9 @@ test('HTTP-success policy errors reach the real SDK and UI without losing the re
   ])
   const store = createDebateStore('current')
   store.getState().sync({ conversationId: 'current', view, status: 'idle' })
-  assert.deepEqual(debateErrorCopy(store.getState().error), {
+  assert.deepEqual(debateErrorCopy(store.getState().error, t), {
     heading: '상담을 진행할 수 없어요.',
-    description: SERVICE_POLICY_MESSAGE,
+    description: '서비스 안전 정책에 따라 이 요청에 답변할 수 없어요.',
     retry: false,
   })
 })
@@ -174,7 +184,7 @@ test('real provider registry preserves the policy message without retry; settlem
     },
   )
   assert.equal(result.stopReason, 'error')
-  assert.ok(result.errorMessage.includes(SERVICE_POLICY_MESSAGE))
+  assert.ok(result.errorMessage.includes('service_policy_blocked'))
   assert.equal(calls, 1)
   const view = deriveDebateView(messages([]), [
     {
@@ -187,12 +197,15 @@ test('real provider registry preserves the policy message without retry; settlem
     },
   ])
   assert.equal(view.phase, 'error')
-  assert.equal(view.failure, SERVICE_POLICY_MESSAGE)
+  assert.equal(view.failure, 'service_policy_blocked')
   const store = createDebateStore('current')
   store.getState().sync({ conversationId: 'current', view, status: 'idle' })
-  assert.equal(store.getState().error, SERVICE_POLICY_MESSAGE)
-  const copy = debateErrorCopy(store.getState().error)
-  assert.equal(copy.description, SERVICE_POLICY_MESSAGE)
+  assert.equal(store.getState().error, 'service_policy_blocked')
+  const copy = debateErrorCopy(store.getState().error, t)
+  assert.equal(
+    copy.description,
+    '서비스 안전 정책에 따라 이 요청에 답변할 수 없어요.',
+  )
   assert.equal(copy.retry, false)
   assert.equal(copy.description.includes('2016'), false)
 })
@@ -208,7 +221,7 @@ test('child-task policy failures are normalized too, while stale settlements can
     ]),
     [],
   )
-  assert.equal(view.failure, SERVICE_POLICY_MESSAGE)
+  assert.equal(view.failure, 'service_policy_blocked')
   const current = deriveDebateView(messages([], 'new-submission'), [
     {
       submissionId: 'old-submission',
@@ -220,10 +233,10 @@ test('child-task policy failures are normalized too, while stale settlements can
 })
 
 test('quota and transient failure copy retain their existing retry guidance', () => {
-  assert.equal(debateErrorCopy('429', '2026-11-10T01:00:00Z').retry, true)
-  assert.equal(debateErrorCopy('model_cooldown').retry, true)
+  assert.equal(debateErrorCopy('429', t, '2026-11-10T01:00:00Z').retry, true)
+  assert.equal(debateErrorCopy('model_cooldown', t).retry, true)
   assert.equal(
-    debateErrorCopy('Forbidden').description.includes('안전 정책'),
+    debateErrorCopy('Forbidden', t).description.includes('안전 정책'),
     false,
   )
 })

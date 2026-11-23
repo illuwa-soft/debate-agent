@@ -1,5 +1,7 @@
-export const CONSULTATION_WINDOW_MS = 60 * 60 * 1000
-export const CONSULTATION_LIMIT = 2
+import {
+  CONSULTATION_WINDOW_MS,
+  CONSULTATION_LIMIT,
+} from '../../app/consultation.ts'
 
 export type ConsultationInput = {
   id: string
