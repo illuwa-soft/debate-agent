@@ -40,10 +40,7 @@ export const AdvocateProgress = ({ side }: { side: Side }) => {
               <i className="size-[2.7cqw]" />
             </span>
           )}
-          <p
-            role="status"
-            className="mt-[2.6cqw] text-[max(15px,4.4cqw)] leading-[1.45] text-ink"
-          >
+          <p className="mt-[2.6cqw] text-[max(15px,4.4cqw)] leading-[1.45] text-ink">
             {reviewing && (
               <Trans
                 i18nKey="counselor.focus"

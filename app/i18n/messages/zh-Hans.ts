@@ -1,6 +1,14 @@
 import type { Messages } from './ko.ts'
 
 export default {
+  announcements: {
+    advice: '{advisor}的建议到了。打开路线图上的“{stop}”站，就可以看看哦。',
+    takeaway:
+      '两位咨询员一起整理的下一小步到了。打开路线图上的“一小步”站，就可以看看哦。',
+    heartbeat: '我们还在认真想呢。已经过去{minutes, plural, other {#分钟}}了。',
+    summary:
+      '{phase}。{advice, select, A {{advisorA}的建议已经到了。} B {{advisorB}的建议已经到了。} AB {两位咨询员的建议都到了。} other {还在等待建议呢。}}{step, select, true {下一小步也准备好啦。} other {}}',
+  },
   ledBoard: { home: '回到首页' },
   error: {
     policy: {
