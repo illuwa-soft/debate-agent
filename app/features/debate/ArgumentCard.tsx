@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Side } from '../../../workers/agents/contracts'
 import { useDebateStore } from './debate-context'
 import { CitationMarks } from './CitationPanel'
@@ -45,6 +46,7 @@ export const ArgumentCard = ({
   side: Side
   index: number
 }) => {
+  const { t } = useTranslation()
   const argument = useDebateStore(
     (state) => state.view.findings[side]?.arguments[index],
   )
@@ -69,7 +71,9 @@ export const ArgumentCard = ({
       </span>
       <div className="pt-[0.6cqw]">
         <h3 className="text-body-lead leading-[1.5] font-normal text-ink">
-          <span className="sr-only">{index + 1}번째 조언: </span>
+          <span className="sr-only">
+            {t('argument.heading', { n: index + 1 })}
+          </span>
           {words.slice(0, -1).join(' ')}{' '}
           <span className="whitespace-nowrap">
             {words.at(-1)}
@@ -79,7 +83,7 @@ export const ArgumentCard = ({
         <p className="mt-[1.2cqw] text-body leading-[1.65] whitespace-pre-wrap text-ink-soft">
           {argument.reasoning}
         </p>
-        {!read && <span className="sr-only">새로 도착한 조언</span>}
+        {!read && <span className="sr-only">{t('argument.fresh')}</span>}
       </div>
     </li>
   )
