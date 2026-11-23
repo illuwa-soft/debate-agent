@@ -9,6 +9,7 @@ export default {
     summary:
       '{phase}。{advice, select, A {{advisorA}的建议已经到了。} B {{advisorB}的建议已经到了。} AB {两位咨询员的建议都到了。} other {还在等待建议呢。}}{step, select, true {下一小步也准备好啦。} other {}}',
   },
+  motion: { pause: '暂停动态效果' },
   ledBoard: { home: '回到首页' },
   error: {
     policy: {

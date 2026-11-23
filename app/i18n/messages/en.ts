@@ -11,6 +11,7 @@ export default {
     summary:
       '{phase}. {advice, select, A {{advisorA}’s advice is here.} B {{advisorB}’s advice is here.} AB {Both advisors’ advice is here.} other {We’re waiting for advice.}} {step, select, true {The next small step is here too.} other {}}',
   },
+  motion: { pause: 'Pause motion' },
   ledBoard: { home: 'Home' },
   error: {
     policy: {

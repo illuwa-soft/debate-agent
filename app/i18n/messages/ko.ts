@@ -8,6 +8,7 @@ const ko = {
     summary:
       '{phase}. {advice, select, A {{advisorA}의 조언이 도착해 있어요.} B {{advisorB}의 조언이 도착해 있어요.} AB {두 상담사의 조언이 도착해 있어요.} other {조언을 기다리고 있어요.}} {step, select, true {다음 한 걸음도 도착해 있어요.} other {}}',
   },
+  motion: { pause: '움직임 멈추기' },
   ledBoard: { home: '처음으로' },
   error: {
     policy: {

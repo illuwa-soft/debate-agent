@@ -9,6 +9,7 @@ export default {
     summary:
       '{phase}。{advice, select, A {{advisorA}的建議已經送來囉。} B {{advisorB}的建議已經送來囉。} AB {兩位諮詢員的建議都送來囉。} other {還在等候建議喔。}}{step, select, true {下一小步也送來囉。} other {}}',
   },
+  motion: { pause: '暫停動態效果' },
   ledBoard: { home: '回首頁' },
   error: {
     policy: {

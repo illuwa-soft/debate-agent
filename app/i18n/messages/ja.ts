@@ -11,6 +11,7 @@ export default {
     summary:
       '{phase}。{advice, select, A {{advisorA}のアドバイスが届いています。} B {{advisorB}のアドバイスが届いています。} AB {二人の相談員のアドバイスが届いています。} other {アドバイスを待っています。}}{step, select, true {次の一歩も届いています。} other {}}',
   },
+  motion: { pause: '動きを止める' },
   ledBoard: { home: 'ホームへ' },
   error: {
     policy: {
