@@ -28,61 +28,64 @@ export type Scenario =
   | 'conflict'
   | 'error'
 
+const planned = viewPart('plan', { plan, queries: ['근거'] })
+const researched = viewPart('evidence', { plan, evidence })
+const scenarios: Record<
+  Scenario,
+  {
+    parts?: typeof completedParts
+    settlements?: typeof settled
+    started?: boolean
+    error?: string
+    input?: string
+    quotaRetryAt?: string
+    sourceId?: string
+  }
+> = {
+  idle: {},
+  draft: { input: plan.topic },
+  planning: { started: true },
+  search: { parts: [planned], started: true },
+  research: { parts: [planned, researched, progressPart()], started: true },
+  advice: {
+    parts: [planned, researched, findingPart('A'), findingPart('B')],
+    started: true,
+  },
+  complete: { parts: completedParts, settlements: settled, started: true },
+  source: {
+    parts: completedParts,
+    settlements: settled,
+    started: true,
+    sourceId: 'source-1',
+  },
+  limit: {
+    error: 'consultation_limit',
+    quotaRetryAt: '2026-11-23T12:00:00Z',
+  },
+  policy: { error: 'service_policy_blocked' },
+  conflict: { error: 'consultation_conflict' },
+  error: { error: 'offline' },
+}
+
 function fixture(scenario: Scenario) {
   const store = createDebateStore('storybook')
-  const planned = viewPart('plan', { plan, queries: ['근거'] })
-  const researched = viewPart('evidence', { plan, evidence })
-  const parts = {
-    idle: [],
-    draft: [],
-    planning: [],
-    search: [planned],
-    research: [planned, researched, progressPart()],
-    advice: [planned, researched, findingPart('A'), findingPart('B')],
-    complete: completedParts,
-    source: completedParts,
-    limit: [],
-    policy: [],
-    conflict: [],
-    error: [],
-  }[scenario]
-  let settlements: typeof settled = []
-
-  if (['complete', 'source'].includes(scenario)) settlements = settled
-  const view = deriveDebateView(messages(parts), settlements)
-  const started = [
-    'planning',
-    'search',
-    'research',
-    'advice',
-    'complete',
-    'source',
-  ].includes(scenario)
-  const errors: Partial<Record<Scenario, string>> = {
-    limit: 'consultation_limit',
-    policy: 'service_policy_blocked',
-    conflict: 'consultation_conflict',
-    error: 'offline',
-  }
-  let input = ''
+  const data = scenarios[scenario]
+  const view = deriveDebateView(
+    messages(data.parts ?? []),
+    data.settlements ?? [],
+  )
   let startedAt
-  let quotaRetryAt
   let agentStatus = 'idle'
 
-  if (scenario === 'draft') input = plan.topic
+  if (data.started) startedAt = Date.now() - 72_000
 
-  if (started) startedAt = Date.now() - 72_000
-
-  if (scenario === 'limit') quotaRetryAt = '2026-11-23T12:00:00Z'
-
-  if (started && !['complete', 'source'].includes(scenario))
-    agentStatus = 'streaming'
+  if (data.started && !data.settlements?.length) agentStatus = 'streaming'
   store.setState({
-    input,
+    input: data.input ?? '',
     topic: plan.topic,
     startedAt,
-    quotaRetryAt,
-    submitError: errors[scenario],
+    quotaRetryAt: data.quotaRetryAt,
+    submitError: data.error,
   })
   store.getState().sync({
     conversationId: 'storybook',
@@ -90,7 +93,7 @@ function fixture(scenario: Scenario) {
     status: agentStatus,
   })
 
-  if (scenario === 'source') store.getState().openSource('source-1')
+  if (data.sourceId) store.getState().openSource(data.sourceId)
 
   return store
 }

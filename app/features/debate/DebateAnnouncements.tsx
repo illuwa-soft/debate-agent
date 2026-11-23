@@ -2,6 +2,7 @@ import { useContext, useEffect, useReducer } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DebateContext } from './debate-context'
 import { counselorName } from './Counselor'
+import { stopLabels } from './stop-labels'
 import {
   initialAnnouncements,
   reduceAnnouncements,
@@ -12,7 +13,6 @@ import {
 import type { DebateStore } from './debate-store'
 import type { Side } from '../../../workers/agents/contracts'
 
-const stops = { A: 'arena.capybara', B: 'arena.otter' } as const
 const sides: Side[] = ['A', 'B']
 
 /** One permanently mounted live region; stream updates never move focus. */
@@ -24,7 +24,7 @@ export function DebateAnnouncements() {
     advice: (side) =>
       t('announcements.advice', {
         advisor: t(counselorName[side]),
-        stop: t(stops[side]),
+        stop: t(stopLabels[side]),
       }),
     takeaway: t('announcements.takeaway'),
     summary: (snapshot) =>

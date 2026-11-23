@@ -51,6 +51,7 @@ const preview: Preview = {
             padding: '24px 0',
             background: 'var(--color-box)',
             color: 'var(--color-ink)',
+            fontFamily: 'var(--font-sans)',
           }}
         >
           <Story />
