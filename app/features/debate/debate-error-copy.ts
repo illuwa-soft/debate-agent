@@ -1,29 +1,43 @@
+import type { TFunction } from 'i18next'
+import { isGatewayPolicyBlock } from '../../../workers/providers/gatewayPolicy.ts'
 import {
-  isGatewayPolicyBlock,
-  SERVICE_POLICY_MESSAGE,
-} from '../../../workers/providers/gatewayPolicy.ts'
+  CONSULTATION_LIMIT,
+  CONSULTATION_WINDOW_MS,
+} from '../../consultation.ts'
 
 /** 원본 오류 대신 확인된 사유별 안내만 노출합니다. / Maps failures to safe UI copy without leaking provider details. */
-export function debateErrorCopy(error: string, quotaRetryAt?: string) {
-  if (quotaRetryAt)
+export function debateErrorCopy(
+  error: string,
+  t: TFunction,
+  quotaRetryAt?: string,
+) {
+  if (quotaRetryAt || error === 'consultation_limit')
     return {
-      heading: '이번 시간의 상담을 모두 이용했어요.',
-      description:
-        '최근 1시간 동안 상담 2건까지 이용할 수 있어요. 작성한 고민은 그대로 남겨둘게요.',
+      heading: t('error.limit.heading'),
+      description: t('error.limit.description', {
+        hours: CONSULTATION_WINDOW_MS / (60 * 60 * 1000),
+        count: CONSULTATION_LIMIT,
+      }),
       retry: true,
     }
 
   if (isGatewayPolicyBlock(error))
     return {
-      heading: '상담을 진행할 수 없어요.',
-      description: SERVICE_POLICY_MESSAGE,
+      heading: t('error.policy.heading'),
+      description: t('error.policy.description'),
+      retry: false,
+    }
+
+  if (error === 'consultation_conflict')
+    return {
+      heading: t('error.conflict.heading'),
+      description: t('error.conflict.description'),
       retry: false,
     }
 
   return {
-    heading: '이야기가 잠시 멈췄어요.',
-    description:
-      '조언을 준비하는 중 문제가 생겼어요. 지금까지 도착한 이야기는 그대로 남겨둘게요.',
+    heading: t('error.general.heading'),
+    description: t('error.general.description'),
     retry: true,
   }
 }

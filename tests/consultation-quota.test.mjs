@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { DatabaseSync } from 'node:sqlite'
-import {
-  ConsultationLedger,
-  CONSULTATION_WINDOW_MS,
-} from '../workers/consultations/ledger.ts'
+import { ConsultationLedger } from '../workers/consultations/ledger.ts'
+import { CONSULTATION_WINDOW_MS } from '../app/consultation.ts'
 import { admitConsultation } from '../workers/consultations/admission.ts'
 
 function fixture() {
