@@ -1,6 +1,7 @@
 import type { Messages } from './ko.ts'
 
 export default {
+  ledBoard: { home: 'Home' },
   error: {
     policy: {
       heading: "We can't continue with this worry.",

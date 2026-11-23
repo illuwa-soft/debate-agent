@@ -1,4 +1,5 @@
 const ko = {
+  ledBoard: { home: '처음으로' },
   error: {
     policy: {
       heading: '상담을 진행할 수 없어요.',
