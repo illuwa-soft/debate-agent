@@ -95,16 +95,20 @@ function Connection() {
 /** 라우트에 하나의 독립된 스토어를 제공합니다. / Provides an isolated store for the route instance. */
 export function DebateProvider({
   conversationId,
+  store: suppliedStore,
   children,
 }: {
   conversationId: string
+  store?: ReturnType<typeof createDebateStore>
   children: ReactNode
 }) {
-  const [store] = useState(() => createDebateStore(conversationId))
+  const [store] = useState(
+    () => suppliedStore ?? createDebateStore(conversationId),
+  )
 
   return (
     <DebateContext.Provider value={store}>
-      <Connection />
+      {!suppliedStore && <Connection />}
       {children}
     </DebateContext.Provider>
   )

@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.json",
-  "include": ["vite.config.ts", "flue.config.ts"],
+  "include": ["vite.config.ts", "vitest.config.ts", "flue.config.ts"],
   "compilerOptions": {
     "composite": true,
     "strict": true,
