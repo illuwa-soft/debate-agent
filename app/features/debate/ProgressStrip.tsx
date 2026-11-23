@@ -25,7 +25,12 @@ export const Elapsed = () => {
   }, [running])
 
   if (!startedAt) {
-    return <span aria-label={t('elapsed.before')}>--:--</span>
+    return (
+      <span>
+        <span aria-hidden="true">--:--</span>
+        <span className="sr-only">{t('elapsed.before')}</span>
+      </span>
+    )
   }
   const seconds = Math.max(
     0,
@@ -41,9 +46,12 @@ export const Elapsed = () => {
   }
 
   return (
-    <span aria-label={label}>
-      {String(Math.floor(seconds / 60)).padStart(2, '0')}:
-      {String(seconds % 60).padStart(2, '0')}
+    <span>
+      <span aria-hidden="true">
+        {String(Math.floor(seconds / 60)).padStart(2, '0')}:
+        {String(seconds % 60).padStart(2, '0')}
+      </span>
+      <span className="sr-only">{label}</span>
     </span>
   )
 }

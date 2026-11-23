@@ -112,6 +112,7 @@ export default {
     otter: 'Otter',
     step: 'Small step',
     skip: 'Skip to your worry',
+    skipAdvice: 'Skip to advice',
     footer:
       'Two AI advisors offer advice from different perspectives, just as a starting point. You might find some parts fit better than others. You can explore the sources by selecting a mark like <citation>[1]</citation> beside the advice.',
   },
