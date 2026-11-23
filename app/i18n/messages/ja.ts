@@ -95,7 +95,7 @@ export default {
     arrived: '届きました',
     thinking: '考え中',
     preparing: '準備中',
-    waiting: '待っています',
+    waiting: '待機中',
   },
   arena: {
     restart: '別の悩みを話す',

@@ -2,6 +2,7 @@
 
 ## Implementation and Verification
 
+- 착수·검증 차단·재개·리뷰 시 [CODING_STANDARDS.md](CODING_STANDARDS.md)를 읽는다.
 - At every implementation step, do not perform excessive testing or proactively introduce complexity without confirmed requirements.
 - Implement the simplest solution that satisfies confirmed requirements and follows existing project conventions.
 - Do not add speculative abstractions, dependencies, configuration options, or support for hypothetical future use cases.

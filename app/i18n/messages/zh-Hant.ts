@@ -87,7 +87,7 @@ export default {
   board: {
     home: '回到起點',
     advisors: '兩位諮詢員的狀態',
-    paused: '暫時停一下',
+    paused: '暫停一下',
     arrived: '建議到了',
     thinking: '想一想',
     preparing: '準備中',
