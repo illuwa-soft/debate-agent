@@ -26,12 +26,11 @@ export const AdvocateCard = ({ side }: { side: Side }) => {
         />
         <div className="pt-[4cqw] pr-[4cqw]">
           <CounselorTag side={side} />
-          <h2
-            data-arrived={Boolean(finding)}
-            className="mt-[2.4cqw] text-[max(17px,4.7cqw)] leading-[1.38] font-extrabold tracking-[-0.03em] text-side-stance data-[arrived=false]:sr-only"
-          >
-            {stance ?? t('counselor.waiting')}
-          </h2>
+          {finding && (
+            <h3 className="mt-[2.4cqw] text-[max(17px,4.7cqw)] leading-[1.38] font-extrabold tracking-[-0.03em] text-side-stance">
+              {stance}
+            </h3>
+          )}
           {finding && (
             <p className="arrive mt-[1.6cqw] text-[max(14px,3.3cqw)] leading-[1.6] text-ink-soft">
               {finding.opening}

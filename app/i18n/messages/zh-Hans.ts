@@ -97,6 +97,7 @@ export default {
     otter: '水獭',
     step: '一小步',
     skip: '跳到烦恼输入框',
+    skipAdvice: '跳到咨询内容',
     footer:
       '两位 AI 咨询员会从不同角度给出建议，供你参考。不妨选出适合自己的部分。点击建议旁类似 <citation>[1]</citation> 的标记，就能查看参考资料。',
   },

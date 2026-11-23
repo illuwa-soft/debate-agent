@@ -97,6 +97,7 @@ export default {
     otter: '水獺',
     step: '一小步',
     skip: '跳到煩惱輸入欄',
+    skipAdvice: '跳到諮詢內容',
     footer:
       '兩位 AI 諮詢員會從不同角度提供建議，讓你作為參考。可以挑選適合自己的部分喔。點選建議旁像 <citation>[1]</citation> 這樣的標記，就能查看參考資料。',
   },

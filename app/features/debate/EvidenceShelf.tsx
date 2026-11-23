@@ -13,10 +13,10 @@ export const EvidenceShelf = () => {
   }
 
   return (
-    <section aria-label={t('sources.title')} className="mx-inset mt-[4.8cqw]">
-      <h2 className="text-label font-bold text-ink">
+    <div className="mx-inset mt-[4.8cqw]">
+      <h3 className="text-label font-bold text-ink">
         {t('sources.count', { n: sources.length })}
-      </h2>
+      </h3>
       <ul className="mt-[2cqw] grid grid-cols-2 gap-[1.6cqw]">
         {sources.map((source) => (
           <li key={source.id}>
@@ -34,6 +34,6 @@ export const EvidenceShelf = () => {
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   )
 }

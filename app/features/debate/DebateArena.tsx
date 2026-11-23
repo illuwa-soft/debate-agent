@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDebateStore } from './debate-context'
 import { StopRoute, stops } from './ProgressStrip'
@@ -92,24 +92,39 @@ const Stop = ({ index, children }: { index: number; children: ReactNode }) => {
 
   return (
     <section
-      aria-label={t(stops[index].name)}
+      id={`stop-${stops[index].id}`}
+      aria-labelledby={`stop-${stops[index].id}-title`}
       tabIndex={0}
       className="h-full w-full shrink-0 snap-start snap-always overflow-y-auto overscroll-y-contain pt-[4cqw] pb-[5cqw] focus-visible:outline-offset-[-3px]"
     >
+      <h2 id={`stop-${stops[index].id}-title`} className="sr-only">
+        {t(stops[index].name)}
+      </h2>
       {children}
     </section>
   )
 }
 
 /** 노선도로 네 정류장을 오가며, 라이트박스는 화면 한 장을 넘지 않습니다. / Four stops on one route; the lightbox never outgrows one screen. */
-export const DebateArena = () => {
+export const DebateArena = ({
+  current,
+  onCurrentChange,
+}: {
+  current: number
+  onCurrentChange: (index: number) => void
+}) => {
   const { t } = useTranslation()
   const deck = useRef<HTMLDivElement>(null)
-  const [current, setCurrent] = useState(0)
 
   const go = (to: number) => {
-    const element = deck.current
-    element?.scrollTo({ left: to * element.clientWidth, behavior: 'smooth' })
+    const destination = document.getElementById(`stop-${stops[to].id}`)
+    destination?.focus({ preventScroll: true })
+    onCurrentChange(to)
+    destination?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'nearest',
+      inline: 'start',
+    })
   }
 
   const track = () => {
@@ -118,7 +133,7 @@ export const DebateArena = () => {
     if (!element) {
       return
     }
-    setCurrent(Math.round(element.scrollLeft / element.clientWidth))
+    onCurrentChange(Math.round(element.scrollLeft / element.clientWidth))
   }
 
   return (

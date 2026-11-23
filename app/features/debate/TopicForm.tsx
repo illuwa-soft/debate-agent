@@ -52,17 +52,16 @@ const TopicSlip = () => {
   )
 
   return (
-    <section
+    <div
       id="debate-topic"
       tabIndex={-1}
-      aria-label={t('topicForm.title')}
       className="taped-slip mx-[8.4cqw] rounded-[3px] px-[3.8cqw] py-[4.4cqw] focus:outline-none"
     >
-      <p className="mb-[2cqw] text-label font-bold text-ink-soft">
+      <h3 className="mb-[2cqw] text-label font-bold text-ink-soft">
         {t('topicForm.title')}
-      </p>
+      </h3>
       <p className="text-[max(16px,5.1cqw)] leading-[1.4] text-ink">{topic}</p>
-    </section>
+    </div>
   )
 }
 
@@ -76,16 +75,11 @@ export const TopicForm = () => {
   const submit = useDebateStore((state) => state.submit)
 
   if (startedAt) {
-    return (
-      <>
-        <h1 className="sr-only">{t('service.name')}</h1>
-        <TopicSlip />
-      </>
-    )
+    return <TopicSlip />
   }
 
   return (
-    <section aria-labelledby="arena-title" className="px-[6cqw]">
+    <div className="px-[6cqw]">
       <h1
         id="arena-title"
         className="text-center text-[max(24px,6.6cqw)] leading-[1.3] font-extrabold tracking-[-0.02em] text-balance text-ink"
@@ -157,7 +151,7 @@ export const TopicForm = () => {
           ))}
         </div>
       </div>
-    </section>
+    </div>
   )
 }
 
