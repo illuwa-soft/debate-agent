@@ -118,7 +118,7 @@ export const StopRoute = ({
                   <span className="size-[2.2cqw] animate-pulse rounded-full bg-current" />
                 )}
               </span>
-              <span className="text-[max(12px,3.6cqw)] leading-none whitespace-nowrap text-ink-soft decoration-2 underline-offset-[0.35em] group-hover:text-ink group-aria-[current=location]:font-extrabold group-aria-[current=location]:text-ink group-aria-[current=location]:underline">
+              <span className="text-[0.8775rem] leading-tight text-ink-soft decoration-2 underline-offset-[0.35em] group-hover:text-ink group-aria-[current=location]:font-extrabold group-aria-[current=location]:text-ink group-aria-[current=location]:underline">
                 {entry.label}
               </span>
             </button>

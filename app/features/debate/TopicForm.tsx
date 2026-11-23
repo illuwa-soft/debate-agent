@@ -33,7 +33,7 @@ const WaitingPair = () => {
         <li key={side} className="flex flex-col items-center text-center">
           <CounselorFigure side={side} className="block size-[26cqw]" />
           <CounselorTag side={side} />
-          <span className="mt-[1.6cqw] text-[max(13px,3.2cqw)] leading-snug text-ink-soft">
+          <span className="mt-[1.6cqw] text-[0.8125rem] leading-snug text-ink-soft">
             이야기를 기다려요
           </span>
         </li>
@@ -68,7 +68,7 @@ const TopicSlip = () => {
       aria-label="나의 고민"
       className="taped-slip mx-[8.4cqw] rounded-[3px] px-[3.8cqw] py-[4.4cqw] focus:outline-none"
     >
-      <p className="text-[max(16px,5.1cqw)] leading-[1.4] text-ink">{topic}</p>
+      <p className="text-[1.243125rem] leading-[1.4] text-ink">{topic}</p>
     </section>
   )
 }
@@ -95,7 +95,7 @@ export const TopicForm = () => {
     <section aria-labelledby="arena-title" className="px-[6cqw]">
       <h1
         id="arena-title"
-        className="text-center text-[max(24px,6.6cqw)] leading-[1.3] font-extrabold tracking-[-0.02em] text-balance text-ink"
+        className="text-center text-[1.60875rem] leading-[1.3] font-extrabold tracking-[-0.02em] text-balance text-ink"
       >
         {t('service.name')}
       </h1>
@@ -109,7 +109,7 @@ export const TopicForm = () => {
       >
         <label
           htmlFor="debate-topic"
-          className="block text-[max(16px,4.3cqw)] font-extrabold text-ink"
+          className="block text-[1.048125rem] font-extrabold text-ink"
         >
           어떤 고민이 마음에 남아 있나요?
         </label>
@@ -125,9 +125,9 @@ export const TopicForm = () => {
             '예: 요즘 이직을 고민하고 있어요.\n새로운 일을 해보고 싶지만, 지금의 안정감을 놓치기가 두려워요.'
           }
           autoComplete="off"
-          className="mt-[2.4cqw] block min-h-24 w-full resize-y rounded-note border border-black/15 bg-white px-[3.4cqw] py-[2.8cqw] text-[max(16px,3.9cqw)] leading-relaxed text-ink placeholder:text-ink-soft focus:border-route focus:outline-none"
+          className="mt-[2.4cqw] block min-h-24 w-full resize-y rounded-note border border-[#8a8a85] bg-white px-[3.4cqw] py-[2.8cqw] text-[1rem] leading-relaxed text-ink placeholder:text-ink-soft focus:border-route focus:outline-none"
         />
-        <p className="mt-[2cqw] flex items-center justify-between gap-3 text-label text-ink-soft">
+        <p className="mt-[2cqw] flex flex-wrap items-center justify-between gap-3 text-label text-ink-soft">
           <span className="flex items-center gap-[0.4em]">
             <LockIcon />
             {t('error.limit.allowance', {
@@ -185,10 +185,8 @@ export const DebateError = () => {
 
   return (
     <Panel role="alert" tone="alert" className="mt-[5cqw]">
-      <p className="text-[max(16px,4.3cqw)] font-extrabold text-alert">
-        {heading}
-      </p>
-      <p className="mt-[1.6cqw] text-[max(14px,3.6cqw)] leading-relaxed break-words text-ink">
+      <p className="text-[1.048125rem] font-extrabold text-alert">{heading}</p>
+      <p className="mt-[1.6cqw] text-[0.8775rem] leading-relaxed break-words text-ink">
         {description}
       </p>
       {retry && (

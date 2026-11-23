@@ -28,11 +28,11 @@ export const Verdict = () => {
       <div className="rounded-panel bg-white px-[5cqw] pt-[6cqw] pb-[5cqw] shadow-[0_0_0_2px_var(--color-amber)]">
         <h2
           id="verdict-title"
-          className="text-center text-[max(22px,6.2cqw)] leading-tight font-extrabold tracking-[-0.02em] text-ink"
+          className="text-center text-[1.51125rem] leading-tight font-extrabold tracking-[-0.02em] text-ink"
         >
           다음 한 걸음
         </h2>
-        <p className="mt-[3cqw] text-[max(17px,4.6cqw)] leading-[1.45] font-extrabold text-balance text-ink">
+        <p className="mt-[3cqw] text-[1.12125rem] leading-[1.45] font-extrabold text-balance text-ink">
           {result.winningStance}
         </p>
         <p className="mt-[1.4cqw] text-label text-ink-soft">
@@ -42,7 +42,7 @@ export const Verdict = () => {
           <p className="text-label font-bold text-ink-soft">
             먼저 생각해볼 제안
           </p>
-          <blockquote className="mt-[1.4cqw] text-[max(16px,4.3cqw)] leading-[1.6] font-bold text-ink">
+          <blockquote className="mt-[1.4cqw] text-[1.048125rem] leading-[1.6] font-bold text-ink">
             “{result.decisivePoint}”
             <CitationMarks sourceIds={argument.sourceIds} />
           </blockquote>

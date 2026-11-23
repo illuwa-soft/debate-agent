@@ -73,7 +73,7 @@ const NextStop = ({
       className="mx-inset mt-[5cqw] flex min-h-12 w-[calc(100%-7.8cqw)] cursor-pointer items-center justify-between gap-[2cqw] rounded-button border border-black/12 bg-white px-[4cqw] py-[2.6cqw] text-left text-reading font-bold text-ink transition-colors hover:border-route hover:text-route"
     >
       <span>
-        <span className="block text-[max(12px,3cqw)] font-normal text-ink-soft">
+        <span className="block text-[0.75rem] font-normal text-ink-soft">
           다음 정류장
         </span>
         {next.name}
@@ -103,13 +103,23 @@ export const DebateArena = () => {
 
   const go = (to: number) => {
     const element = deck.current
+
+    if (window.matchMedia('(max-height: 30rem)').matches) {
+      element?.children[to]?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
+      setCurrent(to)
+
+      return
+    }
     element?.scrollTo({ left: to * element.clientWidth, behavior: 'smooth' })
   }
 
   const track = () => {
     const element = deck.current
 
-    if (!element) {
+    if (!element || window.matchMedia('(max-height: 30rem)').matches) {
       return
     }
     setCurrent(Math.round(element.scrollLeft / element.clientWidth))
@@ -122,6 +132,7 @@ export const DebateArena = () => {
     >
       <StopRoute current={current} onSelect={go} />
       <div
+        data-stop-deck
         ref={deck}
         onScroll={track}
         className="mt-[2cqw] flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain border-t border-black/8 [scrollbar-width:none]"

@@ -22,7 +22,7 @@ export const EvidenceShelf = () => {
               type="button"
               onClick={() => openSource(source.id)}
               aria-haspopup="dialog"
-              className="flex min-h-11 w-full cursor-pointer items-center gap-[1.6cqw] rounded-[1.6cqw] bg-black/[0.04] px-[2.6cqw] py-[2cqw] text-left text-[max(13px,3.2cqw)] text-ink transition-colors hover:bg-route hover:text-white"
+              className="flex min-h-11 w-full cursor-pointer items-center gap-[1.6cqw] rounded-[1.6cqw] bg-black/[0.04] px-[2.6cqw] py-[2cqw] text-left text-[0.8125rem] text-ink transition-colors hover:bg-route hover:text-white"
             >
               <span className="font-bold">[{source.number}]</span>
               <span className="min-w-0 truncate">
