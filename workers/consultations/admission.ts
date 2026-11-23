@@ -49,7 +49,7 @@ export async function admitConsultation(
       {
         error: {
           code: 'consultation_conflict',
-          message: '다른 고민은 새 상담으로 제출해 주세요.',
+          message: 'consultation_conflict',
         },
       },
       { status: 409 },
@@ -60,7 +60,7 @@ export async function admitConsultation(
       {
         error: {
           code: 'consultation_limit',
-          message: '1시간에 상담 2건까지 이용할 수 있어요.',
+          message: 'consultation_limit',
           retryAt: reservation.retryAt,
         },
       },
