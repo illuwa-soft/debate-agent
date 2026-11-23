@@ -1,6 +1,7 @@
 import type { Messages } from './ko.ts'
 
 export default {
+  ledBoard: { home: '回到首页' },
   error: {
     policy: {
       heading: '这次暂时没办法继续聊了。',

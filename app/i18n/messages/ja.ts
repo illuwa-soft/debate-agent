@@ -1,6 +1,7 @@
 import type { Messages } from './ko.ts'
 
 export default {
+  ledBoard: { home: 'ホームへ' },
   error: {
     policy: {
       heading: 'この相談を続けることができません。',
