@@ -59,15 +59,8 @@ export const Moderator = () => {
   const note = (phase === 'judging' && judgeFocus) || work.note
 
   return (
-    <Panel
-      as="section"
-      aria-label={t('moderator.title')}
-      className="mt-[4.8cqw]"
-    >
-      <p
-        className="flex items-center gap-[2cqw] text-reading leading-relaxed font-bold text-ink"
-        role="status"
-      >
+    <Panel className="mt-[4.8cqw]">
+      <p className="flex items-center gap-[2cqw] text-reading leading-relaxed font-bold text-ink">
         <span
           aria-hidden="true"
           className="size-[2.2cqw] min-h-2 min-w-2 shrink-0 rounded-full bg-amber"

@@ -1,6 +1,17 @@
 import type { Messages } from './ko.ts'
 
 export default {
+  announcements: {
+    advice:
+      '{advisor}のアドバイスが届きました。路線図から「{stop}」の停留所を開くと読めます。',
+    takeaway:
+      '二人の相談員がいっしょに整理した次の一歩が届きました。路線図から「一歩」の停留所を開くと読めます。',
+    heartbeat:
+      '引き続き考えています。{minutes, plural, other {#分}}経ちました。',
+    summary:
+      '{phase}。{advice, select, A {{advisorA}のアドバイスが届いています。} B {{advisorB}のアドバイスが届いています。} AB {二人の相談員のアドバイスが届いています。} other {アドバイスを待っています。}}{step, select, true {次の一歩も届いています。} other {}}',
+  },
+  motion: { pause: '動きを止める' },
   ledBoard: { home: 'ホームへ' },
   error: {
     policy: {
@@ -100,6 +111,7 @@ export default {
     otter: 'カワウソ',
     step: '一歩',
     skip: '悩みの入力へ移動',
+    skipAdvice: '相談内容へ移動',
     footer:
       '二人のAI相談員が、異なる視点から参考になるアドバイスをお届けします。ご自身に合う部分を選んでみてください。参考資料は、アドバイスの横にある<citation>[1]</citation>のような印から確認できます。',
   },

@@ -16,10 +16,7 @@ export const Verdict = () => {
     result.findings[winnerIndex].arguments[result.verdict.decisiveArgument - 1]
 
   return (
-    <section
-      aria-labelledby="verdict-title"
-      className="arrive mx-inset mt-[2cqw]"
-    >
+    <div className="arrive mx-inset mt-[2cqw]">
       <div
         aria-hidden="true"
         className="relative z-10 -mb-[3cqw] flex justify-center gap-[1cqw]"
@@ -28,12 +25,12 @@ export const Verdict = () => {
         <CounselorFigure side="B" className="block size-[20cqw]" />
       </div>
       <div className="rounded-panel bg-white px-[5cqw] pt-[6cqw] pb-[5cqw] shadow-[0_0_0_2px_var(--color-amber)]">
-        <h2
+        <h3
           id="verdict-title"
           className="text-center text-[1.51125rem] leading-tight font-extrabold tracking-[-0.02em] text-ink"
         >
           {t('takeaway.title')}
-        </h2>
+        </h3>
         <p className="mt-[3cqw] text-[1.12125rem] leading-[1.45] font-extrabold text-balance text-ink">
           {result.winningStance}
         </p>
@@ -92,6 +89,6 @@ export const Verdict = () => {
           </p>
         </aside>
       </div>
-    </section>
+    </div>
   )
 }

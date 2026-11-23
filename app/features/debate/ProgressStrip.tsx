@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDebateStore } from './debate-context'
 import { Icon } from '../../components/ui/Icon'
+import { stopLabels } from './stop-labels'
 
 /** 실제 대기 시간을 보여줍니다. / Shows elapsed time instead of fabricated percentages. */
 export const Elapsed = () => {
@@ -25,7 +26,12 @@ export const Elapsed = () => {
   }, [running])
 
   if (!startedAt) {
-    return <span aria-label={t('elapsed.before')}>--:--</span>
+    return (
+      <span>
+        <span aria-hidden="true">--:--</span>
+        <span className="sr-only">{t('elapsed.before')}</span>
+      </span>
+    )
   }
   const seconds = Math.max(
     0,
@@ -41,9 +47,12 @@ export const Elapsed = () => {
   }
 
   return (
-    <span aria-label={label}>
-      {String(Math.floor(seconds / 60)).padStart(2, '0')}:
-      {String(seconds % 60).padStart(2, '0')}
+    <span>
+      <span aria-hidden="true">
+        {String(Math.floor(seconds / 60)).padStart(2, '0')}:
+        {String(seconds % 60).padStart(2, '0')}
+      </span>
+      <span className="sr-only">{label}</span>
     </span>
   )
 }
@@ -52,10 +61,10 @@ export type StopId = 'topic' | 'A' | 'B' | 'step'
 
 /** 라이트박스 안의 네 정류장입니다. / The four stops inside the lightbox. */
 export const stops = [
-  { id: 'topic', label: 'arena.topic', name: 'topicForm.title' },
-  { id: 'A', label: 'arena.capybara', name: 'counselor.capybara' },
-  { id: 'B', label: 'arena.otter', name: 'counselor.otter' },
-  { id: 'step', label: 'arena.step', name: 'takeaway.title' },
+  { id: 'topic', label: stopLabels.topic, name: 'topicForm.title' },
+  { id: 'A', label: stopLabels.A, name: 'counselor.capybara' },
+  { id: 'B', label: stopLabels.B, name: 'counselor.otter' },
+  { id: 'step', label: stopLabels.step, name: 'takeaway.title' },
 ] as const
 
 /** 정류장마다 실제 도착 여부만 표시합니다. / Each stop shows only real arrival state. */

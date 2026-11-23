@@ -21,29 +21,25 @@ export const AdvocateProgress = ({ side }: { side: Side }) => {
   }
 
   return (
-    <div
-      data-side={side}
-      aria-label={t('counselor.progress', { name: t(counselorName[side]) })}
-      className="text-side-stance"
-    >
+    <div data-side={side} className="text-side-stance">
       {!work.finding && (
         <>
           {work.active && (
-            <span
-              className="thinking-dots mt-[4cqw] flex gap-[1.6cqw]"
-              aria-label={t('counselor.thinking', {
-                name: t(counselorName[side]),
-              })}
-            >
-              <i className="size-[2.7cqw]" />
-              <i className="size-[2.7cqw]" />
-              <i className="size-[2.7cqw]" />
-            </span>
+            <>
+              <span
+                className="thinking-dots mt-[4cqw] flex gap-[1.6cqw]"
+                aria-hidden="true"
+              >
+                <i className="size-[2.7cqw]" />
+                <i className="size-[2.7cqw]" />
+                <i className="size-[2.7cqw]" />
+              </span>
+              <span className="sr-only">
+                {t('counselor.thinking', { name: t(counselorName[side]) })}
+              </span>
+            </>
           )}
-          <p
-            role="status"
-            className="mt-[2.6cqw] text-[1.0725rem] leading-[1.45] text-ink"
-          >
+          <p className="mt-[2.6cqw] text-[1.0725rem] leading-[1.45] text-ink">
             {reviewing && (
               <Trans
                 i18nKey="counselor.focus"

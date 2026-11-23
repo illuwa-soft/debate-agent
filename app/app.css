@@ -425,6 +425,17 @@ body {
   }
 }
 
+/* 제목은 그 자리에서 멈추고 상태 표시는 켜 둡니다. / Freeze the title in place, keep status indicators lit. */
+.station[data-motion-paused='true'] .led-title-track {
+  animation-play-state: paused;
+}
+
+.station[data-motion-paused='true'] :is(.led-lamp, .animate-pulse),
+.station[data-motion-paused='true'] .thinking-dots i {
+  animation: none;
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

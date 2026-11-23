@@ -1,4 +1,14 @@
 const ko = {
+  announcements: {
+    advice:
+      '{advisor}의 조언이 도착했어요. 노선도에서 {stop} 정류장을 열면 읽을 수 있어요.',
+    takeaway:
+      '두 상담사가 함께 정리한 다음 한 걸음이 도착했어요. 노선도에서 한 걸음 정류장을 열면 읽을 수 있어요.',
+    heartbeat: '아직 살펴보고 있어요. {minutes, plural, other {#분}} 지났어요.',
+    summary:
+      '{phase}. {advice, select, A {{advisorA}의 조언이 도착해 있어요.} B {{advisorB}의 조언이 도착해 있어요.} AB {두 상담사의 조언이 도착해 있어요.} other {조언을 기다리고 있어요.}} {step, select, true {다음 한 걸음도 도착해 있어요.} other {}}',
+  },
+  motion: { pause: '움직임 멈추기' },
   ledBoard: { home: '처음으로' },
   error: {
     policy: {
@@ -105,6 +115,7 @@ const ko = {
     otter: '수달',
     step: '한 걸음',
     skip: '고민 입력으로 건너뛰기',
+    skipAdvice: '상담 내용으로 건너뛰기',
     footer:
       '두 AI 상담사가 서로 다른 관점에서 건네는 참고용 조언이에요. 당신에게 맞는 부분을 골라보세요. 참고한 자료는 조언 옆 <citation>[1]</citation> 같은 표시를 눌러 확인할 수 있어요.',
   },

@@ -29,6 +29,7 @@ export const evidence = identifyEvidence([
   },
 ])
 
+/** @param {'A' | 'B'} side */
 export const finding = (side) => ({
   stance: plan.stances[{ A: 0, B: 1 }[side]],
   opening:
@@ -80,10 +81,18 @@ export const result = {
   opposingPoint: finding('B').arguments[1].point,
 }
 
+/**
+ * @param {string} kind
+ * @returns {import('@flue/sdk').FlueConversationPart}
+ */
 export const viewPart = (kind, extra = {}, runId = 'run-1') => ({
   type: `data-debate-${kind}`,
   data: { version: 1, runId, kind, ...extra },
 })
+/**
+ * @param {'A' | 'B'} side
+ * @returns {import('@flue/sdk').FlueConversationPart}
+ */
 export const findingPart = (side) => ({
   type: `data-debate-finding-${side}`,
   data: {
@@ -94,6 +103,7 @@ export const findingPart = (side) => ({
     finding: finding(side),
   },
 })
+/** @returns {import('@flue/sdk').FlueConversationPart} */
 export const progressPart = (overrides = {}) => ({
   type: 'data-debate-progress-research-A',
   data: {
@@ -116,6 +126,10 @@ export const progressPart = (overrides = {}) => ({
     ],
   },
 })
+/**
+ * @param {import('@flue/sdk').FlueConversationMessage['parts']} parts
+ * @returns {import('@flue/sdk').FlueConversationMessage[]}
+ */
 export const messages = (parts, submissionId = 'submission-1') => [
   {
     id: `user-${submissionId}`,
@@ -134,6 +148,7 @@ export const messages = (parts, submissionId = 'submission-1') => [
     parts,
   },
 ]
+/** @type {import('@flue/sdk').FlueConversationSettlement[]} */
 export const settled = [{ submissionId: 'submission-1', outcome: 'completed' }]
 export const completedParts = [
   viewPart('plan', { plan, queries: ['근거'] }),

@@ -1,6 +1,15 @@
 import type { Messages } from './ko.ts'
 
 export default {
+  announcements: {
+    advice: '{advisor}的建議送來囉。在路線圖上開啟「{stop}」站，就能閱讀喔。',
+    takeaway:
+      '兩位諮詢員一起整理的下一小步送來囉。在路線圖上開啟「一小步」站，就能閱讀喔。',
+    heartbeat: '我們還在仔細想想喔。已經過了{minutes, plural, other {#分鐘}}。',
+    summary:
+      '{phase}。{advice, select, A {{advisorA}的建議已經送來囉。} B {{advisorB}的建議已經送來囉。} AB {兩位諮詢員的建議都送來囉。} other {還在等候建議喔。}}{step, select, true {下一小步也送來囉。} other {}}',
+  },
+  motion: { pause: '暫停動態效果' },
   ledBoard: { home: '回首頁' },
   error: {
     policy: {
@@ -97,6 +106,7 @@ export default {
     otter: '水獺',
     step: '一小步',
     skip: '跳到煩惱輸入欄',
+    skipAdvice: '跳到諮詢內容',
     footer:
       '兩位 AI 諮詢員會從不同角度提供建議，讓你作為參考。可以挑選適合自己的部分喔。點選建議旁像 <citation>[1]</citation> 這樣的標記，就能查看參考資料。',
   },

@@ -1,6 +1,15 @@
 import type { Messages } from './ko.ts'
 
 export default {
+  announcements: {
+    advice: '{advisor}的建议到了。打开路线图上的“{stop}”站，就可以看看哦。',
+    takeaway:
+      '两位咨询员一起整理的下一小步到了。打开路线图上的“一小步”站，就可以看看哦。',
+    heartbeat: '我们还在认真想呢。已经过去{minutes, plural, other {#分钟}}了。',
+    summary:
+      '{phase}。{advice, select, A {{advisorA}的建议已经到了。} B {{advisorB}的建议已经到了。} AB {两位咨询员的建议都到了。} other {还在等待建议呢。}}{step, select, true {下一小步也准备好啦。} other {}}',
+  },
+  motion: { pause: '暂停动态效果' },
   ledBoard: { home: '回到首页' },
   error: {
     policy: {
@@ -97,6 +106,7 @@ export default {
     otter: '水獭',
     step: '一小步',
     skip: '跳到烦恼输入框',
+    skipAdvice: '跳到咨询内容',
     footer:
       '两位 AI 咨询员会从不同角度给出建议，供你参考。不妨选出适合自己的部分。点击建议旁类似 <citation>[1]</citation> 的标记，就能查看参考资料。',
   },

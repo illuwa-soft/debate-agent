@@ -22,6 +22,9 @@ pnpm install
 AI 호출용 API 키나 계정 ID는 필요하지 않습니다. Worker와 같은 계정의 AI Gateway
 `default`에 `mix` 동적 라우트를 구성하고, 라우트가 사용할 BYOK 또는 통합 결제를 설정해야 합니다.
 로컬 개발에서도 AI 바인딩 호출은 실제 Cloudflare 서비스에 전달되므로 로그인과 사용 요금에 주의하세요.
+모델 호출(`workers/providers/aiBindingFetch.ts`)의 AI 바인딩·Gateway 인증과
+웹 검색(`workers/agents/webSearch.ts`)의 인증은 별개입니다. 웹 검색은 `BRAVE_API_KEY`로
+Brave API를 직접 호출하므로, 실제 상담 응답을 받았다는 사실만으로 검색 성공이 검증되지는 않습니다.
 익명 브라우저별로 최근 1시간에 새 상담 2건을 접수하며, 상담 내부의 모델·도구·폴백 호출은
 추가 차감하지 않습니다. 한도 초과 시 접수 단계에서 429와 재이용 가능 시각을 안내합니다.
 키는 서버에서만 사용됩니다. Cloudflare 개발 서버는 `.dev.vars`가 있으면 `.env` 대신 그 파일을 사용합니다.
