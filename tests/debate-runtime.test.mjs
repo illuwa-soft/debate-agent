@@ -10,6 +10,7 @@ import { init, observe, useModel } from '@flue/runtime'
 import { start } from '@flue/runtime/node'
 import { useDebate } from '../workers/agents/delegation.ts'
 import { registerRuntimeTelemetry } from '../workers/agents/telemetry.ts'
+import { bindConversationData } from '../workers/identity/conversationData.ts'
 
 const plan = {
   topic: 'PM2 vs Docker',
@@ -36,7 +37,12 @@ const verdict = {
 
 function TestAdvisor() {
   useModel('debate-test/model')
-  useDebate()
+  const storage = {}
+  bindConversationData(storage, {
+    anonymous_id: '613f652c-5817-40c2-ab00-0b38308374a9',
+    network_id: 'a'.repeat(64),
+  })
+  useDebate(storage)
   return 'Integration test root'
 }
 
