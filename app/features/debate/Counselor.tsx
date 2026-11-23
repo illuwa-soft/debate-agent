@@ -52,7 +52,7 @@ export const CounselorTag = ({ side }: { side: Side }) => {
   return (
     <span
       data-side={side}
-      className="inline-flex h-[7.9cqw] min-h-8 items-center rounded-full bg-side-tag px-[3.4cqw] text-[max(14px,3.7cqw)] font-extrabold text-white"
+      className="inline-flex min-h-8 items-center rounded-full bg-side-tag px-[3.4cqw] py-[0.25em] text-[0.901875rem] font-extrabold text-white"
     >
       {t(counselorName[side])}
     </span>
