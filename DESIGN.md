@@ -12,8 +12,9 @@ colors:
   ink-soft: '#5d5d58'
   slip-paper: '#fbfaf6'
   tape: '#e9e4d6'
-  route-blue: '#2c74ed'
-  route-blue-soft: '#8aa7d5'
+  route-blue: '#2367d8'
+  route-blue-soft: '#6a8bc2'
+  input-border: '#8a8a85'
   panel-a: '#eaf2fb'
   tag-a: '#2f6fe4'
   stance-a: '#0a2d6b'
@@ -39,44 +40,44 @@ typography:
     lineHeight: 1.25
   headline:
     fontFamily: 'var(--font-sans)'
-    fontSize: 'max(24px, 6.6cqw)'
+    fontSize: '1.60875rem'
     fontWeight: 800
     lineHeight: 1.3
     letterSpacing: '-0.02em'
   title:
     fontFamily: 'var(--font-sans)'
-    fontSize: 'max(17px, 4.7cqw)'
+    fontSize: '1.145625rem'
     fontWeight: 800
     lineHeight: 1.38
     letterSpacing: '-0.03em'
   slip:
     fontFamily: 'var(--font-sans)'
-    fontSize: 'max(16px, 5.1cqw)'
+    fontSize: '1.243125rem'
     fontWeight: 400
     lineHeight: 1.4
   body-lead:
     fontFamily: 'var(--font-sans)'
-    fontSize: 'max(15px, 4.1cqw)'
+    fontSize: '0.999375rem'
     fontWeight: 400
     lineHeight: 1.5
   reading:
     fontFamily: 'var(--font-sans)'
-    fontSize: 'max(15px, 3.9cqw)'
+    fontSize: '0.950625rem'
     fontWeight: 400
     lineHeight: 1.7
   body:
     fontFamily: 'var(--font-sans)'
-    fontSize: 'max(14px, 3.4cqw)'
+    fontSize: '0.875rem'
     fontWeight: 400
     lineHeight: 1.65
   label:
     fontFamily: 'var(--font-sans)'
-    fontSize: 'max(13px, 3.1cqw)'
+    fontSize: '0.8125rem'
     fontWeight: 700
     lineHeight: 1.5
   button:
     fontFamily: 'var(--font-sans)'
-    fontSize: 'max(17px, 4.4cqw)'
+    fontSize: '1.0725rem'
     fontWeight: 800
     lineHeight: 1.5
 rounded:
@@ -111,6 +112,7 @@ components:
   chip-suggestion-hover:
     textColor: '{colors.route-blue}'
   input-worry:
+    borderColor: '{colors.input-border}'
     backgroundColor: '#ffffff'
     textColor: '{colors.ink}'
     rounded: '{rounded.note}'
@@ -120,13 +122,13 @@ components:
     textColor: '#ffffff'
     rounded: '{rounded.pill}'
     padding: '0 3.4cqw'
-    height: '7.9cqw'
+    minHeight: '2rem'
   counselor-tag-b:
     backgroundColor: '{colors.tag-b}'
     textColor: '#ffffff'
     rounded: '{rounded.pill}'
     padding: '0 3.4cqw'
-    height: '7.9cqw'
+    minHeight: '2rem'
   counselor-panel-a:
     backgroundColor: '{colors.panel-a}'
     textColor: '{colors.stance-a}'
@@ -165,7 +167,7 @@ components:
 
 화면 전체가 비에 젖은 서울 밤거리의 버스 정류장입니다. 사용자는 고민을 쪽지로 붙여 두고 기다리고, 두 상담사는 버스처럼 도착합니다. 정류장 그림(지붕, 유리와 빗물 반사, 레일과 벤치)은 배경으로 깔리는 장식이 아니라 내용과 함께 늘어나고 함께 스크롤되는 장소입니다. 읽을 내용은 모두 그 정류장 안의 스스로 빛나는 라이트박스 면 위에 놓입니다.
 
-빛은 세 종류뿐입니다. 위쪽의 주황 LED 도착 안내기는 서비스 이름, 실제 경과 시간, 상담사별 상태를 보여 줍니다. 가운데의 흰 라이트박스는 읽기용 면입니다. 그 위에서 상담사 A(파란 우산의 카피바라, 간선버스 파랑)와 B(초록 우산의 수달, 지선버스 초록)가 연한 색 패널로 나뉩니다. 밀도는 휴대폰 한 손 읽기에 맞춰 차분하고, 모든 치수는 기둥 너비 기준(cqw)으로 움직이며 글자에는 px 하한이 있습니다.
+빛은 세 종류뿐입니다. 위쪽의 주황 LED 도착 안내기는 서비스 이름, 실제 경과 시간, 상담사별 상태를 보여 줍니다. 가운데의 흰 라이트박스는 읽기용 면입니다. 그 위에서 상담사 A(파란 우산의 카피바라, 간선버스 파랑)와 B(초록 우산의 수달, 지선버스 초록)가 연한 색 패널로 나뉩니다. 밀도는 휴대폰 한 손 읽기에 맞춰 차분합니다. 여백·둥글기는 기둥 너비 기준(cqw), 글자는 390px 기준 rem으로 사용자 글자 확대를 따릅니다.
 
 이 세계는 흰 카드를 쌓은 채팅 앱 기본값을 거부합니다. 승패 표시, 점수판, 대결 연출도 쓰지 않습니다. 끝은 언제나 두 상담사가 함께 건네는 "다음 한 걸음"입니다.
 
@@ -174,7 +176,7 @@ components:
 - 장면 그림과 기둥이 시안 비율 그대로 한 몸으로 늘어나고 스크롤됨
 - 주황 점 격자 LED 안내기가 이름, 경과 시간, 상태를 담당
 - 라이트박스 위의 A 파랑 / B 초록 패널, 테이프 쪽지, 노선도 진행선
-- 모든 치수는 cqw, 글자는 px 하한
+- 여백·둥글기는 cqw, 글자는 rem
 - 주요 행동은 주황 버튼 하나
 
 ## Colors
@@ -197,7 +199,7 @@ components:
 - **간선 파랑 패널 (Trunk-Bus Panel A)** (panel-a / tag-a / stance-a): 상담사 A의 패널 바탕, 이름표, 관점 제목.
 - **지선 초록 패널 (Branch-Bus Panel B)** (panel-b / tag-b / stance-b): 상담사 B의 같은 세 역할.
 - **형광펜 노랑 (Fresh-Note Highlight)** (note-highlight / note-edge): 새로 도착해 아직 읽지 않은 조언 쪽지.
-- **번호 노랑 (Numeral Yellow)** (numeral-yellow): 조언 쪽지의 번호 원.
+- **번호 노랑 (Numeral Yellow)** (numeral-yellow): 조언 쪽지의 번호 원. 숫자는 잉크색 #141414로 표시합니다.
 
 ### Neutral
 
@@ -225,17 +227,17 @@ components:
 
 - **Board Title** (로캘 LED 폰트, 1.83rem, 1.25): 서비스명 두 벌이 2.5em 간격으로 10cqw/초 흐릅니다. 경과 시간은 1.78rem이고 오른쪽에는 44px 모션 제어 자리를 둡니다.
 - **Board Row** (로캘 LED 폰트, 1.58rem, 1.25): "상담사 A / 조언 도착" 같은 정지 상태 줄. 글자 확대 시 칸 안에서 줄을 바꾸고 안내판이 높아집니다.
-- **Headline** (800, max(24px, 6.6cqw), 1.3, -0.02em): 첫 화면 제목과 "다음 한 걸음".
-- **Title** (800, max(17px, 4.7cqw), 1.38, -0.03em): 상담사의 관점(stance) 제목, A/B 색.
-- **Slip** (400, max(16px, 5.1cqw), 1.4): 붙여 둔 고민 쪽지.
-- **Body Lead** (max(15px, 4.1cqw), 1.5): 조언 쪽지의 요점.
-- **Reading** (400, max(15px, 3.9cqw), 1.7): 흰 안내 상자와 "다음 한 걸음" 카드의 본문.
-- **Body** (400, max(14px, 3.4cqw), 1.65): 근거 설명과 보조 본문.
-- **Label** (700, max(13px, 3.1cqw)): 섹션 안의 작은 소제목("먼저 생각해볼 제안")과 안내 문구.
+- **Headline** (800, 1.60875rem, 1.3, -0.02em): 첫 화면 제목. "다음 한 걸음"은 1.51125rem.
+- **Title** (800, 1.145625rem, 1.38, -0.03em): 상담사의 관점(stance) 제목, A/B 색.
+- **Slip** (400, 1.243125rem, 1.4): 붙여 둔 고민 쪽지.
+- **Body Lead** (0.999375rem, 1.5): 조언 쪽지의 요점.
+- **Reading** (400, 0.950625rem, 1.7): 흰 안내 상자와 "다음 한 걸음" 카드의 본문.
+- **Body** (400, 0.875rem, 1.65): 근거 설명과 보조 본문.
+- **Label** (700, 0.8125rem): 섹션 안의 작은 소제목("먼저 생각해볼 제안")과 안내 문구.
 
 ### Named Rules
 
-**The Legibility Floor Rule.** 글자 크기는 `max(Npx, Ncqw)`로 씁니다. 본문 14px, 라벨 13px, 입력 16px 아래로 내려가지 않습니다. 기둥이 좁아져도 글자는 지켜집니다.
+**The Text Resize Rule.** 글자는 기존 `max(Npx, Ncqw)`의 390px 기준값을 16으로 나눈 고정 rem으로 씁니다. 본문 0.875rem, 라벨 0.8125rem, 입력 1rem을 유지하며 루트 글자를 200%로 키우면 함께 두 배가 됩니다. 인용 번호는 본문에 상대적인 0.72em입니다. 이름표는 높이를 고정하지 않고 줄바꿈에 따라 늘어납니다.
 
 **The LED Is Only for the Board Rule.** Do Hyeon과 점 격자 마스크는 도착 안내기(와 같은 재질의 출처 패널 머리)에서만 씁니다. 본문 제목에 쓰지 않습니다.
 
@@ -246,6 +248,8 @@ components:
 장면 그림은 세 조각입니다. 지붕(위 0.9W)은 한 번, 유리와 빗물 반사 조각은 세로로 이어 붙여 반복, 레일과 벤치 조각은 페이지 맨 아래에서 끝납니다. 내용이 길어지면 정류장이 늘어납니다.
 
 기둥은 `container-type: inline-size`이며 안쪽 치수는 모두 cqw입니다. 라이트박스 안의 패널들은 좌우 3.9cqw로 들어앉고, 상담사 패널 사이 4.8cqw, 큰 구역 사이 6cqw의 리듬을 씁니다. 조언 쪽지는 패널 너비를 가득 채우고 패널 안에서 가로로 넘겨 읽습니다(스냅, 쪽지 사이 5cqw). 출처 패널은 휴대폰에서 아래에서 올라오는 시트(80dvh), 넓은 화면(lg)에서 오른쪽 440px 시트입니다.
+
+`@media (max-height: 30rem)`에서만 상담 화면의 100dvh 고정을 풉니다. 기둥은 화면 양쪽 12px를 남기고 최대 720px, 위아래 창틀 여백은 1rem입니다. 네 정류장을 세로로 쌓아 LED와 함께 페이지 전체를 스크롤하며 노선도·다음 버튼은 해당 정류장으로 이동합니다. 평소에는 기존 가로 정류장 전환과 내부 세로 스크롤을 유지합니다.
 
 ## Elevation & Depth
 
@@ -271,7 +275,7 @@ components:
 
 ### In Code
 
-토큰은 `app/app.css`의 `@theme`에 있고, Tailwind 유틸리티로 씁니다. 새 화면에서는 임의값(`text-[max(...)]`, `mx-[3.9cqw]`) 대신 이 이름을 먼저 쓰세요.
+토큰은 `app/app.css`의 `@theme`에 있고, Tailwind 유틸리티로 씁니다. 새 화면에서는 임의 글자 크기나 여백 대신 이 이름을 먼저 쓰세요.
 
 - **글자 크기:** `text-label`, `text-body`, `text-reading`, `text-body-lead`, `text-button`. 크기만 정하므로 줄 간격은 `leading-*`로 따로 줍니다.
 - **간격·모서리:** `mx-inset`(라이트박스 안쪽 여백), `rounded-panel`, `rounded-note`, `rounded-button`.
@@ -307,7 +311,7 @@ components:
 
 ### Inputs / Fields
 
-- **Style:** 흰 바탕, 옅은 검정 테두리, 2.4cqw 모서리, 16px 이상 글자, 세로 크기 조절.
+- **Style:** 흰 바탕, #8a8a85 테두리, 2.4cqw 모서리, 1rem 글자, 세로 크기 조절.
 - **Focus:** 테두리가 노선 파랑으로.
 - **Error:** 오류는 alert 2px 테두리의 흰 상자로 라이트박스 안에 표시하고, 이미 도착한 조언은 그대로 둡니다.
 
@@ -331,12 +335,14 @@ components:
 
 조언 옆 `[숫자]`(노선 파랑, 밑줄)를 누르면 열리는 시트. 머리는 LED 안내기 재질, 본문은 라이트박스 면, 발췌는 테이프 쪽지, 원문 링크는 주황 버튼입니다.
 
+인용 버튼과 `::after`는 최소 24×24px이며 중심 지름 24px 원이 겹치지 않도록 레이아웃 공간을 차지합니다. `pointer: coarse`에서는 둘 다 최소 44×44px입니다. 여러 인용은 줄바꿈하며 작은 글자만 클릭 가능한 표적으로 남기지 않습니다.
+
 ## Do's and Don'ts
 
 ### Do:
 
 - **Do** 새 화면도 정류장 장면 위 기둥 안, 라이트박스 면 위에 놓으세요. 장면은 내용과 함께 늘어나고 스크롤됩니다.
-- **Do** 기둥 안 치수는 cqw로, 글자는 `max(px, cqw)` 하한으로 쓰세요.
+- **Do** 기둥 안 여백·둥글기는 cqw로, 글자는 390px 기준 rem으로 쓰세요.
 - **Do** A는 파랑, B는 초록 쌍을 모든 표면에서 지키세요.
 - **Do** 진행 상태는 LED 안내기의 실제 상태와 실제 경과 시간, 노선도의 실선/점선으로만 보여 주세요.
 - **Do** 새로 도착한 내용은 읽을 때까지 형광펜 노랑으로 켜 두세요.
