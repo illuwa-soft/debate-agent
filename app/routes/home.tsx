@@ -3,11 +3,13 @@ import { data } from 'react-router'
 import { visitorResponseHeaders } from '../visitor.server'
 import { DebateProvider } from '../features/debate/DebateProvider'
 import { DebateStation } from '../features/debate/DebateStation'
+import { getI18next } from '../i18n/i18n.server'
+import { resolveLocale } from '../i18n/locale'
 
 /** 상담소의 검색 메타데이터입니다. / Describes the counseling stop. */
-export const meta = () => {
+export const meta = ({ loaderData }: Route.MetaArgs) => {
   return [
-    { title: '고민 상담소 — 하나의 고민, 두 상담사의 조언' },
+    { title: loaderData?.serviceName },
     {
       name: 'description',
       content:
@@ -17,16 +19,30 @@ export const meta = () => {
 }
 
 /** 서버와 브라우저가 동일한 대화 ID로 시작합니다. / Keeps conversation identity stable across hydration. */
-export const loader = async ({ request }: Route.LoaderArgs) => {
+export const loader = async ({ request, context }: Route.LoaderArgs) => {
+  const resolution = resolveLocale(
+    new URL(request.url).pathname,
+    request.headers.get('Accept-Language'),
+  )
+
+  if (resolution.kind === 'notFound') {
+    throw data(null, { status: 404, headers: resolution.headers })
+  }
+
   return data(
-    { conversationId: crypto.randomUUID() },
+    {
+      conversationId: crypto.randomUUID(),
+      serviceName: getI18next(context).t('service.name'),
+    },
     {
       headers: await visitorResponseHeaders(request),
     },
   )
 }
 
-export const headers = ({ loaderHeaders }: Route.HeadersArgs) => {
+export const headers = ({ loaderHeaders, errorHeaders }: Route.HeadersArgs) => {
+  if (errorHeaders?.has('Vary')) return errorHeaders
+
   return loaderHeaders
 }
 

@@ -5,14 +5,61 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  redirect,
+  useRouteLoaderData,
 } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import { i18nMiddleware, getLocale } from './i18n/i18n.server'
+import { resources } from './i18n/resources.server'
+import { locales, resolveLocale } from './i18n/locale'
 
 import type { Route } from './+types/root'
 import './app.css'
 
+export const middleware: Route.MiddlewareFunction[] = [
+  async ({ request }, next) => {
+    const url = new URL(request.url)
+    const resolution = resolveLocale(
+      url.pathname + url.search,
+      request.headers.get('Accept-Language'),
+    )
+
+    if (resolution.kind === 'redirect') {
+      throw redirect(resolution.location, {
+        status: resolution.status,
+        headers: resolution.headers,
+      })
+    }
+    const response = await next()
+
+    if (resolution.kind === 'notFound') {
+      response.headers.append('Vary', 'Accept-Language')
+    }
+
+    return response
+  },
+  i18nMiddleware,
+]
+
+export function loader({ context }: Route.LoaderArgs) {
+  const locale = locales.find((value) => value === getLocale(context)) ?? 'en'
+
+  return { locale, resources: { [locale]: resources[locale] } }
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
+  const { i18n } = useTranslation()
+  const loaderData = useRouteLoaderData<typeof loader>('root')
+  const locale = i18n.language
+  const bootstrap = loaderData ?? {
+    locale,
+    resources: {
+      [locale]: { translation: i18n.getResourceBundle(locale, 'translation') },
+    },
+  }
+
   return (
-    <html lang="ko">
+    <html lang={locale}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -34,6 +81,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <body>
         {children}
         <ScrollRestoration />
+        <script
+          id="i18n-data"
+          type="application/json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(bootstrap).replace(/</g, '\\u003c'),
+          }}
+        />
         <Scripts />
       </body>
     </html>

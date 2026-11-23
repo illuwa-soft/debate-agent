@@ -4,6 +4,7 @@ import { CounselorFigure, CounselorTag } from './Counselor'
 import { Icon } from '../../components/ui/Icon'
 import { PrimaryButton } from '../../components/ui/Button'
 import { Panel } from '../../components/ui/Panel'
+import { useTranslation } from 'react-i18next'
 
 const suggestions = [
   {
@@ -73,6 +74,7 @@ const TopicSlip = () => {
 
 /** 주제 입력과 전송 액션을 직접 구독합니다. / Selects the draft and submit action without callback drilling. */
 export const TopicForm = () => {
+  const { t } = useTranslation()
   const input = useDebateStore((state) => state.input)
   const startedAt = useDebateStore((state) => state.startedAt)
   const busy = useDebateStore((state) => state.busy)
@@ -80,7 +82,12 @@ export const TopicForm = () => {
   const submit = useDebateStore((state) => state.submit)
 
   if (startedAt) {
-    return <TopicSlip />
+    return (
+      <>
+        <h1 className="sr-only">{t('service.name')}</h1>
+        <TopicSlip />
+      </>
+    )
   }
 
   return (
@@ -89,11 +96,7 @@ export const TopicForm = () => {
         id="arena-title"
         className="text-center text-[max(24px,6.6cqw)] leading-[1.3] font-extrabold tracking-[-0.02em] text-balance text-ink"
       >
-        하나의 고민,
-        <br />두 사람의{' '}
-        <span className="bg-[linear-gradient(transparent_62%,var(--color-led)_62%)] px-[0.1em]">
-          다른 시선
-        </span>
+        {t('service.name')}
       </h1>
       <WaitingPair />
       <form
