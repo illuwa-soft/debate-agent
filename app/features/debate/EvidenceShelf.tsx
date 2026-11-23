@@ -1,8 +1,10 @@
 import { useDebateStore } from './debate-context'
+import { useTranslation } from 'react-i18next'
 import { sourceDomain } from './debate-view'
 
 /** 참고 자료를 같은 크기의 칸으로 모읍니다. / Collects sources as equal cells. */
 export const EvidenceShelf = () => {
+  const { t } = useTranslation()
   const sources = useDebateStore((state) => state.view.sources)
   const openSource = useDebateStore((state) => state.openSource)
 
@@ -11,9 +13,9 @@ export const EvidenceShelf = () => {
   }
 
   return (
-    <section aria-label="참고한 자료" className="mx-inset mt-[4.8cqw]">
+    <section aria-label={t('sources.title')} className="mx-inset mt-[4.8cqw]">
       <h2 className="text-label font-bold text-ink">
-        참고한 자료 {sources.length}개
+        {t('sources.count', { n: sources.length })}
       </h2>
       <ul className="mt-[2cqw] grid grid-cols-2 gap-[1.6cqw]">
         {sources.map((source) => (
