@@ -28,54 +28,54 @@ colors:
   alert: '#b3261e'
 typography:
   board-title:
-    fontFamily: "'Do Hyeon', 'Gothic A1', sans-serif"
-    fontSize: '8cqw'
+    fontFamily: 'var(--font-led)'
+    fontSize: '1.83rem'
     fontWeight: 400
-    lineHeight: 1
+    lineHeight: 1.25
   board-row:
-    fontFamily: "'Do Hyeon', 'Gothic A1', sans-serif"
-    fontSize: '6.9cqw'
+    fontFamily: 'var(--font-led)'
+    fontSize: '1.58rem'
     fontWeight: 400
-    lineHeight: 1
+    lineHeight: 1.25
   headline:
-    fontFamily: "'Gothic A1', 'Apple SD Gothic Neo', sans-serif"
+    fontFamily: 'var(--font-sans)'
     fontSize: 'max(24px, 6.6cqw)'
     fontWeight: 800
     lineHeight: 1.3
     letterSpacing: '-0.02em'
   title:
-    fontFamily: "'Gothic A1', 'Apple SD Gothic Neo', sans-serif"
+    fontFamily: 'var(--font-sans)'
     fontSize: 'max(17px, 4.7cqw)'
     fontWeight: 800
     lineHeight: 1.38
     letterSpacing: '-0.03em'
   slip:
-    fontFamily: "'Gothic A1', 'Apple SD Gothic Neo', sans-serif"
+    fontFamily: 'var(--font-sans)'
     fontSize: 'max(16px, 5.1cqw)'
     fontWeight: 400
     lineHeight: 1.4
   body-lead:
-    fontFamily: "'Gothic A1', 'Apple SD Gothic Neo', sans-serif"
+    fontFamily: 'var(--font-sans)'
     fontSize: 'max(15px, 4.1cqw)'
     fontWeight: 400
     lineHeight: 1.5
   reading:
-    fontFamily: "'Gothic A1', 'Apple SD Gothic Neo', sans-serif"
+    fontFamily: 'var(--font-sans)'
     fontSize: 'max(15px, 3.9cqw)'
     fontWeight: 400
     lineHeight: 1.7
   body:
-    fontFamily: "'Gothic A1', 'Apple SD Gothic Neo', sans-serif"
+    fontFamily: 'var(--font-sans)'
     fontSize: 'max(14px, 3.4cqw)'
     fontWeight: 400
     lineHeight: 1.65
   label:
-    fontFamily: "'Gothic A1', 'Apple SD Gothic Neo', sans-serif"
+    fontFamily: 'var(--font-sans)'
     fontSize: 'max(13px, 3.1cqw)'
     fontWeight: 700
     lineHeight: 1.5
   button:
-    fontFamily: "'Gothic A1', 'Apple SD Gothic Neo', sans-serif"
+    fontFamily: 'var(--font-sans)'
     fontSize: 'max(17px, 4.4cqw)'
     fontWeight: 800
     lineHeight: 1.5
@@ -216,15 +216,15 @@ components:
 
 ## Typography
 
-**Display Font:** Do Hyeon (Gothic A1 대체) — LED 안내기 전용
-**Body Font:** Gothic A1 (Apple SD Gothic Neo, sans-serif 대체), 400 / 700 / 800
+**Display Font:** ko·en은 Do Hyeon 400, ja·zh는 해당 본문 폰트 700 — LED 안내기와 출처 패널 머리 전용
+**Body Font:** ko·en은 Pretendard Variable, ja는 Pretendard JP Variable, zh-Hans는 Source Han Sans SC, zh-Hant는 Source Han Sans TC. 굵기는 400 / 700 / 800.
 
-**Character:** Do Hyeon은 점 격자 마스크와 주황 번짐을 입어 정류장 안내기가 되고, Gothic A1은 라이트박스 위에서 담백한 한국어 본문을 맡습니다. 숫자는 모두 tabular-nums입니다.
+**Character:** LED는 로캘별 폰트 위에 같은 점 격자 마스크와 주황 번짐을 입힙니다. 본문은 로캘에 맞는 자형으로 읽습니다. 숫자는 모두 tabular-nums입니다. Pretendard는 동적 서브셋, Source Han Sans는 전체 가변 WOFF2를 자체 호스팅하며 `font-display: swap`을 씁니다.
 
 ### Hierarchy
 
-- **Board Title** (Do Hyeon 400, 8cqw, 1): 안내기의 "고민 상담소"와 경과 시간.
-- **Board Row** (Do Hyeon 400, 6.9cqw, 1): "상담사 A / 조언 도착" 같은 상태 줄.
+- **Board Title** (로캘 LED 폰트, 1.83rem, 1.25): 서비스명 두 벌이 2.5em 간격으로 10cqw/초 흐릅니다. 경과 시간은 1.78rem이고 오른쪽에는 44px 모션 제어 자리를 둡니다.
+- **Board Row** (로캘 LED 폰트, 1.58rem, 1.25): "상담사 A / 조언 도착" 같은 정지 상태 줄. 글자 확대 시 칸 안에서 줄을 바꾸고 안내판이 높아집니다.
 - **Headline** (800, max(24px, 6.6cqw), 1.3, -0.02em): 첫 화면 제목과 "다음 한 걸음".
 - **Title** (800, max(17px, 4.7cqw), 1.38, -0.03em): 상담사의 관점(stance) 제목, A/B 색.
 - **Slip** (400, max(16px, 5.1cqw), 1.4): 붙여 둔 고민 쪽지.
