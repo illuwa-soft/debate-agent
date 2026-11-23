@@ -1,4 +1,13 @@
 const ko = {
+  announcements: {
+    advice:
+      '{advisor}의 조언이 도착했어요. 노선도에서 {stop} 정류장을 열면 읽을 수 있어요.',
+    takeaway:
+      '두 상담사가 함께 정리한 다음 한 걸음이 도착했어요. 노선도에서 한 걸음 정류장을 열면 읽을 수 있어요.',
+    heartbeat: '아직 살펴보고 있어요. {minutes, plural, other {#분}} 지났어요.',
+    summary:
+      '{phase}. {advice, select, A {{advisorA}의 조언이 도착해 있어요.} B {{advisorB}의 조언이 도착해 있어요.} AB {두 상담사의 조언이 도착해 있어요.} other {조언을 기다리고 있어요.}} {step, select, true {다음 한 걸음도 도착해 있어요.} other {}}',
+  },
   ledBoard: { home: '처음으로' },
   error: {
     policy: {

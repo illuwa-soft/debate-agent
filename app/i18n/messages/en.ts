@@ -1,6 +1,16 @@
 import type { Messages } from './ko.ts'
 
 export default {
+  announcements: {
+    advice:
+      "{advisor}'s advice is here. You can read it by opening the {stop} stop on the route map.",
+    takeaway:
+      'The next small step from both advisors is here. You can read it by opening the Small step stop on the route map.',
+    heartbeat:
+      "We're still looking into it. It's been {minutes, plural, one {# minute} other {# minutes}}.",
+    summary:
+      '{phase}. {advice, select, A {{advisorA}’s advice is here.} B {{advisorB}’s advice is here.} AB {Both advisors’ advice is here.} other {We’re waiting for advice.}} {step, select, true {The next small step is here too.} other {}}',
+  },
   ledBoard: { home: 'Home' },
   error: {
     policy: {

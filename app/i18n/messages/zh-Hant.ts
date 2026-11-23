@@ -1,6 +1,14 @@
 import type { Messages } from './ko.ts'
 
 export default {
+  announcements: {
+    advice: '{advisor}的建議送來囉。在路線圖上開啟「{stop}」站，就能閱讀喔。',
+    takeaway:
+      '兩位諮詢員一起整理的下一小步送來囉。在路線圖上開啟「一小步」站，就能閱讀喔。',
+    heartbeat: '我們還在仔細想想喔。已經過了{minutes, plural, other {#分鐘}}。',
+    summary:
+      '{phase}。{advice, select, A {{advisorA}的建議已經送來囉。} B {{advisorB}的建議已經送來囉。} AB {兩位諮詢員的建議都送來囉。} other {還在等候建議喔。}}{step, select, true {下一小步也送來囉。} other {}}',
+  },
   ledBoard: { home: '回首頁' },
   error: {
     policy: {

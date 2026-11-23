@@ -8,6 +8,8 @@ type LiveSnapshot = {
   view: ArenaView
   status: string
   error?: string
+  announcementConnecting?: boolean
+  announcementConnectionId?: number
 }
 type LocalState = {
   conversationId: string
@@ -25,6 +27,8 @@ type LocalState = {
   busy: boolean
   error?: string
   sender?: Sender
+  announcementConnecting?: boolean
+  announcementConnectionId?: number
 }
 export type DebateStore = LocalState & {
   setInput: (input: string) => void
@@ -111,6 +115,8 @@ export function createDebateStore(conversationId: string) {
           view: snapshot.view,
           status: snapshot.status,
           transportError: snapshot.error,
+          announcementConnecting: snapshot.announcementConnecting,
+          announcementConnectionId: snapshot.announcementConnectionId,
         }),
       )
     },
@@ -126,6 +132,8 @@ export function createDebateStore(conversationId: string) {
         submitError: undefined,
         quotaRetryAt: undefined,
         transportError: undefined,
+        announcementConnecting: undefined,
+        announcementConnectionId: undefined,
       })
     },
     /** 중복 제출을 막고 실패 시 입력을 보존합니다. / Prevents duplicate submissions and keeps the draft on failure. */

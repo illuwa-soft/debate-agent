@@ -1,6 +1,16 @@
 import type { Messages } from './ko.ts'
 
 export default {
+  announcements: {
+    advice:
+      '{advisor}のアドバイスが届きました。路線図から「{stop}」の停留所を開くと読めます。',
+    takeaway:
+      '二人の相談員がいっしょに整理した次の一歩が届きました。路線図から「一歩」の停留所を開くと読めます。',
+    heartbeat:
+      '引き続き考えています。{minutes, plural, other {#分}}経ちました。',
+    summary:
+      '{phase}。{advice, select, A {{advisorA}のアドバイスが届いています。} B {{advisorB}のアドバイスが届いています。} AB {二人の相談員のアドバイスが届いています。} other {アドバイスを待っています。}}{step, select, true {次の一歩も届いています。} other {}}',
+  },
   ledBoard: { home: 'ホームへ' },
   error: {
     policy: {
