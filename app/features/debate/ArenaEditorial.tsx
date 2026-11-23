@@ -40,7 +40,7 @@ const BoardRow = ({ side }: { side: Side }) => {
   const lamp = boardStatus(board, side, started)
 
   return (
-    <li className="led-row grid grid-cols-[9.4cqw_minmax(0,43cqw)_minmax(0,1fr)] items-center py-[1.2cqw]">
+    <li className="led-row grid grid-cols-[9.4cqw_minmax(0,43cqw)_minmax(0,1fr)] items-center gap-x-[1cqw] py-[1.2cqw]">
       <span
         aria-hidden="true"
         data-state={lamp.state}
@@ -126,7 +126,7 @@ export const ArenaHeader = ({
 /** 자료와 해석의 차이를 명시합니다. / Separates source availability from factual verification. */
 export const ArenaFooter = () => {
   return (
-    <footer className="mx-inset mt-[5cqw] border-t border-black/10 pt-[3cqw] text-[max(13px,2.9cqw)] leading-relaxed text-ink-soft">
+    <footer className="mx-inset mt-[5cqw] border-t border-black/10 pt-[3cqw] text-[0.8125rem] leading-relaxed text-ink-soft">
       <p>
         <Trans
           i18nKey="arena.footer"
