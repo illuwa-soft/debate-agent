@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useDebateStore } from './debate-context'
 import { Icon } from '../../components/ui/Icon'
 
 /** 실제 대기 시간을 보여줍니다. / Shows elapsed time instead of fabricated percentages. */
 export const Elapsed = () => {
+  const { t } = useTranslation()
   const startedAt = useDebateStore((state) => state.startedAt)
   const running = useDebateStore((state) => state.busy)
   const [now, setNow] = useState(0)
@@ -23,15 +25,23 @@ export const Elapsed = () => {
   }, [running])
 
   if (!startedAt) {
-    return <span aria-label="상담 전">--:--</span>
+    return <span aria-label={t('elapsed.before')}>--:--</span>
   }
   const seconds = Math.max(
     0,
     Math.floor(((now || startedAt) - startedAt) / 1000),
   )
+  let label = t('elapsed.seconds', { seconds })
+
+  if (seconds >= 60) {
+    label = t('elapsed.minutes', {
+      minutes: Math.floor(seconds / 60),
+      seconds: seconds % 60,
+    })
+  }
 
   return (
-    <span aria-label={`경과 ${seconds}초`}>
+    <span aria-label={label}>
       {String(Math.floor(seconds / 60)).padStart(2, '0')}:
       {String(seconds % 60).padStart(2, '0')}
     </span>
@@ -41,12 +51,12 @@ export const Elapsed = () => {
 export type StopId = 'topic' | 'A' | 'B' | 'step'
 
 /** 라이트박스 안의 네 정류장입니다. / The four stops inside the lightbox. */
-export const stops: { id: StopId; label: string; name: string }[] = [
-  { id: 'topic', label: '고민', name: '나의 고민' },
-  { id: 'A', label: '카피바라', name: '카피바라 선생' },
-  { id: 'B', label: '수달', name: '수달 선생' },
-  { id: 'step', label: '한 걸음', name: '다음 한 걸음' },
-]
+export const stops = [
+  { id: 'topic', label: 'arena.topic', name: 'topicForm.title' },
+  { id: 'A', label: 'arena.capybara', name: 'counselor.capybara' },
+  { id: 'B', label: 'arena.otter', name: 'counselor.otter' },
+  { id: 'step', label: 'arena.step', name: 'takeaway.title' },
+] as const
 
 /** 정류장마다 실제 도착 여부만 표시합니다. / Each stop shows only real arrival state. */
 const useStopStates = () => {
@@ -73,16 +83,20 @@ export const StopRoute = ({
   current: number
   onSelect: (index: number) => void
 }) => {
+  const { t } = useTranslation()
   const states = useStopStates()
 
   return (
     <ol
-      aria-label="정류장"
+      aria-label={t('arena.stops')}
       className="mx-[5cqw] grid grid-cols-[auto_1fr_auto_1fr_auto_1fr_auto] items-start"
     >
       {stops.map((entry, index) => {
         const { done, active } = states[entry.id]
         const state = (done && 'done') || (active && 'active') || 'pending'
+        let label = t(entry.name)
+
+        if (done) label = t('arena.arrived', { name: label })
 
         return (
           <li key={entry.id} className="contents">
@@ -97,7 +111,7 @@ export const StopRoute = ({
               type="button"
               onClick={() => onSelect(index)}
               aria-current={index === current && 'location'}
-              aria-label={`${entry.name}${(done && ', 도착') || ''}`}
+              aria-label={label}
               data-side={entry.id}
               className="group flex min-h-11 w-[14cqw] cursor-pointer flex-col items-center gap-[1.4cqw] text-route data-[side=A]:text-tag-a data-[side=B]:text-tag-b"
             >
@@ -119,7 +133,7 @@ export const StopRoute = ({
                 )}
               </span>
               <span className="text-[max(12px,3.6cqw)] leading-none whitespace-nowrap text-ink-soft decoration-2 underline-offset-[0.35em] group-hover:text-ink group-aria-[current=location]:font-extrabold group-aria-[current=location]:text-ink group-aria-[current=location]:underline">
-                {entry.label}
+                {t(entry.label)}
               </span>
             </button>
           </li>
