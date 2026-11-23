@@ -55,17 +55,17 @@ export const ArgumentCard = ({
   if (!argument) {
     return null
   }
-  const words = argument.point.split(' ')
+  const characters = Array.from(argument.point)
 
   return (
     <li
       ref={ref}
       data-fresh={!read}
-      className="advice-note grid grid-cols-[7.9cqw_1fr] content-start gap-[3cqw] rounded-note px-[2.6cqw] py-[3.6cqw]"
+      className="advice-note grid grid-cols-[auto_minmax(0,1fr)] content-start gap-[3cqw] rounded-note px-[2.6cqw] py-[3.6cqw]"
     >
       <span
         aria-hidden="true"
-        className="flex size-[7.9cqw] min-h-8 min-w-8 items-center justify-center rounded-full bg-numeral text-[max(15px,4cqw)] font-extrabold text-white"
+        className="flex size-[7.9cqw] min-h-8 min-w-8 items-center justify-center rounded-full bg-numeral text-[0.975rem] font-extrabold text-ink"
       >
         {index + 1}
       </span>
@@ -74,9 +74,9 @@ export const ArgumentCard = ({
           <span className="sr-only">
             {t('argument.heading', { n: index + 1 })}
           </span>
-          {words.slice(0, -1).join(' ')}{' '}
+          {characters.slice(0, -1).join('')}
           <span className="whitespace-nowrap">
-            {words.at(-1)}
+            {characters.at(-1)}
             <CitationMarks sourceIds={argument.sourceIds} />
           </span>
         </h3>

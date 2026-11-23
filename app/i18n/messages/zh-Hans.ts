@@ -79,7 +79,7 @@ export default {
   board: {
     home: '回到起点',
     advisors: '两位咨询员的状态',
-    paused: '暂时停一下',
+    paused: '暂停一下',
     arrived: '建议已到',
     thinking: '思考中',
     preparing: '准备中',

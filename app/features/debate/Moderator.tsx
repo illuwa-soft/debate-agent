@@ -71,7 +71,7 @@ export const Moderator = () => {
         {t(`phase.${phase}.message`)}
       </p>
       {note && !result && phase !== 'error' && (
-        <p className="mt-[2.6cqw] text-[max(14px,3.6cqw)] leading-[1.7] whitespace-pre-wrap text-ink-soft">
+        <p className="mt-[2.6cqw] text-[0.8775rem] leading-[1.7] whitespace-pre-wrap text-ink-soft">
           {note}
           {work.streaming && (
             <span
