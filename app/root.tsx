@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { i18nMiddleware, getLocale } from './i18n/i18n.server'
 import { resources } from './i18n/resources.server'
 import { locales, resolveLocale } from './i18n/locale'
+import { PageMetadata } from './i18n/PageMetadata'
 
 import type { Route } from './+types/root'
 import './app.css'
@@ -67,14 +68,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="icon" href="/favicon.ico" sizes="48x48" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="manifest" href="/manifest.webmanifest" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-title" content="고민 상담소" />
         <meta
           name="apple-mobile-web-app-status-bar-style"
           content="black-translucent"
         />
+        <PageMetadata />
         <Meta />
         <Links />
       </head>

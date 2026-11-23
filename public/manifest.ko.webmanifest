@@ -1,9 +1,10 @@
 {
   "name": "고민 상담소",
   "short_name": "고민 상담소",
-  "description": "서로 다른 관점을 가진 두 AI 상담사가 당신의 고민을 함께 살펴봅니다.",
+  "description": "서로 다른 관점을 가진 두 AI 상담사가 고민을 함께 살펴봐요. 두 조언 사이에서 지금 나에게 맞는 다음 한 걸음을 찾아보세요.",
   "lang": "ko",
-  "start_url": "/",
+  "start_url": "/ko",
+  "id": "/ko",
   "scope": "/",
   "display": "standalone",
   "background_color": "#0d141a",

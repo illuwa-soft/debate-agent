@@ -1,0 +1,32 @@
+{
+  "name": "お悩み相談所",
+  "short_name": "お悩み相談所",
+  "description": "異なる視点を持つ2人のAI相談員が、悩みをいっしょに考えます。ふたつのアドバイスを参考に、今の気持ちに合う次の一歩を探してみませんか。",
+  "lang": "ja",
+  "start_url": "/ja",
+  "id": "/ja",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d141a",
+  "theme_color": "#0d141a",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
