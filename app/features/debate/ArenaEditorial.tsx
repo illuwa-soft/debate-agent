@@ -40,11 +40,11 @@ const BoardRow = ({ side }: { side: Side }) => {
   const lamp = boardStatus(board, side, started)
 
   return (
-    <li className="led-row grid grid-cols-[9.4cqw_minmax(0,43cqw)_minmax(0,1fr)] items-center gap-x-[1cqw] py-[1.2cqw]">
+    <li className="led-row grid grid-cols-[4cqw_minmax(0,48.5cqw)_minmax(0,1fr)] items-center gap-x-[1cqw] py-[1.2cqw]">
       <span
         aria-hidden="true"
         data-state={lamp.state}
-        className="led-lamp ml-[3.4cqw] size-[2.4cqw]"
+        className="led-lamp ml-[0.8cqw] size-[2.4cqw]"
       />
       <span className="led-text text-[1.58rem] leading-tight">
         {t(counselorName[side])}
@@ -92,7 +92,7 @@ export const ArenaHeader = ({
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-[2cqw] pr-[1cqw] pb-[2.2cqw]">
         <a
           href={`/${i18n.resolvedLanguage}`}
-          className="flex min-h-11 items-center rounded-sm"
+          className="flex min-h-11 min-w-11 items-center rounded-sm"
           aria-label={t('ledBoard.home')}
         >
           <svg
