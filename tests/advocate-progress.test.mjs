@@ -133,10 +133,7 @@ test('shared search requests update both bubbles without pretending each advocat
   assert.deepEqual(waiting.queries, ['생산성 연구', '교대 업무 제약'])
   assert.equal(waiting.searchWork.active, 1)
   for (const side of ['A', 'B'])
-    assert.equal(
-      advocateProgress(waiting, side).label,
-      '참고할 자료를 기다려요',
-    )
+    assert.equal(advocateProgress(waiting, side).label, 'progress.search.label')
   const answered = { ...active, state: 'output-available', output: {} }
   const received = deriveDebateView(messages([...parts, answered]), [])
   assert.equal(received.searchWork.responses, 1)
@@ -193,9 +190,9 @@ test('each bubble restores its milestone history and retains terminal failures',
     [],
   )
   assert.equal(advocateProgress(failure, 'A').active, false)
-  assert.match(
+  assert.equal(
     advocateProgress(failure, 'A').message,
-    /이야기를 더 이어가기 어려워요/,
+    'progress.paused.message',
   )
   assert(
     advocateProgress(failure, 'A').events.some(

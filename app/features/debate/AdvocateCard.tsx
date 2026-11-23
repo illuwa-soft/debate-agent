@@ -1,4 +1,5 @@
 import type { Side } from '../../../workers/agents/contracts'
+import { useTranslation } from 'react-i18next'
 import { useDebateStore } from './debate-context'
 import { ArgumentCard } from './ArgumentCard'
 import { AdvocateProgress } from './AdvocateProgress'
@@ -6,6 +7,7 @@ import { CounselorFigure, CounselorTag, counselorName } from './Counselor'
 
 /** 상담사마다 하나의 패널: 그림, 이름표, 관점, 조언 쪽지. / One panel per counselor. */
 export const AdvocateCard = ({ side }: { side: Side }) => {
+  const { t } = useTranslation()
   const stance = useDebateStore(
     (state) => state.view.plan?.stances[{ A: 0, B: 1 }[side]],
   )
@@ -14,7 +16,7 @@ export const AdvocateCard = ({ side }: { side: Side }) => {
   return (
     <article
       data-side={side}
-      aria-label={counselorName[side]}
+      aria-label={t(counselorName[side])}
       className="mx-inset min-w-0 rounded-panel bg-side-panel pb-[3cqw]"
     >
       <header className="grid grid-cols-[24cqw_minmax(0,1fr)] items-start">
@@ -28,7 +30,7 @@ export const AdvocateCard = ({ side }: { side: Side }) => {
             data-arrived={Boolean(finding)}
             className="mt-[2.4cqw] text-[1.145625rem] leading-[1.38] font-extrabold tracking-[-0.03em] text-side-stance data-[arrived=false]:sr-only"
           >
-            {stance ?? '당신의 이야기를 기다리고 있어요'}
+            {stance ?? t('counselor.waiting')}
           </h2>
           {finding && (
             <p className="arrive mt-[1.6cqw] text-[0.875rem] leading-[1.6] text-ink-soft">
@@ -41,7 +43,10 @@ export const AdvocateCard = ({ side }: { side: Side }) => {
       {finding && (
         <div className="arrive">
           <ol
-            aria-label={`${counselorName[side]}의 조언 ${finding.arguments.length}가지`}
+            aria-label={t('counselor.adviceCount', {
+              name: t(counselorName[side]),
+              n: finding.arguments.length,
+            })}
             className="mx-[2.7cqw] mt-[2.6cqw] grid gap-[2.6cqw]"
           >
             {finding.arguments.map((_argument, index) => (

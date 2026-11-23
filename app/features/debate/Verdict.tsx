@@ -1,9 +1,11 @@
 import { useDebateStore } from './debate-context'
+import { useTranslation } from 'react-i18next'
 import { CitationMarks } from './CitationPanel'
 import { CounselorFigure, counselorName } from './Counselor'
 
 /** 루트가 승인한 정리만, 두 상담사가 함께 건네는 '다음 한 걸음'으로 보여줍니다. / The approved takeaway, handed over by both. */
 export const Verdict = () => {
+  const { t } = useTranslation()
   const result = useDebateStore((state) => state.view.result)
 
   if (!result) {
@@ -30,24 +32,24 @@ export const Verdict = () => {
           id="verdict-title"
           className="text-center text-[1.51125rem] leading-tight font-extrabold tracking-[-0.02em] text-ink"
         >
-          다음 한 걸음
+          {t('takeaway.title')}
         </h2>
         <p className="mt-[3cqw] text-[1.12125rem] leading-[1.45] font-extrabold text-balance text-ink">
           {result.winningStance}
         </p>
         <p className="mt-[1.4cqw] text-label text-ink-soft">
-          두 상담사가 함께 건네는, 먼저 생각해볼 방향이에요.
+          {t('takeaway.introduction')}
         </p>
         <div className="mt-[4cqw] border-t border-black/10 pt-[4cqw]">
           <p className="text-label font-bold text-ink-soft">
-            먼저 생각해볼 제안
+            {t('takeaway.suggestion')}
           </p>
           <blockquote className="mt-[1.4cqw] text-[1.048125rem] leading-[1.6] font-bold text-ink">
-            “{result.decisivePoint}”
+            {t('takeaway.quote', { point: result.decisivePoint })}
             <CitationMarks sourceIds={argument.sourceIds} />
           </blockquote>
           <p className="mt-[3cqw] text-label font-bold text-ink-soft">
-            함께 기억하면 좋을 다른 조언
+            {t('takeaway.other')}
           </p>
           <p className="mt-[1.4cqw] text-reading leading-[1.65] text-ink">
             {result.opposingPoint}
@@ -55,7 +57,7 @@ export const Verdict = () => {
         </div>
         <div className="mt-[4cqw] border-t border-black/10 pt-[4cqw]">
           <p className="text-label font-bold text-ink-soft">
-            두 조언을 함께 읽으면
+            {t('takeaway.together')}
           </p>
           <p className="mt-[1.4cqw] text-reading leading-[1.75] whitespace-pre-wrap text-ink">
             {result.verdict.explanation}
@@ -67,7 +69,7 @@ export const Verdict = () => {
               data-side="A"
               className="mb-[1cqw] block text-label text-side-tag"
             >
-              {counselorName.A}이 건네는 말
+              {t('takeaway.from', { name: t(counselorName.A) })}
             </strong>
             {result.verdict.summaryA}
           </p>
@@ -76,14 +78,14 @@ export const Verdict = () => {
               data-side="B"
               className="mb-[1cqw] block text-label text-side-tag"
             >
-              {counselorName.B}이 건네는 말
+              {t('takeaway.from', { name: t(counselorName.B) })}
             </strong>
             {result.verdict.summaryB}
           </p>
         </div>
         <aside className="mt-[4cqw] border-t border-black/10 pt-[4cqw]">
           <p className="text-label font-bold text-ink-soft">
-            조금 더 알아가면 좋을 점
+            {t('takeaway.limitations')}
           </p>
           <p className="mt-[1.4cqw] text-reading leading-[1.7] text-ink">
             {result.verdict.limitations}
