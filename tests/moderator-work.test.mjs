@@ -25,7 +25,8 @@ test('moderator journal updates existing requests rather than inventing or dupli
   assert.equal(work.entries.length, 1)
   assert.equal(work.entries[0].state, 'done')
   assert.equal(work.entries[0].details[0].query, '생산성과 근무 시간')
-  assert.match(work.entries[0].details[0].message, /1개/)
+  assert.equal(work.entries[0].details[0].message, 'searchReport.found')
+  assert.equal(work.entries[0].details[0].count, 1)
   assert(!JSON.stringify(work).includes('PRIVATE CODE'))
 })
 
@@ -43,9 +44,9 @@ test('Code Mode query errors are visible even when HTTP/tool transport succeeded
   const view = deriveDebateView(messages([response]), [])
   assert.equal(view.searchWork.failures, 1)
   assert.equal(view.moderator.entries[0].state, 'error')
-  assert.match(
+  assert.equal(
     view.moderator.entries[0].details[0].message,
-    /자료를 아직 찾지 못했어요/,
+    'searchReport.empty',
   )
   assert(!view.moderator.entries[0].details[0].message.includes('500'))
   assert(!JSON.stringify(view.moderator).includes('private-token'))

@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
 import type { Side } from '../../../workers/agents/contracts'
+import { Trans, useTranslation } from 'react-i18next'
 import { counselorName } from './Counselor'
 import { useDebateStore } from './debate-context'
 import { advocateProgress } from './advocate-progress'
@@ -15,25 +15,26 @@ const boardStatus = (
   const work = advocateProgress(board, side)
 
   if (board.phase === 'error') {
-    return { label: '잠시 멈춤', state: 'idle' }
+    return { label: 'board.paused', state: 'idle' } as const
   }
 
   if (work.finding) {
-    return { label: '조언 도착', state: 'done' }
+    return { label: 'board.arrived', state: 'done' } as const
   }
 
   if (work.active) {
-    return { label: '생각하는 중', state: 'active' }
+    return { label: 'board.thinking', state: 'active' } as const
   }
 
   if (started) {
-    return { label: '준비 중', state: 'active' }
+    return { label: 'board.preparing', state: 'active' } as const
   }
 
-  return { label: '기다리는 중', state: 'idle' }
+  return { label: 'board.waiting', state: 'idle' } as const
 }
 
 const BoardRow = ({ side }: { side: Side }) => {
+  const { t } = useTranslation()
   const board = useDebateStore((state) => state.board)
   const started = useDebateStore((state) => Boolean(state.startedAt))
   const lamp = boardStatus(board, side, started)
@@ -46,10 +47,10 @@ const BoardRow = ({ side }: { side: Side }) => {
         className="led-lamp ml-[3.4cqw] size-[2.4cqw]"
       />
       <span className="led-text text-[1.58rem] leading-tight">
-        {counselorName[side]}
+        {t(counselorName[side])}
       </span>
       <span className="led-text text-[1.58rem] leading-tight">
-        {lamp.label}
+        {t(lamp.label)}
       </span>
     </li>
   )
@@ -114,7 +115,7 @@ export const ArenaHeader = ({
         </span>
         {motionControl ?? <span aria-hidden="true" className="size-11" />}
       </div>
-      <ul className="grid gap-[1.6cqw]" aria-label="두 상담사의 상태">
+      <ul className="grid gap-[1.6cqw]" aria-label={t('board.advisors')}>
         <BoardRow side="A" />
         <BoardRow side="B" />
       </ul>
@@ -127,12 +128,14 @@ export const ArenaFooter = () => {
   return (
     <footer className="mx-inset mt-[5cqw] border-t border-black/10 pt-[3cqw] text-[max(13px,2.9cqw)] leading-relaxed text-ink-soft">
       <p>
-        두 AI 상담사가 서로 다른 관점에서 건네는 참고용 조언이에요. 당신에게
-        맞는 부분을 골라보세요. 참고한 자료는 조언 옆{' '}
-        <span className="font-bold text-route underline decoration-route/40 underline-offset-4">
-          [1]
-        </span>{' '}
-        같은 표시를 눌러 확인할 수 있어요.
+        <Trans
+          i18nKey="arena.footer"
+          components={{
+            citation: (
+              <span className="font-bold text-route underline decoration-route/40 underline-offset-4" />
+            ),
+          }}
+        />
       </p>
     </footer>
   )
