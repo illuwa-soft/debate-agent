@@ -1,13 +1,30 @@
 @import 'tailwindcss' source('.');
 @source '../stories';
-@import '@fontsource/gothic-a1/400.css';
-@import '@fontsource/gothic-a1/700.css';
-@import '@fontsource/gothic-a1/800.css';
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+@import 'pretendard-jp/dist/web/variable/pretendardvariable-jp-dynamic-subset.css';
 @import '@fontsource/do-hyeon/400.css';
 
+@font-face {
+  font-family: 'Source Han Sans SC';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontpkg/source-han-sans-sc-vf/SourceHanSansSC-VF.ttf.woff2')
+    format('woff2');
+}
+
+@font-face {
+  font-family: 'Source Han Sans TC';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontpkg/source-han-sans-tc-vf/SourceHanSansTC-VF.ttf.woff2')
+    format('woff2');
+}
+
 @theme {
-  --font-sans: 'Gothic A1', 'Apple SD Gothic Neo', sans-serif;
-  --font-led: 'Do Hyeon', 'Gothic A1', sans-serif;
+  --font-sans: 'Pretendard Variable', 'Apple SD Gothic Neo', sans-serif;
+  --font-led: 'Do Hyeon', 'Pretendard Variable', sans-serif;
 
   --color-night: #0d141a;
   --color-led: #ffb21a;
@@ -46,6 +63,52 @@
   --radius-note: 2.4cqw;
   --radius-button: 2.6cqw;
   --radius-panel: 3cqw;
+}
+
+:lang(ja) {
+  --font-sans: 'Pretendard JP Variable', 'Hiragino Sans', sans-serif;
+  --font-led: var(--font-sans);
+}
+
+:lang(zh-Hans) {
+  --font-sans: 'Source Han Sans SC', 'PingFang SC', sans-serif;
+  --font-led: var(--font-sans);
+}
+
+:lang(zh-Hant) {
+  --font-sans: 'Source Han Sans TC', 'PingFang TC', sans-serif;
+  --font-led: var(--font-sans);
+}
+
+.led-text:lang(ja),
+.led-text:lang(zh-Hans),
+.led-text:lang(zh-Hant) {
+  font-weight: 700;
+}
+
+.led-title-window {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1.83rem;
+  line-height: 1.25;
+}
+
+.led-title-track {
+  display: flex;
+  width: max-content;
+  animation: led-scroll var(--led-lap-duration, 0s) linear infinite;
+}
+
+.led-title-track > span {
+  flex: none;
+  padding-inline-end: 2.5em;
+  white-space: nowrap;
+}
+
+@keyframes led-scroll {
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 /* A는 언제나 파랑, B는 언제나 초록: data-side가 상담사 색을 정합니다.
