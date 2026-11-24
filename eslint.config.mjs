@@ -19,6 +19,8 @@ export default defineConfig([
     '.wrangler/**',
     '.mf/**',
     '.agents/**',
+    // 외부 skill 원본은 동기화 시 덮어써지므로 앱 lint 대상에서 제외한다. (#40)
+    '.claude/skills/impeccable/scripts/**',
     '.serena/**',
     '.idea/**',
   ]),
