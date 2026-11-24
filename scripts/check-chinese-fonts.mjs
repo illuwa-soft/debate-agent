@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+
+// 실제 앱의 cold-cache 탐색으로 전송량과 본문 폰트를 함께 검증합니다.
+const browser = await chromium.launch()
+try {
+  for (const [locale, region] of [
+    ['zh-Hans', 'SC'],
+    ['zh-Hant', 'TC'],
+  ]) {
+    const context = await browser.newContext()
+    const page = await context.newPage()
+    await page.goto(
+      `${process.env.FONT_TEST_URL ?? 'http://127.0.0.1:5135'}/${locale}`,
+      {
+        waitUntil: 'networkidle',
+      },
+    )
+    await page.evaluate(() => document.fonts.ready)
+    const result = await page.evaluate(() => ({
+      family: getComputedStyle(document.querySelector('main p')).fontFamily,
+      fonts: performance
+        .getEntriesByType('resource')
+        .filter((entry) => /\.woff2(?:\?|$)/.test(entry.name))
+        .map((entry) => ({
+          url: entry.name,
+          bytes: entry.encodedBodySize,
+          transfer: entry.transferSize,
+        })),
+    }))
+    const bytes = result.fonts.reduce((sum, font) => sum + font.bytes, 0)
+    console.log(JSON.stringify({ locale, bytes, ...result }, null, 2))
+    const family = process.env.FONT_BASELINE ? 'Source Han Sans' : 'Debate Han'
+    assert.ok(result.family.startsWith(`"${family} ${region}"`))
+    assert.ok(result.fonts.some((font) => font.url.includes(region)))
+    assert.ok(
+      result.fonts.every(
+        (font) => !font.url.includes(region === 'SC' ? 'TC' : 'SC'),
+      ),
+    )
+    if (!process.env.FONT_BASELINE) {
+      assert.ok(bytes > 0 && bytes < 1_000_000, `${locale}: ${bytes} bytes`)
+      assert.ok(result.fonts.every((font) => font.url.endsWith('-ui.woff2')))
+      const session = await context.newCDPSession(page)
+      await session.send('DOM.enable')
+      await session.send('CSS.enable')
+      const { root } = await session.send('DOM.getDocument')
+      const { nodeId } = await session.send('DOM.querySelector', {
+        nodeId: root.nodeId,
+        selector: 'main p',
+      })
+      const { fonts } = await session.send('CSS.getPlatformFontsForNode', {
+        nodeId,
+      })
+      assert.ok(
+        fonts.some(
+          (font) =>
+            font.isCustomFont && font.familyName === `Debate Han ${region}`,
+        ),
+      )
+      // UI에 없던 글자도 시스템 폰트나 반대 지역 자형으로 떨어지지 않습니다.
+      await page
+        .locator('main p')
+        .first()
+        .evaluate((element) => {
+          element.textContent = '龘'
+        })
+      await page.evaluate(
+        (family) => document.fonts.load(`16px "${family}"`, '龘'),
+        `Debate Han ${region}`,
+      )
+      const extra = await session.send('CSS.getPlatformFontsForNode', {
+        nodeId,
+      })
+      assert.ok(
+        extra.fonts.some(
+          (font) =>
+            font.isCustomFont && font.familyName === `Debate Han ${region}`,
+        ),
+      )
+      console.log(
+        JSON.stringify({
+          locale,
+          renderedFonts: fonts,
+          nonUiFonts: extra.fonts,
+        }),
+      )
+    }
+    await context.close()
+  }
+} finally {
+  await browser.close()
+}
