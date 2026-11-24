@@ -10,6 +10,11 @@ from fontTools.ttLib import TTFont
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "public/fonts/source-han"
 OUTPUT.mkdir(parents=True, exist_ok=True)
+TIERS = json.loads((ROOT / "scripts/font-data/chinese-tiers.json").read_text())
+# 등급 목록은 한자만 담으므로 본문에 흔한 문장부호·전각 문자는 첫 상용 등급에 함께 둡니다.
+PUNCTUATION = (
+    set(range(0x2000, 0x2070)) | set(range(0x3000, 0x3040)) | set(range(0xFF00, 0xFFF0))
+)
 
 
 def unicode_range(points):
@@ -29,11 +34,25 @@ for locale, region in [("zh-Hans", "SC"), ("zh-Hant", "TC")]:
     # 번역 파일과 ASCII를 묶어 첫 화면 및 고정 UI에서 수십 개 청크를 받지 않게 합니다.
     text = (ROOT / f"app/i18n/messages/{locale}.ts").read_text()
     ui = ({ord(char) for char in text} | set(range(0x20, 0x7F))) & supported
-    remaining = sorted(supported - ui)
-    groups = [("ui", ui)] + [
-        (str(index // 4096), set(remaining[index : index + 4096]))
-        for index in range(0, len(remaining), 4096)
-    ]
+    remaining = supported - ui
+    groups = [("ui", ui)]
+    # 상용 등급을 섞지 않습니다. 같은 등급 안에서만 코드 포인트로 정렬합니다.
+    for tier, chars in enumerate(TIERS[region], start=1):
+        members = {ord(char) for char in chars} | (PUNCTUATION if tier == 1 else set())
+        points = sorted(remaining & members)
+        groups.extend(
+            (f"common-{tier}-{index // 4096}", set(points[index : index + 4096]))
+            for index in range(0, len(points), 4096)
+        )
+        remaining -= set(points)
+    rare = sorted(remaining)
+    groups.extend(
+        (f"rare-{index // 4096}", set(rare[index : index + 4096]))
+        for index in range(0, len(rare), 4096)
+    )
+    # 이전 분할에서 남은 파일은 배포하지 않습니다.
+    for path in OUTPUT.glob(f"DebateHan{region}-*.woff2"):
+        path.unlink()
     covered = set()
     for name, points in groups:
         assert not covered & points

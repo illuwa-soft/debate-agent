@@ -34,6 +34,11 @@ for region in ("SC", "TC"):
     )
     covered = set()
     checked = set()
+    # UI 여부와 무관하게 상용자와 희귀자의 다운로드 경계를 검사합니다.
+    # 본문에 흔한 문장부호도 rare 청크로 떨어지지 않아야 합니다.
+    common_examples = set(map(ord, "雨鸟鱼" if region == "SC" else "雨鳥魚"))
+    common_examples |= set(map(ord, "！；（）、《》…—“”‘’「」"))
+    common_checked = set()
     count = 0
     for block in CSS.split("@font-face")[1:]:
         if f"'Debate Han {region}'" not in block:
@@ -47,6 +52,13 @@ for region in ("SC", "TC"):
             assert axes(font) == axes(source), path
             assert font["name"].getDebugName(1) == f"Debate Han {region}", path
             covered |= points
+            for point in common_examples & points:
+                assert "-ui." in path or "-common-1-" in path, (path, point)
+                common_checked.add(point)
+            if ord("龘") in points:
+                # 龘는 TGH 밖이지만 Big5 차상용 영역(F9D5)에는 있습니다.
+                expected = "-rare-" if region == "SC" else "-common-2-"
+                assert expected in path, path
             for point in map(ord, "骨直令龘"):
                 if point in points:
                     assert outline(font, point) == outline(source, point), (path, point)
@@ -54,5 +66,6 @@ for region in ("SC", "TC"):
         count += 1
     assert covered == set(source.getBestCmap()), region
     assert checked == set(map(ord, "骨直令龘")), region
+    assert common_checked == common_examples, region
     print(f"{region}: {count}개 파일, {len(covered)}개 코드 포인트, 가변 축·지역 자형 통과")
     source.close()
