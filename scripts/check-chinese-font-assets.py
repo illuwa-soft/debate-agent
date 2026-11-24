@@ -35,7 +35,9 @@ for region in ("SC", "TC"):
     covered = set()
     checked = set()
     # UI 여부와 무관하게 상용자와 희귀자의 다운로드 경계를 검사합니다.
+    # 본문에 흔한 문장부호도 rare 청크로 떨어지지 않아야 합니다.
     common_examples = set(map(ord, "雨鸟鱼" if region == "SC" else "雨鳥魚"))
+    common_examples |= set(map(ord, "！；（）、《》…—“”‘’「」"))
     common_checked = set()
     count = 0
     for block in CSS.split("@font-face")[1:]:
