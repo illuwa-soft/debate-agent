@@ -1,0 +1,32 @@
+diff --git a/dist/conversation-stream-store-2-jUriih.mjs b/dist/conversation-stream-store-2-jUriih.mjs
+index 210bfa06fdd35f698d537e41f6d2adf9299529bd..8318f149cdc6fbe85e02f06de439dc65a0d735de 100644
+--- a/dist/conversation-stream-store-2-jUriih.mjs
++++ b/dist/conversation-stream-store-2-jUriih.mjs
+@@ -2635,7 +2635,8 @@ var Session = class {
+ 			resolvedOutcomes = await this.resumeUnresolvedTaskCalls(conversation, partial, signal);
+ 			await this.resumeDurableToolCalls(conversation, partial, signal, resolvedOutcomes);
+ 		}
+-		await this.appendRepairedToolResultBatch(partial.entryId, partial.toolCalls, conversation, resolvedOutcomes);
++		await this.appendRepairedToolResultBatch(partial.entryId, partial.toolCalls, conversation, resolvedOutcomes, this.drainHookStateRecords());
++		await this.prepareRerenderTurn();
+ 	}
+ 	truncatedToolCallOutcomeRecord(assistantEntryId, toolCall) {
+ 		const key = `${encodeCanonicalId(assistantEntryId)}_${encodeCanonicalId(toolCall.id)}`;
+@@ -2832,7 +2833,7 @@ var Session = class {
+ 	* synthesizing interrupted-marker error results for the remaining unresolved
+ 	* calls — never a fabricated or assumed outcome.
+ 	*/
+-	async appendRepairedToolResultBatch(assistantEntryId, toolCalls, conversation, resolved) {
++	async appendRepairedToolResultBatch(assistantEntryId, toolCalls, conversation, resolved, stateRecords = []) {
+ 		if (conversation.activeLeafId !== assistantEntryId) throw new Error("[flue] Cannot repair the trailing tool batch: its tool-call assistant is no longer the conversation leaf — an entry was appended before repair.");
+ 		if (!toolCalls.at(-1)) throw new ConversationRecordInvariantError({
+ 			recordId: `record_tool_repair_commit_${encodeCanonicalId(assistantEntryId)}`,
+@@ -2872,7 +2873,7 @@ var Session = class {
+ 			outcomeIds.push(recordId);
+ 		}
+ 		if (outcomeRecords.length > 0) await this.appendCanonical(outcomeRecords);
+-		await this.appendCanonical([{
++		await this.appendCanonical([...stateRecords, {
+ 			...this.canonicalEnvelope("tool_results_committed", `record_tool_repair_commit_${encodeCanonicalId(assistantEntryId)}`),
+ 			type: "tool_results_committed",
+ 			assistantMessageId: assistantEntryId,
