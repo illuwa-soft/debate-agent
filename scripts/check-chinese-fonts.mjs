@@ -10,12 +10,14 @@ try {
   ]) {
     const context = await browser.newContext()
     const page = await context.newPage()
-    await page.goto(
+    const response = await page.goto(
       `${process.env.FONT_TEST_URL ?? 'http://127.0.0.1:5135'}/${locale}`,
       {
         waitUntil: 'networkidle',
       },
     )
+    assert.equal(response.status(), 200, `${locale}: 정상 첫 화면이어야 합니다`)
+    await page.locator('main textarea').waitFor()
     await page.evaluate(() => document.fonts.ready)
     const result = await page.evaluate(() => ({
       family: getComputedStyle(document.querySelector('main p')).fontFamily,
@@ -30,6 +32,7 @@ try {
     }))
     const bytes = result.fonts.reduce((sum, font) => sum + font.bytes, 0)
     console.log(JSON.stringify({ locale, bytes, ...result }, null, 2))
+    assert.ok(bytes > 0, `${locale}: 실제 폰트 응답 본문이 필요합니다`)
     const family = process.env.FONT_BASELINE ? 'Source Han Sans' : 'Debate Han'
     assert.ok(result.family.startsWith(`"${family} ${region}"`))
     assert.ok(result.fonts.some((font) => font.url.includes(region)))

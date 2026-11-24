@@ -28,12 +28,13 @@ uv run --with 'fonttools[woff]==4.61.1' scripts/check-chinese-font-assets.py
 ## 브라우저 검사
 
 ```sh
-pnpm dev --host 127.0.0.1 --port 5135
+VISITOR_ID_SECRET="$(openssl rand -hex 32)" pnpm dev --host 127.0.0.1 --port 5135
 # 별도 터미널
 node scripts/check-chinese-fonts.mjs
 ```
 
-새 Chromium 컨텍스트로 각 로캘을 열고 실제 본문 `font-family`, 지역 폰트 요청,
+위 임시 서명 키는 로컬 검사용이며 저장하거나 운영에 사용하지 않습니다.
+새 Chromium 컨텍스트로 각 로캘을 열고 HTTP 200·입력 폼, 실제 본문 `font-family`, 지역 폰트 요청,
 전체 WOFF2 응답 본문 크기 1MB 미만을 검사합니다.
 `FONT_TEST_URL`로 빌드 미리보기 주소도 검사할 수 있습니다.
 `FONT_BASELINE=1`은 변경 전 커밋의 전체 폰트 전송량 기록용이며 예산 검사를 생략합니다.
