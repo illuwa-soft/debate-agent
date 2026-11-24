@@ -3,6 +3,7 @@
 ## Implementation and Verification
 
 - 착수·검증 차단·재개·리뷰 시 [CODING_STANDARDS.md](CODING_STANDARDS.md)를 읽는다.
+- `pnpm test`는 `tests/debate-recovery.test.mjs`의 SIGKILL 복구 테스트 때문에 약 125초 걸려 도구의 기본 120초 제한을 넘는다. 300초 이상의 도구 제한을 주거나 백그라운드에서 실행한다.
 - At every implementation step, do not perform excessive testing or proactively introduce complexity without confirmed requirements.
 - Implement the simplest solution that satisfies confirmed requirements and follows existing project conventions.
 - Do not add speculative abstractions, dependencies, configuration options, or support for hypothetical future use cases.
