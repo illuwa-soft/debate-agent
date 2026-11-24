@@ -19,8 +19,9 @@ pnpm exec prettier app/source-han-subsets.css --write
 uv run --with 'fonttools[woff]==4.61.1' scripts/check-chinese-font-assets.py
 ```
 
-`subset-chinese-fonts.py`는 진행 출력 없이 약 15–25분 걸리고, 자산 검사는 약 70초 걸립니다.
-생성은 백그라운드에서 실행하고 로그로 출력을 남긴 뒤, 끝났는지는 그 프로세스의 PID로 확인합니다.
+`subset-chinese-fonts.py`는 약 15–25분 걸리고, 자산 검사는 약 70초 걸립니다.
+생성 스크립트는 파일마다 JSON 한 줄을 출력하지만, 출력을 로그로 돌리면 버퍼링 때문에 끝날 때까지 보이지 않습니다.
+생성은 `PYTHONUNBUFFERED=1`을 붙여 백그라운드에서 실행하고 로그로 출력을 남긴 뒤, 끝났는지는 그 프로세스의 PID로 확인합니다.
 `pgrep -f subset-chinese-fonts.py`로 기다리면 대기 명령의 명령줄도 함께 걸려서 대기가 끝나지 않습니다.
 
 각 로캘의 번역 파일에 쓰인 글자와 ASCII를 `ui` 서브셋으로 묶습니다.
