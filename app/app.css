@@ -3,24 +3,7 @@
 @import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 @import 'pretendard-jp/dist/web/variable/pretendardvariable-jp-dynamic-subset.css';
 @import '@fontsource/do-hyeon/400.css';
-
-@font-face {
-  font-family: 'Source Han Sans SC';
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('@fontpkg/source-han-sans-sc-vf/SourceHanSansSC-VF.ttf.woff2')
-    format('woff2');
-}
-
-@font-face {
-  font-family: 'Source Han Sans TC';
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('@fontpkg/source-han-sans-tc-vf/SourceHanSansTC-VF.ttf.woff2')
-    format('woff2');
-}
+@import './source-han-subsets.css';
 
 @theme {
   --font-sans: 'Pretendard Variable', 'Apple SD Gothic Neo', sans-serif;
@@ -71,12 +54,12 @@
 }
 
 :lang(zh-Hans) {
-  --font-sans: 'Source Han Sans SC', 'PingFang SC', sans-serif;
+  --font-sans: 'Debate Han SC', 'PingFang SC', sans-serif;
   --font-led: var(--font-sans);
 }
 
 :lang(zh-Hant) {
-  --font-sans: 'Source Han Sans TC', 'PingFang TC', sans-serif;
+  --font-sans: 'Debate Han TC', 'PingFang TC', sans-serif;
   --font-led: var(--font-sans);
 }
 

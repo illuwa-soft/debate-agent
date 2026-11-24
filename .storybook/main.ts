@@ -19,6 +19,7 @@ const withoutAppPlugins = (plugins: PluginOption[] = []): PluginOption[] =>
   })
 
 const config: StorybookConfig = {
+  staticDirs: ['../public'],
   stories: ['../stories/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
   addons: [
     '@storybook/addon-a11y',
