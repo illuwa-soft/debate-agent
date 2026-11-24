@@ -53,10 +53,14 @@ function launch(args) {
   }
 }
 
-for (const target of ['root', 'nested']) {
+for (const [target, crashAfterRepair] of [
+  ['root', false],
+  ['root', true],
+  ['nested', false],
+]) {
   test(
-    `SIGKILL after ${target} step.do commit resumes without recomputing and restores data`,
-    { timeout: 90_000 },
+    `SIGKILL after ${target} step.do commit${crashAfterRepair ? ' and repaired batch commit' : ''} resumes without recomputing and restores data`,
+    { timeout: crashAfterRepair ? 150_000 : 90_000 },
     async (t) => {
       const dir = await mkdtemp(join(tmpdir(), 'flue-debate-recovery-'))
       const processes = []
@@ -85,6 +89,27 @@ for (const target of ['root', 'nested']) {
       first.child.kill('SIGKILL')
       assert.equal((await first.exited).signal, 'SIGKILL')
 
+      if (crashAfterRepair) {
+        const repair = launch([
+          database,
+          'repair-crash',
+          receipt.submissionId,
+          target,
+        ])
+        processes.push(repair)
+        await repair.wait('repaired')
+        assert.ok(
+          repair.messages.some((message) => message.type === 'replayed'),
+        )
+        assert.equal(
+          repair.messages.filter((message) => message.type === 'computed')
+            .length,
+          0,
+        )
+        repair.child.kill('SIGKILL')
+        assert.equal((await repair.exited).signal, 'SIGKILL')
+      }
+
       const second = launch([database, 'resume', receipt.submissionId, target])
       processes.push(second)
       const { reply } = await second.wait('reply')
@@ -93,7 +118,10 @@ for (const target of ['root', 'nested']) {
         second.messages.filter((message) => message.type === 'computed').length,
         0,
       )
-      assert.ok(second.messages.some((message) => message.type === 'replayed'))
+      assert.equal(
+        second.messages.some((message) => message.type === 'replayed'),
+        !crashAfterRepair,
+      )
       assert.deepEqual(JSON.parse(reply.text), record.output)
       if (target === 'root')
         assert.equal(
