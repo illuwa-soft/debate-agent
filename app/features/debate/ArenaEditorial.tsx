@@ -1,4 +1,6 @@
+import { useEffect, useRef, type ReactNode } from 'react'
 import type { Side } from '../../../workers/agents/contracts'
+import { Trans, useTranslation } from 'react-i18next'
 import { counselorName } from './Counselor'
 import { useDebateStore } from './debate-context'
 import { advocateProgress } from './advocate-progress'
@@ -13,53 +15,85 @@ const boardStatus = (
   const work = advocateProgress(board, side)
 
   if (board.phase === 'error') {
-    return { label: '잠시 멈춤', state: 'idle' }
+    return { label: 'board.paused', state: 'idle' } as const
   }
 
   if (work.finding) {
-    return { label: '조언 도착', state: 'done' }
+    return { label: 'board.arrived', state: 'done' } as const
   }
 
   if (work.active) {
-    return { label: '생각하는 중', state: 'active' }
+    return { label: 'board.thinking', state: 'active' } as const
   }
 
   if (started) {
-    return { label: '준비 중', state: 'active' }
+    return { label: 'board.preparing', state: 'active' } as const
   }
 
-  return { label: '기다리는 중', state: 'idle' }
+  return { label: 'board.waiting', state: 'idle' } as const
 }
 
 const BoardRow = ({ side }: { side: Side }) => {
+  const { t } = useTranslation()
   const board = useDebateStore((state) => state.board)
   const started = useDebateStore((state) => Boolean(state.startedAt))
   const lamp = boardStatus(board, side, started)
 
   return (
-    <li className="led-row grid grid-cols-[9.4cqw_43cqw_1fr] items-center py-[1.2cqw]">
+    <li className="led-row grid grid-cols-[4cqw_minmax(0,48.5cqw)_minmax(0,1fr)] items-center gap-x-[1cqw] py-[1.2cqw]">
       <span
         aria-hidden="true"
         data-state={lamp.state}
-        className="led-lamp ml-[3.4cqw] size-[2.4cqw]"
+        className="led-lamp ml-[0.8cqw] size-[2.4cqw]"
       />
-      <span className="led-text text-[6.9cqw] leading-none">
-        {counselorName[side]}
+      <span className="led-text text-[1.58rem] leading-tight">
+        {t(counselorName[side])}
       </span>
-      <span className="led-text text-[6.9cqw] leading-none">{lamp.label}</span>
+      <span className="led-text text-[1.58rem] leading-tight">
+        {t(lamp.label)}
+      </span>
     </li>
   )
 }
 
 /** 정류장 LED 도착 안내기가 서비스 이름과 실제 진행을 보여줍니다. / The arrival board carries the name and live progress. */
-export const ArenaHeader = () => {
+export const ArenaHeader = ({
+  motionControl,
+}: {
+  motionControl?: ReactNode
+}) => {
+  const { t, i18n } = useTranslation()
+  const track = useRef<HTMLSpanElement>(null)
+
+  useEffect(() => {
+    const element = track.current
+    const column = element?.closest('.station-column')
+
+    if (!element || !column) return
+
+    const measure = () => {
+      const pixelsPerSecond = column.getBoundingClientRect().width / 10
+      const lap = element.getBoundingClientRect().width / 2
+      element.style.setProperty(
+        '--led-lap-duration',
+        `${lap / pixelsPerSecond}s`,
+      )
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    observer.observe(column)
+    measure()
+
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <header className="led-board rounded-[3px] px-[2.6cqw] pt-[3.1cqw] pb-[2.4cqw]">
-      <div className="flex items-center justify-between gap-[2cqw] pr-[1cqw] pb-[2.2cqw]">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-[2cqw] pr-[1cqw] pb-[2.2cqw]">
         <a
-          href="/"
-          className="flex items-center gap-[4.6cqw] rounded-sm"
-          aria-label="고민 상담소 처음으로"
+          href={`/${i18n.resolvedLanguage}`}
+          className="flex min-h-11 min-w-11 items-center rounded-sm"
+          aria-label={t('ledBoard.home')}
         >
           <svg
             aria-hidden="true"
@@ -69,13 +103,19 @@ export const ArenaHeader = () => {
           >
             <path d="M6 2h12a3 3 0 0 1 3 3v12a2 2 0 0 1-1.5 1.94V21a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-2H8v2a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1v-2.06A2 2 0 0 1 3 17V5a3 3 0 0 1 3-3Zm-.5 4v5h13V6h-13Zm1.5 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm10 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z" />
           </svg>
-          <span className="led-text text-[8cqw] leading-none">고민 상담소</span>
         </a>
-        <span className="led-text text-[7.8cqw] leading-none">
+        <span className="led-title-window" aria-hidden="true">
+          <span ref={track} className="led-title-track">
+            <span className="led-text">{t('service.name')}</span>
+            <span className="led-text">{t('service.name')}</span>
+          </span>
+        </span>
+        <span className="led-text text-[1.78rem] leading-none">
           <Elapsed />
         </span>
+        {motionControl ?? <span aria-hidden="true" className="size-11" />}
       </div>
-      <ul className="grid gap-[1.6cqw]" aria-label="두 상담사의 상태">
+      <ul className="grid gap-[1.6cqw]" aria-label={t('board.advisors')}>
         <BoardRow side="A" />
         <BoardRow side="B" />
       </ul>
@@ -86,14 +126,16 @@ export const ArenaHeader = () => {
 /** 자료와 해석의 차이를 명시합니다. / Separates source availability from factual verification. */
 export const ArenaFooter = () => {
   return (
-    <footer className="mx-inset mt-[5cqw] border-t border-black/10 pt-[3cqw] text-[max(13px,2.9cqw)] leading-relaxed text-ink-soft">
+    <footer className="mx-inset mt-[5cqw] border-t border-black/10 pt-[3cqw] text-[0.8125rem] leading-relaxed text-ink-soft">
       <p>
-        두 AI 상담사가 서로 다른 관점에서 건네는 참고용 조언이에요. 당신에게
-        맞는 부분을 골라보세요. 참고한 자료는 조언 옆{' '}
-        <span className="font-bold text-route underline decoration-route/40 underline-offset-4">
-          [1]
-        </span>{' '}
-        같은 표시를 눌러 확인할 수 있어요.
+        <Trans
+          i18nKey="arena.footer"
+          components={{
+            citation: (
+              <span className="font-bold text-route underline decoration-route/40 underline-offset-4" />
+            ),
+          }}
+        />
       </p>
     </footer>
   )

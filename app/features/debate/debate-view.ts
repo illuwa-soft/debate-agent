@@ -15,7 +15,7 @@ import { readDebateView } from '../../../workers/agents/debateView.ts'
 import { hasSearchErrors, moderatorWork } from './moderator-work.ts'
 import {
   isGatewayPolicyBlock,
-  SERVICE_POLICY_MESSAGE,
+  SERVICE_POLICY_CODE,
 } from '../../../workers/providers/gatewayPolicy.ts'
 
 export type Finding = FindingResult['finding']
@@ -36,6 +36,7 @@ export type CitationSource = {
   title: string
   url: string
   excerpt: string
+  language?: string
   query: string
 }
 export type ArenaView = {
@@ -210,7 +211,7 @@ export function deriveDebateView(
     (current.settlement?.outcome === 'failed' &&
       isGatewayPolicyBlock(current.settlement.error))
   )
-    board.failure = SERVICE_POLICY_MESSAGE
+    board.failure = SERVICE_POLICY_CODE
 
   if (current.settlement?.outcome === 'aborted')
     board.failure ??= '토론 실행이 중단되었습니다.'

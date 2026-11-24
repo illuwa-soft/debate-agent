@@ -8,6 +8,8 @@ type LiveSnapshot = {
   view: ArenaView
   status: string
   error?: string
+  announcementConnecting?: boolean
+  announcementConnectionId?: number
 }
 type LocalState = {
   conversationId: string
@@ -25,6 +27,8 @@ type LocalState = {
   busy: boolean
   error?: string
   sender?: Sender
+  announcementConnecting?: boolean
+  announcementConnectionId?: number
 }
 export type DebateStore = LocalState & {
   setInput: (input: string) => void
@@ -111,6 +115,8 @@ export function createDebateStore(conversationId: string) {
           view: snapshot.view,
           status: snapshot.status,
           transportError: snapshot.error,
+          announcementConnecting: snapshot.announcementConnecting,
+          announcementConnectionId: snapshot.announcementConnectionId,
         }),
       )
     },
@@ -126,6 +132,8 @@ export function createDebateStore(conversationId: string) {
         submitError: undefined,
         quotaRetryAt: undefined,
         transportError: undefined,
+        announcementConnecting: undefined,
+        announcementConnectionId: undefined,
       })
     },
     /** 중복 제출을 막고 실패 시 입력을 보존합니다. / Prevents duplicate submissions and keeps the draft on failure. */
@@ -171,9 +179,30 @@ export function createDebateStore(conversationId: string) {
   }))
 }
 
-/** 전송 오류를 표시 가능한 메시지로 바꿉니다. / Converts a send failure into readable copy. */
+/** 접수 코드를 보존하고 나머지는 실패 표식으로 남깁니다. / Preserves admission codes; diagnostics never become UI copy. */
 function submissionError(cause: unknown) {
+  const code = submissionErrorCode(cause)
+
+  if (code) return code
+
   if (cause instanceof Error) return cause.message
 
   return '이야기를 전달하지 못했어요. 잠시 후 다시 나눠주세요.'
+}
+
+function submissionErrorCode(cause: unknown) {
+  if (!cause || typeof cause !== 'object' || !('body' in cause)) return
+  const body = cause.body
+
+  if (!body || typeof body !== 'object' || !('error' in body)) return
+  const error = body.error
+
+  if (!error || typeof error !== 'object' || !('code' in error)) return
+
+  if (
+    error.code === 'consultation_limit' ||
+    error.code === 'consultation_conflict' ||
+    error.code === 'service_policy_blocked'
+  )
+    return error.code
 }

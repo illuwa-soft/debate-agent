@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Side } from '../../../workers/agents/contracts'
 import { useDebateStore } from './debate-context'
 import { CitationMarks } from './CitationPanel'
@@ -45,6 +46,7 @@ export const ArgumentCard = ({
   side: Side
   index: number
 }) => {
+  const { t } = useTranslation()
   const argument = useDebateStore(
     (state) => state.view.findings[side]?.arguments[index],
   )
@@ -53,33 +55,35 @@ export const ArgumentCard = ({
   if (!argument) {
     return null
   }
-  const words = argument.point.split(' ')
+  const characters = Array.from(argument.point)
 
   return (
     <li
       ref={ref}
       data-fresh={!read}
-      className="advice-note grid grid-cols-[7.9cqw_1fr] content-start gap-[3cqw] rounded-note px-[2.6cqw] py-[3.6cqw]"
+      className="advice-note grid grid-cols-[auto_minmax(0,1fr)] content-start gap-[3cqw] rounded-note px-[2.6cqw] py-[3.6cqw]"
     >
       <span
         aria-hidden="true"
-        className="flex size-[7.9cqw] min-h-8 min-w-8 items-center justify-center rounded-full bg-numeral text-[max(15px,4cqw)] font-extrabold text-white"
+        className="flex size-[7.9cqw] min-h-8 min-w-8 items-center justify-center rounded-full bg-numeral text-[0.975rem] font-extrabold text-ink"
       >
         {index + 1}
       </span>
       <div className="pt-[0.6cqw]">
         <h3 className="text-body-lead leading-[1.5] font-normal text-ink">
-          <span className="sr-only">{index + 1}번째 조언: </span>
-          {words.slice(0, -1).join(' ')}{' '}
+          <span className="sr-only">
+            {t('argument.heading', { n: index + 1 })}
+          </span>
+          {characters.slice(0, -1).join('')}
           <span className="whitespace-nowrap">
-            {words.at(-1)}
+            {characters.at(-1)}
             <CitationMarks sourceIds={argument.sourceIds} />
           </span>
         </h3>
         <p className="mt-[1.2cqw] text-body leading-[1.65] whitespace-pre-wrap text-ink-soft">
           {argument.reasoning}
         </p>
-        {!read && <span className="sr-only">새로 도착한 조언</span>}
+        {!read && <span className="sr-only">{t('argument.fresh')}</span>}
       </div>
     </li>
   )

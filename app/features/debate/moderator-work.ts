@@ -1,10 +1,18 @@
 import type { FlueConversationPart } from '@flue/react'
+import type { Messages } from '../../i18n/messages/ko.ts'
+
+type SearchReport = {
+  query: string
+  message: `searchReport.${keyof Messages['searchReport']}`
+  count?: number
+  failed: boolean
+}
 
 export type WorkEntry = {
   id: string
   title: string
   state: 'working' | 'done' | 'error'
-  details: { query: string; message: string }[]
+  details: SearchReport[]
 }
 
 /** JSON 결과만 읽고 코드/임의 텍스트는 실행하거나 표시하지 않습니다. / Reads bounded JSON without evaluating tool code. */
@@ -20,32 +28,29 @@ function decodeResult(output: unknown): unknown {
 }
 
 /** 원시 오류를 노출하지 않고 확인 가능한 상태만 설명합니다. / Summarizes errors without leaking raw response bodies. */
-function searchError(error: unknown): string | undefined {
+function searchError(error: unknown): SearchReport['message'] | undefined {
   if (!error) return
 
-  if (typeof error !== 'string')
-    return '자료를 살펴보는 데 잠시 어려움이 있어요.'
+  if (typeof error !== 'string') return 'searchReport.unavailable'
   const normalized = error.toLowerCase()
 
-  if (normalized.includes('no results'))
-    return '이 질문에 답할 만한 자료를 아직 찾지 못했어요.'
+  if (normalized.includes('no results')) return 'searchReport.empty'
 
   if (normalized.includes('unauthorized') || normalized.includes('401'))
-    return '지금은 자료에 접근하기 어려워요. 확인할 수 있는 근거가 제한적이에요.'
+    return 'searchReport.unauthorized'
 
-  if (normalized.includes('500'))
-    return '자료를 가져오는 데 잠시 문제가 생겼어요.'
+  if (normalized.includes('500')) return 'searchReport.failed'
 
-  return '자료를 살펴보는 데 잠시 어려움이 있어요.'
+  return 'searchReport.unavailable'
 }
 
 /** Code Mode가 반환한 검색어별 결과만 추립니다. / Extracts only recognized per-query search reports. */
-function searchReports(output: unknown) {
+function searchReports(output: unknown): SearchReport[] {
   const decoded = decodeResult(output)
 
   if (!Array.isArray(decoded)) return []
 
-  return decoded.slice(0, 4).flatMap((entry: unknown) => {
+  return decoded.slice(0, 4).flatMap((entry: unknown): SearchReport[] => {
     if (
       !entry ||
       typeof entry !== 'object' ||
@@ -62,7 +67,8 @@ function searchReports(output: unknown) {
       return [
         {
           query,
-          message: `참고할 만한 자료 ${entry.results.length}개를 찾았어요.`,
+          message: 'searchReport.found',
+          count: entry.results.length,
           failed: false,
         },
       ]
@@ -70,7 +76,7 @@ function searchReports(output: unknown) {
     return [
       {
         query,
-        message: '이 질문과 관련된 내용을 살펴보고 있어요.',
+        message: 'searchReport.reviewing',
         failed: false,
       },
     ]

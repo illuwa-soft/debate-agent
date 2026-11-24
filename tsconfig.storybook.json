@@ -1,4 +1,17 @@
 {
   "extends": "./tsconfig.cloudflare.json",
-  "include": [".storybook/**/*", "stories/**/*", "app/components/ui/**/*"]
+  "include": [
+    ".storybook/**/*",
+    "stories/**/*",
+    "app/components/ui/**/*",
+    "app/features/debate/**/*",
+    "app/i18n/**/*",
+    "app/consultation.ts",
+    "workers/agents/contracts.ts",
+    "workers/agents/client.ts",
+    "workers/agents/debateView.ts",
+    "workers/agents/ProgressReporter.ts",
+    "workers/providers/gatewayPolicy.ts",
+    "tests/fixtures/debate-ui.mjs"
+  ]
 }

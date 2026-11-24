@@ -1,13 +1,30 @@
 @import 'tailwindcss' source('.');
 @source '../stories';
-@import '@fontsource/gothic-a1/400.css';
-@import '@fontsource/gothic-a1/700.css';
-@import '@fontsource/gothic-a1/800.css';
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+@import 'pretendard-jp/dist/web/variable/pretendardvariable-jp-dynamic-subset.css';
 @import '@fontsource/do-hyeon/400.css';
 
+@font-face {
+  font-family: 'Source Han Sans SC';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontpkg/source-han-sans-sc-vf/SourceHanSansSC-VF.ttf.woff2')
+    format('woff2');
+}
+
+@font-face {
+  font-family: 'Source Han Sans TC';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontpkg/source-han-sans-tc-vf/SourceHanSansTC-VF.ttf.woff2')
+    format('woff2');
+}
+
 @theme {
-  --font-sans: 'Gothic A1', 'Apple SD Gothic Neo', sans-serif;
-  --font-led: 'Do Hyeon', 'Gothic A1', sans-serif;
+  --font-sans: 'Pretendard Variable', 'Apple SD Gothic Neo', sans-serif;
+  --font-led: 'Do Hyeon', 'Pretendard Variable', sans-serif;
 
   --color-night: #0d141a;
   --color-led: #ffb21a;
@@ -19,8 +36,8 @@
   --color-ink-soft: #5d5d58;
   --color-slip: #fbfaf6;
   --color-tape: #e9e4d6;
-  --color-route: #2c74ed;
-  --color-route-soft: #8aa7d5;
+  --color-route: #2367d8;
+  --color-route-soft: #6a8bc2;
   --color-panel-a: #eaf2fb;
   --color-tag-a: #2f6fe4;
   --color-stance-a: #0a2d6b;
@@ -34,18 +51,64 @@
   --color-amber-deep: #e89a00;
   --color-alert: #b3261e;
 
-  /* 글자 크기는 max(px, cqw) 하한을 지킵니다 / Type sizes keep the legibility floor */
-  --text-label: max(13px, 3.1cqw);
-  --text-body: max(14px, 3.4cqw);
-  --text-reading: max(15px, 3.9cqw);
-  --text-body-lead: max(15px, 4.1cqw);
-  --text-button: max(17px, 4.4cqw);
+  /* 390px 기준 크기이며 사용자 글자 확대를 따릅니다 / 390px reference sizes follow user text scaling. */
+  --text-label: 0.8125rem;
+  --text-body: 0.875rem;
+  --text-reading: 0.950625rem;
+  --text-body-lead: 0.999375rem;
+  --text-button: 1.0725rem;
 
   --spacing-inset: 3.9cqw;
 
   --radius-note: 2.4cqw;
   --radius-button: 2.6cqw;
   --radius-panel: 3cqw;
+}
+
+:lang(ja) {
+  --font-sans: 'Pretendard JP Variable', 'Hiragino Sans', sans-serif;
+  --font-led: var(--font-sans);
+}
+
+:lang(zh-Hans) {
+  --font-sans: 'Source Han Sans SC', 'PingFang SC', sans-serif;
+  --font-led: var(--font-sans);
+}
+
+:lang(zh-Hant) {
+  --font-sans: 'Source Han Sans TC', 'PingFang TC', sans-serif;
+  --font-led: var(--font-sans);
+}
+
+.led-text:lang(ja),
+.led-text:lang(zh-Hans),
+.led-text:lang(zh-Hant) {
+  font-weight: 700;
+}
+
+.led-title-window {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1.83rem;
+  line-height: 1.25;
+}
+
+.led-title-track {
+  display: flex;
+  width: max-content;
+  animation: led-scroll var(--led-lap-duration, 0s) linear infinite;
+}
+
+.led-title-track > span {
+  flex: none;
+  padding-inline-end: 2.5em;
+  white-space: nowrap;
+}
+
+@keyframes led-scroll {
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 /* A는 언제나 파랑, B는 언제나 초록: data-side가 상담사 색을 정합니다.
@@ -287,16 +350,29 @@ body {
 
 .citation-mark {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  line-height: 1.5;
 }
 
 .citation-mark::after {
   content: '';
   position: absolute;
-  inset: -8px -3px;
+  inset: 0;
+  min-width: 24px;
+  min-height: 24px;
 }
 
 @media (pointer: coarse) {
   .citation-mark {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .citation-mark::after {
     min-width: 44px;
     min-height: 44px;
   }
@@ -349,6 +425,17 @@ body {
   }
 }
 
+/* 제목은 그 자리에서 멈추고 상태 표시는 켜 둡니다. / Freeze the title in place, keep status indicators lit. */
+.station[data-motion-paused='true'] .led-title-track {
+  animation-play-state: paused;
+}
+
+.station[data-motion-paused='true'] :is(.led-lamp, .animate-pulse),
+.station[data-motion-paused='true'] .thinking-dots i {
+  animation: none;
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -369,4 +456,35 @@ body {
 .station[data-started='true'] .station-column {
   height: 100%;
   min-height: 0;
+}
+
+/* 낮은 창에서는 안내판부터 마지막 정류장까지 문서 흐름으로 읽습니다.
+   Short viewports read the board and every stop in one document flow. */
+@media (max-height: 30rem) {
+  .station {
+    --col: min(720px, calc(100vw - 24px));
+    --scene-w: max(100vw, calc(var(--col) / 0.5713));
+    --shift: 0px;
+  }
+
+  .station[data-started='true'],
+  .station[data-started='true'] .station-column {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .station-column {
+    padding-block: 1rem;
+  }
+
+  [data-stop-deck] {
+    display: block;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  [data-stop-deck] > section {
+    height: auto;
+    overflow: visible;
+  }
 }

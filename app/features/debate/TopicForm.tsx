@@ -4,35 +4,26 @@ import { CounselorFigure, CounselorTag } from './Counselor'
 import { Icon } from '../../components/ui/Icon'
 import { PrimaryButton } from '../../components/ui/Button'
 import { Panel } from '../../components/ui/Panel'
+import { Trans, useTranslation } from 'react-i18next'
+import { CONSULTATION_LIMIT, CONSULTATION_WINDOW_MS } from '../../consultation'
 
-const suggestions = [
-  {
-    label: '이직 고민',
-    text: '이직하고 싶은데 안정적인 직장을 떠나기가 두려워요.',
-  },
-  {
-    label: '서운한 마음',
-    text: '친구에게 서운한 마음을 솔직히 말해도 될까요? 관계가 어색해질까 걱정이에요.',
-  },
-  {
-    label: '잠시 쉬어가기',
-    text: '쉬고 싶은데 뒤처질까 봐 마음이 조급해요. 잠시 쉬어가도 괜찮을까요?',
-  },
-]
+const suggestions = ['jobChange', 'friendship', 'rest'] as const
 
 /** 상담 전, 벤치에서 기다리는 두 상담사입니다. / Both counselors waiting before the first story. */
 const WaitingPair = () => {
+  const { t } = useTranslation()
+
   return (
     <ul
       className="mt-[3.4cqw] grid grid-cols-2 gap-[3cqw]"
-      aria-label="두 상담사"
+      aria-label={t('topicForm.advisors')}
     >
       {(['A', 'B'] as const).map((side) => (
         <li key={side} className="flex flex-col items-center text-center">
           <CounselorFigure side={side} className="block size-[26cqw]" />
           <CounselorTag side={side} />
-          <span className="mt-[1.6cqw] text-[max(13px,3.2cqw)] leading-snug text-ink-soft">
-            이야기를 기다려요
+          <span className="mt-[1.6cqw] text-[0.8125rem] leading-snug text-ink-soft">
+            {t('topicForm.waiting')}
           </span>
         </li>
       ))}
@@ -55,24 +46,28 @@ const LockIcon = () => {
 
 /** 상담이 시작되면 고민은 테이프로 붙인 쪽지가 됩니다. / Once sent, the worry becomes a taped slip. */
 const TopicSlip = () => {
+  const { t } = useTranslation()
   const topic = useDebateStore(
     (state) => state.board.plan?.topic ?? state.topic,
   )
 
   return (
-    <section
+    <div
       id="debate-topic"
       tabIndex={-1}
-      aria-label="나의 고민"
       className="taped-slip mx-[8.4cqw] rounded-[3px] px-[3.8cqw] py-[4.4cqw] focus:outline-none"
     >
-      <p className="text-[max(16px,5.1cqw)] leading-[1.4] text-ink">{topic}</p>
-    </section>
+      <h3 className="mb-[2cqw] text-label font-bold text-ink-soft">
+        {t('topicForm.title')}
+      </h3>
+      <p className="text-[1.243125rem] leading-[1.4] text-ink">{topic}</p>
+    </div>
   )
 }
 
 /** 주제 입력과 전송 액션을 직접 구독합니다. / Selects the draft and submit action without callback drilling. */
 export const TopicForm = () => {
+  const { t } = useTranslation()
   const input = useDebateStore((state) => state.input)
   const startedAt = useDebateStore((state) => state.startedAt)
   const busy = useDebateStore((state) => state.busy)
@@ -84,16 +79,12 @@ export const TopicForm = () => {
   }
 
   return (
-    <section aria-labelledby="arena-title" className="px-[6cqw]">
+    <div className="px-[6cqw]">
       <h1
         id="arena-title"
-        className="text-center text-[max(24px,6.6cqw)] leading-[1.3] font-extrabold tracking-[-0.02em] text-balance text-ink"
+        className="text-center text-[1.60875rem] leading-[1.3] font-extrabold tracking-[-0.02em] text-balance text-ink"
       >
-        하나의 고민,
-        <br />두 사람의{' '}
-        <span className="bg-[linear-gradient(transparent_62%,var(--color-led)_62%)] px-[0.1em]">
-          다른 시선
-        </span>
+        {t('service.name')}
       </h1>
       <WaitingPair />
       <form
@@ -105,9 +96,9 @@ export const TopicForm = () => {
       >
         <label
           htmlFor="debate-topic"
-          className="block text-[max(16px,4.3cqw)] font-extrabold text-ink"
+          className="block text-[1.048125rem] font-extrabold text-ink"
         >
-          어떤 고민이 마음에 남아 있나요?
+          {t('topicForm.question')}
         </label>
         <textarea
           id="debate-topic"
@@ -117,16 +108,17 @@ export const TopicForm = () => {
           maxLength={2000}
           required
           rows={3}
-          placeholder={
-            '예: 요즘 이직을 고민하고 있어요.\n새로운 일을 해보고 싶지만, 지금의 안정감을 놓치기가 두려워요.'
-          }
+          placeholder={t('topicForm.placeholder')}
           autoComplete="off"
-          className="mt-[2.4cqw] block min-h-24 w-full resize-y rounded-note border border-black/15 bg-white px-[3.4cqw] py-[2.8cqw] text-[max(16px,3.9cqw)] leading-relaxed text-ink placeholder:text-ink-soft focus:border-route focus:outline-none"
+          className="mt-[2.4cqw] block min-h-24 w-full resize-y rounded-note border border-[#8a8a85] bg-white px-[3.4cqw] py-[2.8cqw] text-[1rem] leading-relaxed text-ink placeholder:text-ink-soft focus:border-route focus:outline-none"
         />
-        <p className="mt-[2cqw] flex items-center justify-between gap-3 text-label text-ink-soft">
+        <p className="mt-[2cqw] flex flex-wrap items-center justify-between gap-3 text-label text-ink-soft">
           <span className="flex items-center gap-[0.4em]">
             <LockIcon />
-            익명으로, 한 시간에 두 번까지
+            {t('error.limit.allowance', {
+              hours: CONSULTATION_WINDOW_MS / (60 * 60 * 1000),
+              count: CONSULTATION_LIMIT,
+            })}
           </span>
           <span aria-hidden="true">{input.length}/2000</span>
         </p>
@@ -135,61 +127,66 @@ export const TopicForm = () => {
           disabled={busy || !input.trim()}
           className="mt-[3.4cqw] w-full"
         >
-          두 사람에게 털어놓기
+          {t('topicForm.submit')}
           <Icon name="arrow" strokeWidth={2.6} className="size-[1.1em]" />
         </PrimaryButton>
       </form>
       <div className="mt-[4.4cqw]">
-        <p className="text-label text-ink-soft">이런 고민도 괜찮아요</p>
+        <p className="text-label text-ink-soft">
+          {t('topicForm.examplesTitle')}
+        </p>
         <div className="mt-[2cqw] flex flex-wrap gap-[2cqw]">
           {suggestions.map((suggestion) => (
             <button
-              key={suggestion.label}
+              key={suggestion}
               type="button"
               onClick={() => {
-                setInput(suggestion.text)
+                setInput(t(`topicForm.examples.${suggestion}.text`))
                 document.getElementById('debate-topic')?.focus()
               }}
               className="min-h-11 cursor-pointer rounded-full border border-black/12 bg-white px-[3.6cqw] text-body text-ink transition-colors hover:border-route hover:text-route"
             >
-              {suggestion.label}
+              {t(`topicForm.examples.${suggestion}.label`)}
             </button>
           ))}
         </div>
       </div>
-    </section>
+    </div>
   )
 }
 
 /** 오류는 작성된 논거와 함께 남깁니다. / Keeps completed arguments visible alongside a failure. */
 export const DebateError = () => {
+  const { t } = useTranslation()
   const error = useDebateStore((state) => state.error)
   const quotaRetryAt = useDebateStore((state) => state.quotaRetryAt)
 
   if (!error) {
     return null
   }
-  const { heading, description, retry } = debateErrorCopy(error, quotaRetryAt)
+  const { heading, description, retry } = debateErrorCopy(
+    error,
+    t,
+    quotaRetryAt,
+  )
 
   return (
     <Panel role="alert" tone="alert" className="mt-[5cqw]">
-      <p className="text-[max(16px,4.3cqw)] font-extrabold text-alert">
-        {heading}
-      </p>
-      <p className="mt-[1.6cqw] text-[max(14px,3.6cqw)] leading-relaxed break-words text-ink">
+      <p className="text-[1.048125rem] font-extrabold text-alert">{heading}</p>
+      <p className="mt-[1.6cqw] text-[0.8775rem] leading-relaxed break-words text-ink">
         {description}
       </p>
       {retry && (
         <p className="mt-[1.6cqw] text-label text-ink-soft">
           {quotaRetryAt && (
-            <>
-              <time dateTime={quotaRetryAt}>
-                {new Date(quotaRetryAt).toLocaleString('ko-KR')}
-              </time>
-              부터 다시 상담할 수 있어요.
-            </>
+            <Trans
+              t={t}
+              i18nKey="error.limit.retryAt"
+              values={{ retryAt: new Date(quotaRetryAt) }}
+              components={{ time: <time dateTime={quotaRetryAt} /> }}
+            />
           )}
-          {!quotaRetryAt && '잠시 후 다시 이야기를 나눠주세요.'}
+          {!quotaRetryAt && t('error.retry')}
         </p>
       )}
     </Panel>

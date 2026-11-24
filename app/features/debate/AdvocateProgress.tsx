@@ -1,18 +1,14 @@
 import type { Side } from '../../../workers/agents/contracts'
+import { Trans, useTranslation } from 'react-i18next'
 import { counselorName } from './Counselor'
 import { useDebateStore } from './debate-context'
 import { CitationMarks } from './CitationPanel'
 import { advocateProgress } from './advocate-progress'
 import { Icon } from '../../components/ui/Icon'
 
-const stepLabels = {
-  received: '나의 관점',
-  reviewing: '살펴보는 쟁점',
-  submitted: '건네고 싶은 조언',
-}
-
 /** 각 패널이 자신의 작업 내역을 직접 구독합니다. / Each panel subscribes directly to its own public work. */
 export const AdvocateProgress = ({ side }: { side: Side }) => {
+  const { t } = useTranslation()
   const view = useDebateStore((state) => state.board)
   const started = useDebateStore((state) => Boolean(state.startedAt))
   const work = advocateProgress(view, side)
@@ -25,46 +21,54 @@ export const AdvocateProgress = ({ side }: { side: Side }) => {
   }
 
   return (
-    <div
-      data-side={side}
-      aria-label={`${counselorName[side]}의 진행`}
-      className="text-side-stance"
-    >
+    <div data-side={side} className="text-side-stance">
       {!work.finding && (
         <>
           {work.active && (
-            <span
-              className="thinking-dots mt-[4cqw] flex gap-[1.6cqw]"
-              aria-label={`${counselorName[side]}이 조언을 다듬는 중`}
-            >
-              <i className="size-[2.7cqw]" />
-              <i className="size-[2.7cqw]" />
-              <i className="size-[2.7cqw]" />
-            </span>
+            <>
+              <span
+                className="thinking-dots mt-[4cqw] flex gap-[1.6cqw]"
+                aria-hidden="true"
+              >
+                <i className="size-[2.7cqw]" />
+                <i className="size-[2.7cqw]" />
+                <i className="size-[2.7cqw]" />
+              </span>
+              <span className="sr-only">
+                {t('counselor.thinking', { name: t(counselorName[side]) })}
+              </span>
+            </>
           )}
-          <p
-            role="status"
-            className="mt-[2.6cqw] text-[max(15px,4.4cqw)] leading-[1.45] text-ink"
-          >
+          <p className="mt-[2.6cqw] text-[1.0725rem] leading-[1.45] text-ink">
             {reviewing && (
-              <>
-                여기에 주목하고 있어요:
-                <strong className="block font-extrabold text-current">
-                  {work.activity?.focus}
-                </strong>
-              </>
+              <Trans
+                i18nKey="counselor.focus"
+                values={{ focus: work.activity?.focus }}
+                components={{
+                  focus: (
+                    <strong className="block font-extrabold text-current" />
+                  ),
+                }}
+              />
             )}
-            {!reviewing && work.message}
+            {!reviewing && t(work.message)}
           </p>
           {reviewing && (work.activity?.sourceCount ?? 0) > 0 && (
             <p className="mt-[1.4cqw] text-label text-ink-soft">
-              참고 자료 {work.activity?.sourceCount}개{' '}
-              <CitationMarks sourceIds={work.activity?.sourceIds} />
+              <Trans
+                i18nKey="sources.citedCount"
+                values={{ n: work.activity?.sourceCount }}
+                components={{
+                  citations: (
+                    <CitationMarks sourceIds={work.activity?.sourceIds} />
+                  ),
+                }}
+              />
             </p>
           )}
           {sharedSearch && view.queries.length > 0 && (
             <div className="mt-[2.6cqw] text-body text-ink">
-              <p className="font-bold">이런 질문을 살펴볼게요</p>
+              <p className="font-bold">{t('counselor.questions')}</p>
               <ul className="mt-[1cqw] grid gap-[1cqw] leading-relaxed text-ink-soft">
                 {view.queries.map((query) => (
                   <li key={query}>{query}</li>
@@ -82,13 +86,14 @@ export const AdvocateProgress = ({ side }: { side: Side }) => {
               strokeWidth={2.6}
               className="size-[1.1em] transition-transform [[open]>summary>&]:rotate-90"
             />
-            조언을 다듬은 과정
+            {t('counselor.history')}
           </summary>
           <ol className="grid gap-[2cqw] border-l-2 border-dashed border-current/30 pl-[3cqw]">
             {milestones.map((entry) => (
               <li key={entry.eventId} className="leading-relaxed">
                 <p className="font-bold text-ink">
-                  {entry.activity && stepLabels[entry.activity.step]}
+                  {entry.activity &&
+                    t(`counselor.steps.${entry.activity.step}`)}
                 </p>
                 <p className="mt-[0.6cqw]">{entry.activity?.focus}</p>
               </li>
