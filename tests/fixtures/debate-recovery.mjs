@@ -100,6 +100,10 @@ function stream(model, context) {
     (message) =>
       message.role === 'toolResult' && message.toolName === 'inspect_saved_run',
   )
+  if (mode === 'repair-crash' && result && !inspection) {
+    process.send({ type: 'repaired' })
+    return events
+  }
   const call =
     target === 'root'
       ? {

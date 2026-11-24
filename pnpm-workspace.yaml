@@ -5,3 +5,5 @@
 allowBuilds:
   esbuild: true
   workerd: true
+patchedDependencies:
+  '@flue/runtime@2.2.2': patches/@flue__runtime@2.2.2.patch

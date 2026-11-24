@@ -219,9 +219,9 @@ components:
 ## Typography
 
 **Display Font:** ko·en은 Do Hyeon 400, ja·zh는 해당 본문 폰트 700 — LED 안내기와 출처 패널 머리 전용
-**Body Font:** ko·en은 Pretendard Variable, ja는 Pretendard JP Variable, zh-Hans는 Source Han Sans SC, zh-Hant는 Source Han Sans TC. 굵기는 400 / 700 / 800.
+**Body Font:** ko·en은 Pretendard Variable, ja는 Pretendard JP Variable, zh-Hans는 Source Han Sans SC 파생 Debate Han SC, zh-Hant는 Source Han Sans TC 파생 Debate Han TC. 굵기는 400 / 700 / 800.
 
-**Character:** LED는 로캘별 폰트 위에 같은 점 격자 마스크와 주황 번짐을 입힙니다. 본문은 로캘에 맞는 자형으로 읽습니다. 숫자는 모두 tabular-nums입니다. Pretendard는 동적 서브셋, Source Han Sans는 전체 가변 WOFF2를 자체 호스팅하며 `font-display: swap`을 씁니다.
+**Character:** LED는 로캘별 폰트 위에 같은 점 격자 마스크와 주황 번짐을 입힙니다. 본문은 로캘에 맞는 자형으로 읽습니다. 숫자는 모두 tabular-nums입니다. Pretendard와 Debate Han SC/TC는 `unicode-range` 동적 서브셋 WOFF2를 자체 호스팅하며 `font-display: swap`을 씁니다.
 
 ### Hierarchy
 
