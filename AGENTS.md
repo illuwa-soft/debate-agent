@@ -4,6 +4,7 @@
 
 - 착수·검증 차단·재개·리뷰 시 [CODING_STANDARDS.md](CODING_STANDARDS.md)를 읽는다.
 - `pnpm test`는 `tests/debate-recovery.test.mjs`의 SIGKILL 복구 테스트 때문에 약 125초 걸려 도구의 기본 120초 제한을 넘는다. 300초 이상의 도구 제한을 주거나 백그라운드에서 실행한다.
+- 작업트리에는 `.env`가 없어 `pnpm dev`·`vite preview`가 `Missing required secrets` 경고 뒤 오류 화면을 낸다. 화면을 확인하거나 측정할 때는 `VISITOR_ID_SECRET="$(openssl rand -hex 32)"`를 명령에 주입하고, 측정 전에 HTTP 200과 정상 화면(입력 폼)부터 확인한다. 이때 남는 `Missing required secrets: BRAVE_API_KEY` 경고는 웹 검색만 실패시킬 뿐 화면에는 영향이 없다.
 - At every implementation step, do not perform excessive testing or proactively introduce complexity without confirmed requirements.
 - Implement the simplest solution that satisfies confirmed requirements and follows existing project conventions.
 - Do not add speculative abstractions, dependencies, configuration options, or support for hypothetical future use cases.
