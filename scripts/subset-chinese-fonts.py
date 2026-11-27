@@ -40,9 +40,14 @@ for locale, region in [("zh-Hans", "SC"), ("zh-Hant", "TC")]:
     for tier, chars in enumerate(TIERS[region], start=1):
         members = {ord(char) for char in chars} | (PUNCTUATION if tier == 1 else set())
         points = sorted(remaining & members)
+        # TC 첫 상용 등급과 문장부호는 한 청크로 압축해 중복 전송을 줄입니다.
+        chunk_size = 8192 if region == "TC" and tier == 1 else 4096
         groups.extend(
-            (f"common-{tier}-{index // 4096}", set(points[index : index + 4096]))
-            for index in range(0, len(points), 4096)
+            (
+                f"common-{tier}-{index // chunk_size}",
+                set(points[index : index + chunk_size]),
+            )
+            for index in range(0, len(points), chunk_size)
         )
         remaining -= set(points)
     rare = sorted(remaining)
