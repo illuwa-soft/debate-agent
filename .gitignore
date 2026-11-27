@@ -20,5 +20,8 @@ worker-configuration.d.ts
 .serena
 .idea
 .opencode
+
+# Task worktrees (<repo>/.worktrees/<task>)
+/.worktrees/
 *storybook.log
 storybook-static
