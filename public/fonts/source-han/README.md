@@ -23,6 +23,9 @@ uv run --with 'fonttools[woff]==4.61.1' scripts/check-chinese-font-assets.py
 생성 스크립트는 파일마다 JSON 한 줄을 출력하지만, 출력을 로그로 돌리면 버퍼링 때문에 끝날 때까지 보이지 않습니다.
 생성은 `PYTHONUNBUFFERED=1`을 붙여 백그라운드에서 실행하고 로그로 출력을 남긴 뒤, 끝났는지는 그 프로세스의 PID로 확인합니다.
 `pgrep -f subset-chinese-fonts.py`로 기다리면 대기 명령의 명령줄도 함께 걸려서 대기가 끝나지 않습니다.
+생성기는 SC·TC의 모든 파일을 지우고 다시 쓰며, 범위가 같은 파일도 커밋된 자산과 바이트가 달라질 수 있습니다.
+[#49](https://github.com/illuwa-soft/debate-agent/issues/49)에서는 범위가 그대로인 SC `ui`가 161,160 → 161,256바이트로 바뀌었습니다.
+`app/source-han-subsets.css`에서 `@font-face` 블록이 바뀌지 않은 파일은 측정·커밋 전에 `git restore --source=HEAD -- <파일>`로 되돌려, 변경한 범위의 효과만 남깁니다.
 
 각 로캘의 번역 파일에 쓰인 글자와 ASCII를 `ui` 서브셋으로 묶습니다.
 나머지는 [고정 상용 등급 목록](../../../scripts/font-data/README.md)에 따라
