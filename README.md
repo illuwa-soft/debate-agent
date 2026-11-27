@@ -113,16 +113,27 @@ pnpm preview
 `flueWorkerConfig()`는 Worker 진입점과 Durable Object 바인딩을 생성하고,
 `wrangler.jsonc`는 `FlueDebateAgent`와 상담 접수 한도용 `ConsultationQuota`의 SQLite 마이그레이션을 선언합니다.
 
-루트 `.env`에 `BRAVE_API_KEY`와 `VISITOR_ID_SECRET`을 설정한 뒤 배포합니다. 기존 `LLM_API_KEY`는 더 이상 사용하지 않으므로 `.env`에서 제거할 수 있습니다.
-`pnpm deploy`는 빌드 후 `wrangler deploy --secrets-file .env`를 실행하여
-코드와 시크릿을 함께 배포합니다. 새 Worker의 최초 배포에도 같은 명령을 사용합니다.
-이후 배포에서도 `.env`에 있는 값으로 해당 시크릿을 갱신합니다.
+일반 재배포는 빌드 후 코드만 배포합니다. 원격 시크릿을 업로드하지 않으므로
+`.env`가 없는 작업 워크트리에서도 사용할 수 있습니다.
 
 ```bash
-pnpm deploy
+pnpm run deploy:code
 ```
 
-Worker가 생성된 뒤 시크릿 하나만 변경하려면 다음 명령을 사용할 수 있습니다.
+새 Worker를 처음 배포할 때는 승인된 배포용 루트 `.env`에 `BRAVE_API_KEY`와
+`VISITOR_ID_SECRET`을 준비한 뒤 코드와 시크릿을 함께 배포합니다.
+`deploy:with-secrets`는 빌드 후 `wrangler deploy --secrets-file .env`를 실행하며,
+이후 실행에서도 `.env`에 포함된 시크릿의 원격 값을 갱신합니다.
+기존 `LLM_API_KEY`는 더 이상 사용하지 않으므로 `.env`에서 제거할 수 있습니다.
+배포용 `.env`에는 업로드할 시크릿만 넣으세요.
+
+```bash
+pnpm run deploy:with-secrets
+```
+
+Worker가 생성된 뒤 시크릿 하나를 의도적으로 갱신하려면 다음 명령을 사용합니다.
+`BRAVE_API_KEY` 대신 변경할 시크릿 이름을 지정합니다.
+기존 `pnpm run upload:secret`은 `.env` 전체를 일괄 업로드하므로 코드 재배포에는 사용하지 않습니다.
 
 ```bash
 pnpm exec wrangler secret put BRAVE_API_KEY
