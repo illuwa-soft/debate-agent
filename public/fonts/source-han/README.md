@@ -25,7 +25,8 @@ uv run --with 'fonttools[woff]==4.61.1' scripts/check-chinese-font-assets.py
 `pgrep -f subset-chinese-fonts.py`로 기다리면 대기 명령의 명령줄도 함께 걸려서 대기가 끝나지 않습니다.
 생성기는 SC·TC의 모든 파일을 지우고 다시 쓰며, 범위가 같은 파일도 커밋된 자산과 바이트가 달라질 수 있습니다.
 [#49](https://github.com/illuwa-soft/debate-agent/issues/49)에서는 범위가 그대로인 SC `ui`가 161,160 → 161,256바이트로 바뀌었습니다.
-`app/source-han-subsets.css`에서 `@font-face` 블록이 바뀌지 않은 파일은 측정·커밋 전에 `git restore --source=HEAD -- <파일>`로 되돌려, 변경한 범위의 효과만 남깁니다.
+범위만 조정하는 작업에서는 원본 폰트와 해당 파일의 생성 설정이 그대로이고 `app/source-han-subsets.css`의 `@font-face` 블록도 바뀌지 않은 파일을 측정·커밋 전에 `git restore --source=HEAD -- <파일>`로 되돌려, 변경한 범위의 효과만 남깁니다.
+원본 폰트나 생성 설정을 바꿨다면 CSS만으로 복원 여부를 판단하지 않습니다.
 
 각 로캘의 번역 파일에 쓰인 글자와 ASCII를 `ui` 서브셋으로 묶습니다.
 나머지는 [고정 상용 등급 목록](../../../scripts/font-data/README.md)에 따라
@@ -49,8 +50,8 @@ node scripts/check-chinese-fonts.mjs
 
 위 임시 서명 키는 로컬 검사용이며 저장하거나 운영에 사용하지 않습니다.
 개발 서버를 띄운 직후의 첫 실행은 HTTP 200이어도 `실제 폰트 응답 본문이 필요합니다`(`bytes: 0`)로 실패할 수 있습니다.
-[#49](https://github.com/illuwa-soft/debate-agent/issues/49)에서는 개발 서버의 의존성 사전 처리 재로딩이 끝난 뒤 다시 실행하자 통과했습니다.
-이 실패는 자산 문제가 아니므로, 재로딩이 끝난 뒤 한 번 다시 실행하고 그 결과를 기준으로 씁니다.
+[#49](https://github.com/illuwa-soft/debate-agent/issues/49)에서는 다시 실행하자 통과했지만, 의존성 사전 처리 재로딩이 원인이었는지는 검증하지 않았습니다.
+재로딩이 진행 중이면 끝난 뒤 한 번 다시 실행합니다. 계속 실패하면 자산·요청·서버 상태를 조사합니다.
 새 Chromium 컨텍스트로 각 로캘을 열고 HTTP 200·입력 폼, 실제 본문 `font-family`, 지역 폰트 요청,
 전체 WOFF2 응답 본문 크기 1MB 미만을 검사합니다.
 `FONT_TEST_URL`로 빌드 미리보기 주소도 검사할 수 있습니다.
