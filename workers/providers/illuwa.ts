@@ -1,16 +1,11 @@
 import { setProvider } from '@flue/runtime'
-import { createAiBindingFetch } from './aiBindingFetch'
-import { createAiBindingProvider } from './createAiBindingProvider'
-import { getCloudflareContext } from '@flue/runtime/cloudflare'
-import { requireGatewayMetadata } from '../identity/gatewayMetadata'
+import { createLitellmFetch } from './litellmFetch'
+import { createLitellmProvider } from './createLitellmProvider'
 
-const bindingFetch = createAiBindingFetch(
-  async (modelId, inputs, options) => {
-    const { env } = await import('cloudflare:workers')
+const litellmFetch = createLitellmFetch(async () => {
+  const { env } = await import('cloudflare:workers')
 
-    return env.AI.run(modelId, inputs, options)
-  },
-  () => requireGatewayMetadata(getCloudflareContext().storage.sql),
-)
+  return { baseUrl: env.LITELLM_BASE_URL, apiKey: env.LITELLM_KEY_TALK }
+})
 
-setProvider(createAiBindingProvider(bindingFetch))
+setProvider(createLitellmProvider(litellmFetch))

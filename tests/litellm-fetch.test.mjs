@@ -1,27 +1,28 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { openAICompletionsApi } from '@earendil-works/pi-ai/api/openai-completions.lazy'
-import { createAiBindingFetch as createBindingFetch } from '../workers/providers/aiBindingFetch.ts'
+import { createLitellmFetch as createFetch } from '../workers/providers/litellmFetch.ts'
 import { createDebateStore } from '../app/features/debate/debate-store.ts'
 
-const metadata = {
-  anonymous_id: '613f652c-5817-40c2-ab00-0b38308374a9',
-  network_id: 'a'.repeat(64),
+const config = {
+  baseUrl: 'https://models.example.test/v1/',
+  apiKey: 'sk-test-app-key',
 }
 
-function createAiBindingFetch(run) {
-  return createBindingFetch(run, () => metadata)
+function createLitellmFetch(send) {
+  return createFetch(() => config, send)
 }
 
 function completionRequest(body, signal) {
-  return new Request('https://ai-binding.invalid/v1/chat/completions', {
+  return new Request('https://litellm.invalid/v1/chat/completions', {
     method: 'POST',
+    headers: { Authorization: 'Bearer app-key' },
     body: JSON.stringify(body),
     signal,
   })
 }
 
-test('AI binding forwards chat/tool inputs to default and preserves the SSE response', async () => {
+test('LiteLLM fetch sends chat/tool inputs to the gateway with the app key and preserves the SSE response', async () => {
   const inputs = {
     messages: [{ role: 'user', content: '안녕하세요' }],
     tools: [{ type: 'function', function: { name: 'search', parameters: {} } }],
@@ -31,62 +32,64 @@ test('AI binding forwards chat/tool inputs to default and preserves the SSE resp
   const response = new Response('data: [DONE]\n\n', {
     headers: {
       'Content-Type': 'text/event-stream',
-      'cf-aig-model': 'routed-model',
     },
   })
-  const bindingFetch = createAiBindingFetch(async (model, body, options) => {
-    assert.equal(model, 'dynamic/mix')
-    assert.deepEqual(body, inputs)
-    assert.deepEqual(options, {
-      gateway: { id: 'default', metadata },
-      returnRawResponse: true,
-    })
+  const litellmFetch = createLitellmFetch(async (url, init) => {
+    assert.equal(url, 'https://models.example.test/v1/chat/completions')
+    assert.equal(init.method, 'POST')
+    assert.equal(init.headers.get('authorization'), 'Bearer sk-test-app-key')
+    assert.deepEqual(JSON.parse(init.body), { model: 'mix', ...inputs })
 
     return response
   })
-  const result = await bindingFetch(
-    completionRequest({ model: 'dynamic/mix', ...inputs }),
+  const result = await litellmFetch(
+    completionRequest({ model: 'mix', ...inputs }),
   )
   assert.equal(result, response)
   assert.equal(await result.text(), 'data: [DONE]\n\n')
 })
 
-test('AI binding rejects unexpected models without calling the binding', async () => {
-  const bindingFetch = createAiBindingFetch(() =>
-    assert.fail('must not call AI'),
+test('LiteLLM fetch rejects unexpected models and a missing key without calling the gateway', async () => {
+  const litellmFetch = createLitellmFetch(() =>
+    assert.fail('must not call the gateway'),
   )
   await assert.rejects(
-    bindingFetch(completionRequest({ model: 'other' })),
-    /dynamic\/mix/,
+    litellmFetch(completionRequest({ model: 'other' })),
+    /only supports mix/,
+  )
+  const unconfigured = createFetch(
+    () => ({ baseUrl: config.baseUrl, apiKey: '' }),
+    () => assert.fail('must not call the gateway'),
+  )
+  await assert.rejects(
+    unconfigured(completionRequest({ model: 'mix', messages: [] })),
+    /not configured/,
   )
 })
 
-test('AI binding propagates failures and rejects non-response results', async () => {
-  const request = () =>
-    completionRequest({ model: 'dynamic/mix', messages: [] })
-  const failingFetch = createAiBindingFetch(async () => {
+test('LiteLLM fetch propagates network failures', async () => {
+  const failingFetch = createLitellmFetch(async () => {
     throw new Error('gateway unavailable')
   })
-  await assert.rejects(failingFetch(request()), /gateway unavailable/)
-  const invalidFetch = createAiBindingFetch(async () => ({}))
-  await assert.rejects(invalidFetch(request()), /raw response/)
+  await assert.rejects(
+    failingFetch(completionRequest({ model: 'mix', messages: [] })),
+    /gateway unavailable/,
+  )
 })
 
-test('AI binding does not dispatch an already cancelled request', async () => {
+test('LiteLLM fetch does not dispatch an already cancelled request', async () => {
   const controller = new AbortController()
   controller.abort()
-  const bindingFetch = createAiBindingFetch(() =>
-    assert.fail('must not call AI'),
+  const litellmFetch = createLitellmFetch(() =>
+    assert.fail('must not call the gateway'),
   )
   await assert.rejects(
-    bindingFetch(
-      completionRequest({ model: 'dynamic/mix' }, controller.signal),
-    ),
+    litellmFetch(completionRequest({ model: 'mix' }, controller.signal)),
     { name: 'AbortError' },
   )
 })
 
-test('binding preserves 429, retry guidance and error body without turning provider quota into an anonymous-user limit', async () => {
+test('LiteLLM fetch preserves 429, retry guidance and error body without turning provider quota into an anonymous-user limit', async () => {
   const response = Response.json(
     { error: { code: 'model_cooldown', message: 'Provider quota exhausted' } },
     {
@@ -94,9 +97,9 @@ test('binding preserves 429, retry guidance and error body without turning provi
       headers: { 'Retry-After': '60' },
     },
   )
-  const bindingFetch = createAiBindingFetch(async () => response)
-  const result = await bindingFetch(
-    completionRequest({ model: 'dynamic/mix', messages: [] }),
+  const litellmFetch = createLitellmFetch(async () => response)
+  const result = await litellmFetch(
+    completionRequest({ model: 'mix', messages: [] }),
   )
   assert.equal(result.status, 429)
   assert.equal(result.headers.get('retry-after'), '60')
@@ -115,9 +118,10 @@ test('the existing FE alert state preserves a Gateway limit error', async () => 
   assert.equal(store.getState().busy, false)
 })
 
-test('the existing SDK decodes binding SSE tool calls and usage', async () => {
-  const bindingFetch = createAiBindingFetch(async (modelId, inputs) => {
-    assert.equal(modelId, 'dynamic/mix')
+test('the existing SDK decodes gateway SSE tool calls and usage', async () => {
+  const litellmFetch = createLitellmFetch(async (_url, init) => {
+    const inputs = JSON.parse(init.body)
+    assert.equal(inputs.model, 'mix')
     assert.equal(inputs.stream, true)
     assert.equal(inputs.tools[0].function.name, 'search')
     const chunks = [
@@ -154,11 +158,11 @@ test('the existing SDK decodes binding SSE tool calls and usage', async () => {
   })
   const events = openAICompletionsApi().streamSimple(
     {
-      id: 'dynamic/mix',
+      id: 'mix',
       name: 'Mix',
       api: 'openai-completions',
       provider: 'illuwa',
-      baseUrl: 'https://ai-binding.invalid/v1',
+      baseUrl: 'https://litellm.invalid/v1',
       reasoning: false,
       input: ['text'],
       contextWindow: 1_048_576,
@@ -186,7 +190,7 @@ test('the existing SDK decodes binding SSE tool calls and usage', async () => {
         { role: 'user', content: 'Search', timestamp: Date.now() },
       ],
     },
-    { apiKey: 'binding', fetch: bindingFetch },
+    { apiKey: 'app-key', fetch: litellmFetch },
   )
   const result = await events.result()
   assert.equal(result.stopReason, 'toolUse', result.errorMessage)

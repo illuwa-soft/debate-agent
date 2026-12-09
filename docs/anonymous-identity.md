@@ -1,14 +1,14 @@
-# 익명 사용자와 Gateway 메타데이터
+# 익명 사용자와 상담 한도
 
 ## 외부 계약
 
-상담 접수 한도는 앱의 Durable Object에서, 모델 라우팅·사용량 관측은 Gateway에서 관리한다. 앱은 아래 두 키를 서버에서 생성해
-`AI.run()`의 `gateway.metadata`로 전달한다. HTTP Gateway의 `cf-aig-metadata`와 같은 용도다.
+상담 접수 한도는 앱의 Durable Object에서 관리한다. 앱은 아래 두 키를 서버에서 생성해 대화의 생성 데이터로 둔다.
+모델 호출은 LiteLLM 게이트웨이를 직접 부르며, 이 값을 게이트웨이에 보내지 않는다(예전 AI Gateway `metadata`는 2026-12에 폐지).
 
-| 키             | 의미                                         | 규칙 참조               |
-| -------------- | -------------------------------------------- | ----------------------- |
-| `anonymous_id` | 서버가 발급한 브라우저별 UUID                | `metadata.anonymous_id` |
-| `network_id`   | 정규화한 IP의 HMAC-SHA256, 소문자 64자리 hex | `metadata.network_id`   |
+| 키             | 의미                                         |
+| -------------- | -------------------------------------------- |
+| `anonymous_id` | 서버가 발급한 브라우저별 UUID                |
+| `network_id`   | 정규화한 IP의 HMAC-SHA256, 소문자 64자리 hex |
 
 두 값은 독립적이다. 같은 IP의 다른 브라우저는 다른 `anonymous_id`와 같은 `network_id`를 갖는다.
 쿠키를 지워도 동일 IP의 `network_id`는 바뀌지 않는다. 실제 사람의 신원을 보증하지 않는다.
@@ -32,7 +32,7 @@ HTML과 보호된 API 응답은 `private, no-store`로 공유 캐시 재사용�
 
 localhost 개발에서는 HTTP/Safari 호환을 위해 `debate-anon-dev` 쿠키를 사용한다.
 네트워크 ID는 고정 루프백 IP에서 계산하며 로컬 요청의 임의 CF 헤더는 무시한다.
-운영에서는 Cloudflare가 전달한 `CF-Connecting-IP`가 필수다. 원본 IP는 Gateway로 전달하거나 따로 저장하지 않는다.
+운영에서는 Cloudflare가 전달한 `CF-Connecting-IP`가 필수다. 원본 IP는 게이트웨이로 전달하거나 따로 저장하지 않는다.
 IPv6 축약/대소문자와 IPv4-mapped IPv6를 정규화한다. IPv6 주소 교체나 VPN/네트워크 변경을 동일인으로 합치지는 않는다.
 
 ## Durable 실행 경계
@@ -49,11 +49,11 @@ IPv6 축약/대소문자와 IPv4-mapped IPv6를 정규화한다. IPv6 주소 교
 
 `network_id`는 해당 대화를 처음 생성한 접속 기준으로 고정된다.
 기존 대화 중 IP가 변경되어도 진행 중인 작업의 제한 키는 바뀌지 않으며, 새 대화는 새 IP를 반영한다.
-서명/쿠키 전체는 Gateway에 보내지 않는다. 가명 식별자는 Flue 대화 기록과 Gateway 로그에 남으므로
+서명/쿠키와 가명 식별자는 게이트웨이에 보내지 않는다. 가명 식별자는 Flue 대화 기록에 남으므로
 해당 저장소의 보존·삭제 정책에 따른다. 30일 쿠키 만료가 대화 기록 삭제를 뜻하지는 않는다.
 
 이 변경 전 대화는 브라우저 소유 범위와 생성 데이터가 없으므로 새 대화를 시작해야 한다.
-기존 데이터를 삭제하거나 마이그레이션하지 않는다. 일반 Node CLI는 원래대로 AI 바인딩을 사용할 수 없다.
+기존 데이터를 삭제하거나 마이그레이션하지 않는다.
 
 ## 제한 규칙과 FE
 
@@ -78,20 +78,18 @@ IPv6 축약/대소문자와 IPv4-mapped IPv6를 정규화한다. IPv6 주소 교
 접수 원장의 최초 본문과 메타데이터는 중복 방지를 위해 DO에 영속화한다. 시간 창이 만료되어도
 접수된 대화의 중복 방지 기록은 삭제하지 않는다. 상담 한 건의 기존 실행·턴 제한은 유지한다.
 
-Gateway 429 응답의 상태·본문·`Retry-After`는 보존한다. 공급자 `model_cooldown`을
+게이트웨이 429 응답의 상태·본문·`Retry-After`는 보존한다. 공급자 `model_cooldown`을
 익명 사용자 한도 초과로 임의 변환하지 않는다. Flue의 비동기 실행 오류는 기존 오류 상태와
 FE의 `DebateError`(`role="alert"`) 경로를 사용한다. POST의 202 접수가 이후 모델 성공을 의미하지는 않는다.
 
-Gateway 가드레일의 입력 차단 `2016`과 응답 차단 `2017`은 공통 오류
-`service_policy_blocked`로 변환한다. AI 바인딩의 예외와 JSON 오류 응답을 모두 처리하고,
-HTTP 200의 JSON 오류 본문도 검사하며, 모델 SDK에는 재시도하지 않는 HTTP 403 오류로 전달한다.
-문자열로 직렬화된 JSON 차단 코드와 `service_policy_blocked` 식별자도 인식한다. 정상 스트리밍 응답은 그대로 전달한다.
+LiteLLM 게이트웨이 가드레일의 차단(HTTP 400, 본문에 `Content blocked: `)은 공통 오류
+`service_policy_blocked`로 변환해 모델 SDK에 재시도하지 않는 HTTP 403으로 전달한다.
+`service_policy_blocked` 식별자도 인식한다. 다른 400·403과 정상 스트리밍 응답은 그대로 전달한다.
 Flue 종료 오류·하위 작업 실패에도
 정책 차단 안내가 유지되며 FE에는 **“서비스 안전 정책에 따라 이 요청에 답변할 수 없어요.”**만
 표시한다. 원본 오류·세부 차단 분류는 노출하지 않고, “잠시 후 다시 시도” 안내도 표시하지 않는다.
 일반 403·공급자 429·정치 관련 입력 단어만으로 정책 차단을 추정하지 않는다.
-Gateway의 실제 차단 규칙과 이미 접수된 상담의 횟수 집계 정책은 변경하지 않는다.
-차단 코드 출처: [Cloudflare Guardrails 오류 처리](https://developers.cloudflare.com/ai-gateway/features/guardrails/set-up-guardrail/#error-handling-and-blocked-requests).
+2026-12 현재 게이트웨이에 기본 적용되는 가드레일은 없다. Cloudflare AI Gateway Guardrails(`2016`·`2017`)는 AI Gateway와 함께 폐지했다.
 
 ### 운영 전환 순서
 
@@ -126,7 +124,7 @@ Gateway의 실제 차단 규칙과 이미 접수된 상담의 횟수 집계 정�
 ## 검증
 
 ```bash
-node --test tests/consultation-quota.test.mjs tests/consultation-worker.test.mjs tests/debate-store.test.mjs tests/visitor-identity.test.mjs tests/ai-binding.test.mjs tests/ai-binding-provider.test.mjs
+node --test tests/consultation-quota.test.mjs tests/consultation-worker.test.mjs tests/debate-store.test.mjs tests/visitor-identity.test.mjs tests/litellm-fetch.test.mjs tests/litellm-provider.test.mjs
 pnpm typecheck
 pnpm lint:check
 pnpm build

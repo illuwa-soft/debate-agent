@@ -1,15 +1,13 @@
 export const SERVICE_POLICY_CODE = 'service_policy_blocked'
 
-/** 확인된 Gateway 차단 신호만 판별합니다. / Recognizes policy errors, never arbitrary HTTP 403/429s or topic keywords. */
+/** 확인된 차단 신호만 판별합니다: 앱의 정책 코드와 LiteLLM 가드레일의 `Content blocked:` 문구. / Recognizes policy errors, never arbitrary HTTP 400/403/429s or topic keywords. */
 export function isGatewayPolicyBlock(error: unknown, depth = 0): boolean {
   if (depth > 4 || !error) return false
 
   if (typeof error === 'string') {
     if (
       /\bservice_policy_blocked\b/.test(error) ||
-      /\b(?:Prompt|Response) blocked due to security configurations\b/.test(
-        error,
-      )
+      /\bContent blocked: /.test(error)
     )
       return true
 
@@ -22,13 +20,7 @@ export function isGatewayPolicyBlock(error: unknown, depth = 0): boolean {
 
   if (typeof error !== 'object') return false
 
-  if (
-    'code' in error &&
-    [2016, 2017, '2016', '2017', SERVICE_POLICY_CODE].includes(
-      error.code as string | number,
-    )
-  )
-    return true
+  if ('code' in error && error.code === SERVICE_POLICY_CODE) return true
 
   if (Array.isArray(error))
     return error.some((entry) => isGatewayPolicyBlock(entry, depth + 1))

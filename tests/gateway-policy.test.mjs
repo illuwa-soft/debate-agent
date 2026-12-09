@@ -4,8 +4,8 @@ import { createInstance } from 'i18next'
 import ICU from 'i18next-icu'
 import ko from '../app/i18n/messages/ko.ts'
 import { createModels } from '@earendil-works/pi-ai'
-import { createAiBindingFetch } from '../workers/providers/aiBindingFetch.ts'
-import { createAiBindingProvider } from '../workers/providers/createAiBindingProvider.ts'
+import { createLitellmFetch } from '../workers/providers/litellmFetch.ts'
+import { createLitellmProvider } from '../workers/providers/createLitellmProvider.ts'
 import {
   isGatewayPolicyBlock,
   SERVICE_POLICY_CODE,
@@ -22,37 +22,55 @@ await i18n.use(ICU).init({
 })
 const t = i18n.t.bind(i18n)
 
-const metadata = {
-  anonymous_id: '613f652c-5817-40c2-ab00-0b38308374a9',
-  network_id: 'a'.repeat(64),
+// LiteLLM content filter rejection as the client receives it (HTTP 400).
+const guardrailBody = {
+  error: {
+    message:
+      "{'error': \"Content blocked: keyword 'test-only' detected\", 'keyword': 'test-only'}",
+    type: 'None',
+    param: 'None',
+    code: '400',
+  },
 }
 const request = () =>
-  new Request('https://ai-binding.invalid/v1/chat/completions', {
+  new Request('https://litellm.invalid/v1/chat/completions', {
     method: 'POST',
-    body: JSON.stringify({ model: 'dynamic/mix', messages: [] }),
+    body: JSON.stringify({ model: 'mix', messages: [] }),
   })
+const config = () => ({
+  baseUrl: 'https://models.example.test/v1',
+  apiKey: 'sk-test',
+})
+const createFetch = (send) => createLitellmFetch(config, send)
+const createRegistry = (litellmFetch) => {
+  const registry = createModels({
+    authContext: { env: async () => undefined, fileExists: async () => false },
+  })
+  registry.setProvider(createLitellmProvider(litellmFetch))
+  return registry
+}
 
 test('only documented policy signals are classified, never generic status codes, dates or topic words', () => {
   for (const error of [
-    { errors: [{ code: 2016 }] },
-    { error: { code: '2017' } },
-    new Error('AI_ERROR: 2016: Prompt blocked due to security configurations'),
-    new Error('Response blocked due to security configurations'),
+    guardrailBody,
+    JSON.stringify(guardrailBody),
+    new Error("400 Content blocked: keyword 'test-only' detected"),
     { cause: { code: SERVICE_POLICY_CODE } },
     `403 ${SERVICE_POLICY_CODE}`,
-    JSON.stringify({ errors: [{ code: 2016 }] }),
-    JSON.stringify({ error: { code: '2017' } }),
   ])
     assert.equal(isGatewayPolicyBlock(error), true)
   for (const error of [
     '서비스 안전 정책에 따라 이 요청에 답변할 수 없어요.',
     { status: 403, message: 'Forbidden' },
-    { code: 2042 },
+    {
+      error: { message: 'Invalid model name passed in model=mix', code: '400' },
+    },
+    { errors: [{ code: 2016 }] },
+    'Prompt blocked due to security configurations',
     { status: 429, code: 'model_cooldown' },
     '2016년 정치·선거 관련 질문',
-    new Error('Gateway guardrails are temporarily unavailable'),
+    'content blocked by my parents',
     JSON.stringify({ status: 403, message: 'Forbidden' }),
-    JSON.stringify({ year: 2016 }),
     null,
   ])
     assert.equal(isGatewayPolicyBlock(error), false)
@@ -61,34 +79,19 @@ test('only documented policy signals are classified, never generic status codes,
   assert.equal(isGatewayPolicyBlock(cycle), false)
 })
 
-test('thrown errors and JSON rejections, including HTTP success envelopes, normalize to a non-retryable response', async () => {
-  for (const code of [2016, 2017]) {
-    for (const run of [
-      async () => {
-        throw new Error(
-          `${code}: Prompt blocked due to security configurations`,
-        )
-      },
-      async () =>
-        Response.json(
-          { errors: [{ code, message: 'provider details must not leak' }] },
-          { status: 400 },
-        ),
-      async () =>
-        Response.json({ errors: [{ code, message: 'provider details' }] }),
-    ]) {
-      const bindingFetch = createAiBindingFetch(run, () => metadata)
-      const response = await bindingFetch(request())
-      assert.equal(response.status, 403)
-      assert.deepEqual(await response.json(), {
-        error: {
-          code: SERVICE_POLICY_CODE,
-          type: SERVICE_POLICY_CODE,
-          message: 'service_policy_blocked',
-        },
-      })
-    }
-  }
+test('a gateway guardrail 400 normalizes to a non-retryable response', async () => {
+  const litellmFetch = createFetch(async () =>
+    Response.json(guardrailBody, { status: 400 }),
+  )
+  const response = await litellmFetch(request())
+  assert.equal(response.status, 403)
+  assert.deepEqual(await response.json(), {
+    error: {
+      code: SERVICE_POLICY_CODE,
+      type: SERVICE_POLICY_CODE,
+      message: 'service_policy_blocked',
+    },
+  })
 })
 
 test('successful JSON payloads and streaming responses pass through unchanged', async () => {
@@ -98,85 +101,34 @@ test('successful JSON payloads and streaming responses pass through unchanged', 
       headers: { 'Content-Type': 'text/event-stream' },
     }),
   ]) {
-    const bindingFetch = createAiBindingFetch(
-      async () => original,
-      () => metadata,
-    )
-    assert.equal(await bindingFetch(request()), original)
+    const litellmFetch = createFetch(async () => original)
+    assert.equal(await litellmFetch(request()), original)
     assert.equal(original.bodyUsed, false)
   }
 })
 
-test('HTTP-success policy errors reach the real SDK and UI without losing the rejection reason', async () => {
-  let calls = 0
-  const bindingFetch = createAiBindingFetch(
-    async () => {
-      calls++
-      return Response.json({ errors: [{ code: 2017 }] })
-    },
-    () => metadata,
-  )
-  const registry = createModels({
-    authContext: { env: async () => undefined, fileExists: async () => false },
-  })
-  registry.setProvider(createAiBindingProvider(bindingFetch))
-  const result = await registry.completeSimple(
-    registry.getModel('illuwa', 'dynamic/mix'),
-    { messages: [{ role: 'user', content: 'test', timestamp: Date.now() }] },
-  )
-  assert.equal(result.stopReason, 'error')
-  assert.ok(result.errorMessage.includes('service_policy_blocked'))
-  assert.equal(calls, 1)
-  const view = deriveDebateView(messages([]), [
-    {
-      submissionId: 'submission-1',
-      outcome: 'failed',
-      error: { type: 'operation_failed', message: result.errorMessage },
-    },
-  ])
-  const store = createDebateStore('current')
-  store.getState().sync({ conversationId: 'current', view, status: 'idle' })
-  assert.deepEqual(debateErrorCopy(store.getState().error, t), {
-    heading: '상담을 진행할 수 없어요.',
-    description: '서비스 안전 정책에 따라 이 요청에 답변할 수 없어요.',
-    retry: false,
-  })
-})
-
-test('unrelated 403s and supplier failures keep their original response and are not labeled as policy blocks', async () => {
-  const original = Response.json(
-    {
-      errors: [
-        { code: 2042, message: 'AI Gateway is not enabled for this account' },
-      ],
-    },
-    { status: 403 },
-  )
-  const bindingFetch = createAiBindingFetch(
-    async () => original,
-    () => metadata,
-  )
-  assert.equal(await bindingFetch(request()), original)
-  assert.equal((await original.json()).errors[0].code, 2042)
+test('unrelated 400s and 403s keep their original response and are not labeled as policy blocks', async () => {
+  for (const original of [
+    Response.json(
+      { error: { message: 'Invalid model name passed in model=mix' } },
+      { status: 400 },
+    ),
+    Response.json({ errors: [{ code: 2016 }] }, { status: 403 }),
+  ]) {
+    const litellmFetch = createFetch(async () => original)
+    assert.equal(await litellmFetch(request()), original)
+  }
 })
 
 test('real provider registry preserves the policy message without retry; settlement, store and UI keep safe copy', async () => {
   let calls = 0
-  const bindingFetch = createAiBindingFetch(
-    async () => {
-      calls++
-      throw new Error(
-        'AI_ERROR: 2016: Prompt blocked due to security configurations',
-      )
-    },
-    () => metadata,
-  )
-  const registry = createModels({
-    authContext: { env: async () => undefined, fileExists: async () => false },
+  const litellmFetch = createFetch(async () => {
+    calls++
+    return Response.json(guardrailBody, { status: 400 })
   })
-  registry.setProvider(createAiBindingProvider(bindingFetch))
+  const registry = createRegistry(litellmFetch)
   const result = await registry.completeSimple(
-    registry.getModel('illuwa', 'dynamic/mix'),
+    registry.getModel('illuwa', 'mix'),
     {
       messages: [
         { role: 'user', content: 'test-only prompt', timestamp: Date.now() },
@@ -202,12 +154,12 @@ test('real provider registry preserves the policy message without retry; settlem
   store.getState().sync({ conversationId: 'current', view, status: 'idle' })
   assert.equal(store.getState().error, 'service_policy_blocked')
   const copy = debateErrorCopy(store.getState().error, t)
-  assert.equal(
-    copy.description,
-    '서비스 안전 정책에 따라 이 요청에 답변할 수 없어요.',
-  )
-  assert.equal(copy.retry, false)
-  assert.equal(copy.description.includes('2016'), false)
+  assert.deepEqual(copy, {
+    heading: '상담을 진행할 수 없어요.',
+    description: '서비스 안전 정책에 따라 이 요청에 답변할 수 없어요.',
+    retry: false,
+  })
+  assert.equal(copy.description.includes('test-only'), false)
 })
 
 test('child-task policy failures are normalized too, while stale settlements cannot block another conversation', () => {
@@ -216,7 +168,7 @@ test('child-task policy failures are normalized too, while stale settlements can
       progressPart({
         status: 'failed',
         runStatus: 'error',
-        message: 'Response blocked due to security configurations',
+        message: "Content blocked: keyword 'test-only' detected",
       }),
     ]),
     [],
@@ -226,7 +178,7 @@ test('child-task policy failures are normalized too, while stale settlements can
     {
       submissionId: 'old-submission',
       outcome: 'failed',
-      error: { code: 2016 },
+      error: { code: SERVICE_POLICY_CODE },
     },
   ])
   assert.equal(current.failure, undefined)

@@ -1,31 +1,32 @@
 import { createProvider } from '@earendil-works/pi-ai'
 import { openAICompletionsApi } from '@earendil-works/pi-ai/api/openai-completions.lazy'
+import { LITELLM_MODEL } from './litellmFetch.ts'
 
-/** 바인딩 인증과 SDK 전송을 함께 등록합니다. / Registers platform auth before the SDK transport is invoked. */
-export function createAiBindingProvider(bindingFetch: typeof fetch) {
+/** 앱 키를 붙이는 전송과 함께 등록합니다. / Registers the provider with the transport that adds the app key. */
+export function createLitellmProvider(litellmFetch: typeof fetch) {
   const api = openAICompletionsApi()
 
   return createProvider({
     id: 'illuwa',
     auth: {
       apiKey: {
-        name: 'Cloudflare AI binding',
-        // pi-ai requires an explicit resolver even for keyless/ambient auth.
-        // This is an SDK placeholder, not a Cloudflare API token.
+        name: 'LiteLLM app key',
+        // pi-ai requires an explicit resolver. The real key is added by
+        // litellmFetch from the Worker secret, never by the SDK.
         resolve: async () => ({
-          auth: { apiKey: 'binding' },
-          source: 'Cloudflare AI binding',
+          auth: { apiKey: 'app-key' },
+          source: 'LiteLLM app key',
         }),
       },
     },
     models: [
       {
-        id: 'dynamic/mix',
-        name: 'Cloudflare AI Gateway Mix',
+        id: LITELLM_MODEL,
+        name: 'LiteLLM Mix',
         api: 'openai-completions',
         provider: 'illuwa',
-        // SDK placeholder only: bindingFetch handles requests without HTTP auth.
-        baseUrl: 'https://ai-binding.invalid/v1',
+        // SDK placeholder only: litellmFetch sends to LITELLM_BASE_URL.
+        baseUrl: 'https://litellm.invalid/v1',
         reasoning: false,
         input: ['text', 'image'],
         contextWindow: 1_048_576,
@@ -38,14 +39,14 @@ export function createAiBindingProvider(bindingFetch: typeof fetch) {
       stream: (requestedModel, context, options) =>
         api.stream(requestedModel, context, {
           ...options,
-          apiKey: 'binding',
-          fetch: bindingFetch,
+          apiKey: 'app-key',
+          fetch: litellmFetch,
         }),
       streamSimple: (requestedModel, context, options) =>
         api.streamSimple(requestedModel, context, {
           ...options,
-          apiKey: 'binding',
-          fetch: bindingFetch,
+          apiKey: 'app-key',
+          fetch: litellmFetch,
         }),
     },
   })
