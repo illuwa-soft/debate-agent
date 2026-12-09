@@ -93,6 +93,12 @@ const ko = {
       submitted: '건네고 싶은 조언',
     },
   },
+  maintenance: {
+    heading: '정류장을 잠시 정비하고 있어요',
+    description:
+      '두 상담사가 더 차분히 이야기를 들을 수 있도록 손보는 중이에요. 지금은 새 고민을 받을 수 없어요.',
+    reopen: '다시 문을 열면 이 주소에서 기다릴게요.',
+  },
   board: {
     home: '처음으로',
     advisors: '두 상담사의 상태',
@@ -101,6 +107,7 @@ const ko = {
     thinking: '생각하는 중',
     preparing: '준비 중',
     waiting: '기다리는 중',
+    resting: '쉬는 중',
   },
   arena: {
     restart: '다른 고민 나누기',

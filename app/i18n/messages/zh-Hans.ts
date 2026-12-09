@@ -85,6 +85,12 @@ export default {
       submitted: '想分享给你的建议',
     },
   },
+  maintenance: {
+    heading: '车站正在维护中',
+    description:
+      '我们正在调整，让两位咨询师能更从容地倾听。目前暂时无法接收新的烦恼。',
+    reopen: '重新开放后，我们会在这个地址等你。',
+  },
   board: {
     home: '回到起点',
     advisors: '两位咨询员的状态',
@@ -93,6 +99,7 @@ export default {
     thinking: '思考中',
     preparing: '准备中',
     waiting: '等你来聊',
+    resting: '休息中',
   },
   arena: {
     restart: '聊聊别的烦恼',

@@ -34,10 +34,23 @@ const boardStatus = (
 }
 
 const BoardRow = ({ side }: { side: Side }) => {
-  const { t } = useTranslation()
   const board = useDebateStore((state) => state.board)
   const started = useDebateStore((state) => Boolean(state.startedAt))
-  const lamp = boardStatus(board, side, started)
+
+  return <BoardLine side={side} lamp={boardStatus(board, side, started)} />
+}
+
+/** 정비 중에는 두 램프를 끄고 쉬는 중으로 둡니다. / Both lamps rest while the stop is closed. */
+const resting = { label: 'board.resting', state: 'idle' } as const
+
+const BoardLine = ({
+  side,
+  lamp,
+}: {
+  side: Side
+  lamp: ReturnType<typeof boardStatus> | typeof resting
+}) => {
+  const { t } = useTranslation()
 
   return (
     <li className="led-row grid grid-cols-[4cqw_minmax(0,48.5cqw)_minmax(0,1fr)] items-center gap-x-[1cqw] py-[1.2cqw]">
@@ -59,8 +72,10 @@ const BoardRow = ({ side }: { side: Side }) => {
 /** 정류장 LED 도착 안내기가 서비스 이름과 실제 진행을 보여줍니다. / The arrival board carries the name and live progress. */
 export const ArenaHeader = ({
   motionControl,
+  resting: isResting = false,
 }: {
   motionControl?: ReactNode
+  resting?: boolean
 }) => {
   const { t, i18n } = useTranslation()
   const track = useRef<HTMLSpanElement>(null)
@@ -87,6 +102,24 @@ export const ArenaHeader = ({
     return () => observer.disconnect()
   }, [])
 
+  let clock = <Elapsed />
+  let rows = (
+    <>
+      <BoardRow side="A" />
+      <BoardRow side="B" />
+    </>
+  )
+
+  if (isResting) {
+    clock = <span aria-hidden="true">--:--</span>
+    rows = (
+      <>
+        <BoardLine side="A" lamp={resting} />
+        <BoardLine side="B" lamp={resting} />
+      </>
+    )
+  }
+
   return (
     <header className="led-board rounded-[3px] px-[2.6cqw] pt-[3.1cqw] pb-[2.4cqw]">
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-[2cqw] pr-[1cqw] pb-[2.2cqw]">
@@ -110,14 +143,11 @@ export const ArenaHeader = ({
             <span className="led-text">{t('service.name')}</span>
           </span>
         </span>
-        <span className="led-text text-[1.78rem] leading-none">
-          <Elapsed />
-        </span>
+        <span className="led-text text-[1.78rem] leading-none">{clock}</span>
         {motionControl ?? <span aria-hidden="true" className="size-11" />}
       </div>
       <ul className="grid gap-[1.6cqw]" aria-label={t('board.advisors')}>
-        <BoardRow side="A" />
-        <BoardRow side="B" />
+        {rows}
       </ul>
     </header>
   )

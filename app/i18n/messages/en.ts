@@ -90,6 +90,12 @@ export default {
       submitted: 'Advice I’d like to share',
     },
   },
+  maintenance: {
+    heading: 'The stop is closed for maintenance',
+    description:
+      "We are tuning things so both counselors can listen more calmly. New worries can't be taken right now.",
+    reopen: "When we reopen, we'll be waiting at this same address.",
+  },
   board: {
     home: 'Back to the start',
     advisors: 'Advisor status',
@@ -98,6 +104,7 @@ export default {
     thinking: 'Thinking',
     preparing: 'Starting',
     waiting: 'Waiting',
+    resting: 'Resting',
   },
   arena: {
     restart: 'Share another worry',
