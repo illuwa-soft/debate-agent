@@ -16,7 +16,6 @@ import {
   bindGatewayMetadata,
   requireGatewayMetadata,
 } from '../workers/identity/gatewayMetadata.ts'
-import { createAiBindingFetch } from '../workers/providers/aiBindingFetch.ts'
 
 const secret = 'test-only-secret-with-at-least-32-bytes'
 const env = { VISITOR_ID_SECRET: secret }
@@ -289,26 +288,7 @@ test('metadata is isolated by DO storage and restored from durable creation data
   assert.throws(() => requireGatewayMetadata(recoveredStorage), /unavailable/)
   bindGatewayMetadata(recoveredStorage, JSON.parse(JSON.stringify(identityA)))
   assert.deepEqual(requireGatewayMetadata(recoveredStorage), identityA)
-  await Promise.all(
-    [storageA, storageB, recoveredStorage].map(async (storage) => {
-      const expected = requireGatewayMetadata(storage)
-      const bindingFetch = createAiBindingFetch(
-        async (_model, inputs, options) => {
-          await Promise.resolve()
-          assert.deepEqual(options.gateway.metadata, expected)
-          assert.equal(JSON.stringify(inputs).includes('anonymous_id'), false)
-          return new Response('data: [DONE]\n\n')
-        },
-        () => requireGatewayMetadata(storage),
-      )
-      await bindingFetch(
-        new Request('https://ai-binding.invalid/v1/chat/completions', {
-          method: 'POST',
-          body: JSON.stringify({ model: 'dynamic/mix', messages: [] }),
-        }),
-      )
-    }),
-  )
+  assert.deepEqual(requireGatewayMetadata(storageB), identityB)
   assert.throws(() =>
     bindGatewayMetadata({}, { ...identityA, ip: '203.0.113.10' }),
   )

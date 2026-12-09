@@ -1,48 +1,46 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createModels } from '@earendil-works/pi-ai'
-import { createAiBindingProvider } from '../workers/providers/createAiBindingProvider.ts'
-import { createAiBindingFetch } from '../workers/providers/aiBindingFetch.ts'
+import { createLitellmProvider } from '../workers/providers/createLitellmProvider.ts'
+import { createLitellmFetch } from '../workers/providers/litellmFetch.ts'
 
-const metadata = {
-  anonymous_id: '613f652c-5817-40c2-ab00-0b38308374a9',
-  network_id: 'a'.repeat(64),
-}
-
-function createRegistry(bindingFetch) {
+function createRegistry(litellmFetch) {
   const registry = createModels({
     authContext: {
       env: async () => undefined,
       fileExists: async () => false,
     },
   })
-  registry.setProvider(createAiBindingProvider(bindingFetch))
+  registry.setProvider(createLitellmProvider(litellmFetch))
 
   return registry
 }
 
-test('the binding provider is configured in the real registry without any environment API key', async () => {
+test('the LiteLLM provider is configured in the real registry without any environment API key', async () => {
   const registry = createRegistry(() =>
     assert.fail('auth resolution must not invoke a model'),
   )
   const auth = await registry.getAuth('illuwa')
-  assert.equal(auth.source, 'Cloudflare AI binding')
-  assert.equal(auth.auth.apiKey, 'binding')
+  assert.equal(auth.source, 'LiteLLM app key')
+  assert.equal(auth.auth.apiKey, 'app-key')
   assert.ok(await registry.checkAuth('illuwa'))
   assert.deepEqual(
     (await registry.getAvailable('illuwa')).map((entry) => entry.id),
-    ['dynamic/mix'],
+    ['mix'],
   )
 })
 
-test('registry dispatch reaches the binding and decodes its stream with metadata intact', async () => {
+test('registry dispatch reaches the gateway with the app key and decodes its stream', async () => {
   let calls = 0
-  const bindingFetch = createAiBindingFetch(
-    async (modelId, inputs, options) => {
+  const litellmFetch = createLitellmFetch(
+    () => ({ baseUrl: 'https://models.example.test/v1', apiKey: 'sk-test' }),
+    async (url, init) => {
       calls++
-      assert.equal(modelId, 'dynamic/mix')
-      assert.equal(inputs.stream, true)
-      assert.deepEqual(options.gateway, { id: 'default', metadata })
+      assert.equal(url, 'https://models.example.test/v1/chat/completions')
+      assert.equal(init.headers.get('authorization'), 'Bearer sk-test')
+      const body = JSON.parse(init.body)
+      assert.equal(body.model, 'mix')
+      assert.equal(body.stream, true)
       const chunks = [
         {
           choices: [
@@ -67,10 +65,9 @@ test('registry dispatch reaches the binding and decodes its stream with metadata
         },
       )
     },
-    () => metadata,
   )
-  const registry = createRegistry(bindingFetch)
-  const requestedModel = registry.getModel('illuwa', 'dynamic/mix')
+  const registry = createRegistry(litellmFetch)
+  const requestedModel = registry.getModel('illuwa', 'mix')
   const result = await registry.completeSimple(
     requestedModel,
     {

@@ -28,8 +28,11 @@
       { "name": "CONSULTATION_QUOTA", "class_name": "ConsultationQuota" },
     ],
   },
+  "vars": {
+    "LITELLM_BASE_URL": "https://models.illuwa.click/v1",
+  },
   "secrets": {
-    "required": ["BRAVE_API_KEY", "VISITOR_ID_SECRET"],
+    "required": ["BRAVE_API_KEY", "VISITOR_ID_SECRET", "LITELLM_KEY_TALK"],
   },
   "observability": {
     "enabled": true,
@@ -49,9 +52,6 @@
     },
   },
   "upload_source_maps": true,
-  "ai": {
-    "binding": "AI",
-  },
   /**
    * Smart Placement
    * https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement

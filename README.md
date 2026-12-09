@@ -5,8 +5,8 @@
 더 알아야 할 조건을 함께 정리합니다. 승패를 가리거나 선택을 강요하지 않습니다.
 
 Flue + Hono + React Router로 구성한 Cloudflare Workers 앱입니다.
-모델은 `workers/providers/illuwa.ts`에 등록된 `illuwa/dynamic/mix`를 사용합니다.
-Workers의 `AI` 바인딩으로 AI Gateway `default`의 동적 라우트 `dynamic/mix`를 호출합니다.
+모델은 `workers/providers/illuwa.ts`에 등록된 `illuwa/mix`를 사용합니다.
+LiteLLM 게이트웨이 `models.illuwa.click`(`LITELLM_BASE_URL`)의 `mix`를 앱 키 `LITELLM_KEY_TALK`로 직접 호출합니다.
 개인적인 고민은 기본적으로 외부 검색 없이 살펴보고, 자료 요청이나 객관적인 사실
 확인이 필요한 경우에 웹 검색을 사용합니다. 참고한 자료는 조언 옆 `[숫자]`에서 확인합니다.
 
@@ -18,11 +18,11 @@ Node.js 22.19 이상과 pnpm을 사용합니다.
 pnpm install
 ```
 
-프로젝트 루트 `.env`에 웹 검색용 `BRAVE_API_KEY`(Brave Search API)와 익명 식별용 `VISITOR_ID_SECRET`(최소 32자의 무작위 값)을 설정합니다. 변수 이름은 `.env.example`을 참고하세요.
-AI 호출용 API 키나 계정 ID는 필요하지 않습니다. Worker와 같은 계정의 AI Gateway
-`default`에 `mix` 동적 라우트를 구성하고, 라우트가 사용할 BYOK 또는 통합 결제를 설정해야 합니다.
-로컬 개발에서도 AI 바인딩 호출은 실제 Cloudflare 서비스에 전달되므로 로그인과 사용 요금에 주의하세요.
-모델 호출(`workers/providers/aiBindingFetch.ts`)의 AI 바인딩·Gateway 인증과
+프로젝트 루트 `.env`에 웹 검색용 `BRAVE_API_KEY`(Brave Search API), 익명 식별용 `VISITOR_ID_SECRET`(최소 32자의 무작위 값),
+모델 호출용 `LITELLM_KEY_TALK`(게이트웨이 virtual key, Bitwarden `env/cf/talk.illuwa.click`)를 설정합니다. 변수 이름은 `.env.example`을 참고하세요.
+게이트웨이 주소 `LITELLM_BASE_URL`은 `wrangler.jsonc`의 `vars`에 있습니다.
+로컬 개발에서도 모델 호출은 운영 게이트웨이로 가므로 사용량에 주의하세요.
+모델 호출(`workers/providers/litellmFetch.ts`)의 게이트웨이 인증과
 웹 검색(`workers/agents/webSearch.ts`)의 인증은 별개입니다. 웹 검색은 `BRAVE_API_KEY`로
 Brave API를 직접 호출하므로, 실제 상담 응답을 받았다는 사실만으로 검색 성공이 검증되지는 않습니다.
 
@@ -30,7 +30,7 @@ Brave API를 직접 호출하므로, 실제 상담 응답을 받았다는 사실
 folder/name selector를 확인하세요. `rbw` 환경에서는 `rbw list --help`와 설치된
 `rbw-env` 소스를 확인하고 메타데이터만 조회해 해당 항목을 식별합니다.
 조회 성공 후 항목 없음, 잠금·권한 등으로 조회 불가, 실제 요청의 HTTP 인증 실패를
-구분해 기록하세요. `AI_GATEWAY_TOKEN` 확인이나 경로 미확인은 Brave 키 부재의 근거가 아닙니다.
+구분해 기록하세요. 경로 미확인은 Brave 키 부재의 근거가 아닙니다.
 승인된 항목 하나만 메모리에서 읽어 검증 프로세스의 `BRAVE_API_KEY`에 주입하고,
 값을 로그·명령 인자·파일에 남기지 않습니다. `rbw-env show`는 값을 stdout에 출력하고
 폴더 모드는 전체 키를 주입하므로 단일 키 검증에 그대로 사용하지 않습니다.
@@ -58,7 +58,7 @@ pnpm dev
 - [FE 진행 데이터와 오류 추적](docs/debate-observability.md)
 - [범용 진행 보고기](docs/progress-reporter.md)
 - [런타임 로그](docs/runtime-telemetry.md)
-- [익명 사용자 식별과 Gateway 메타데이터](docs/anonymous-identity.md)
+- [익명 사용자 식별과 상담 한도](docs/anonymous-identity.md)
 
 ```bash
 pnpm test
