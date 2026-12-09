@@ -35,7 +35,7 @@ const guardrailBody = {
 const request = () =>
   new Request('https://litellm.invalid/v1/chat/completions', {
     method: 'POST',
-    body: JSON.stringify({ model: 'mix', messages: [] }),
+    body: JSON.stringify({ model: 'talk', messages: [] }),
   })
 const config = () => ({
   baseUrl: 'https://models.example.test/v1',
@@ -128,7 +128,7 @@ test('real provider registry preserves the policy message without retry; settlem
   })
   const registry = createRegistry(litellmFetch)
   const result = await registry.completeSimple(
-    registry.getModel('illuwa', 'mix'),
+    registry.getModel('illuwa', 'talk'),
     {
       messages: [
         { role: 'user', content: 'test-only prompt', timestamp: Date.now() },

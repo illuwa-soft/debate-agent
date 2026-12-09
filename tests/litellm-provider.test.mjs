@@ -26,7 +26,7 @@ test('the LiteLLM provider is configured in the real registry without any enviro
   assert.ok(await registry.checkAuth('illuwa'))
   assert.deepEqual(
     (await registry.getAvailable('illuwa')).map((entry) => entry.id),
-    ['mix'],
+    ['talk'],
   )
 })
 
@@ -39,7 +39,7 @@ test('registry dispatch reaches the gateway with the app key and decodes its str
       assert.equal(url, 'https://models.example.test/v1/chat/completions')
       assert.equal(init.headers.get('authorization'), 'Bearer sk-test')
       const body = JSON.parse(init.body)
-      assert.equal(body.model, 'mix')
+      assert.equal(body.model, 'talk')
       assert.equal(body.stream, true)
       const chunks = [
         {
@@ -67,7 +67,7 @@ test('registry dispatch reaches the gateway with the app key and decodes its str
     },
   )
   const registry = createRegistry(litellmFetch)
-  const requestedModel = registry.getModel('illuwa', 'mix')
+  const requestedModel = registry.getModel('illuwa', 'talk')
   const result = await registry.completeSimple(
     requestedModel,
     {

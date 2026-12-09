@@ -5,8 +5,8 @@
 더 알아야 할 조건을 함께 정리합니다. 승패를 가리거나 선택을 강요하지 않습니다.
 
 Flue + Hono + React Router로 구성한 Cloudflare Workers 앱입니다.
-모델은 `workers/providers/illuwa.ts`에 등록된 `illuwa/mix`를 사용합니다.
-LiteLLM 게이트웨이 `models.illuwa.click`(`LITELLM_BASE_URL`)의 `mix`를 앱 키 `LITELLM_KEY_TALK`로 직접 호출합니다.
+모델은 `workers/providers/illuwa.ts`에 등록된 `illuwa/talk`를 사용합니다.
+LiteLLM 게이트웨이 `models.illuwa.click`(`LITELLM_BASE_URL`)의 talk 전용 모델 그룹 `talk`를 앱 키 `LITELLM_KEY_TALK`로 직접 호출합니다.
 개인적인 고민은 기본적으로 외부 검색 없이 살펴보고, 자료 요청이나 객관적인 사실
 확인이 필요한 경우에 웹 검색을 사용합니다. 참고한 자료는 조언 옆 `[숫자]`에서 확인합니다.
 
