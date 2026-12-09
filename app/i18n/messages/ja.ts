@@ -89,6 +89,12 @@ export default {
       submitted: 'お伝えしたいアドバイス',
     },
   },
+  maintenance: {
+    heading: '停留所はただいま整備中です',
+    description:
+      '二人の相談員がもっと落ち着いて話を聞けるよう、手入れをしています。今は新しい悩みを受け付けられません。',
+    reopen: '再開したら、このアドレスでお待ちしています。',
+  },
   board: {
     home: '最初に戻る',
     advisors: '二人の相談員の状況',
@@ -97,6 +103,7 @@ export default {
     thinking: '考え中',
     preparing: '準備中',
     waiting: '待機中',
+    resting: '休憩中',
   },
   arena: {
     restart: '別の悩みを話す',

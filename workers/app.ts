@@ -1,10 +1,15 @@
 import { createAgentRouter } from '@flue/runtime/routing'
 import { Hono } from 'hono'
-import { createRequestHandler } from 'react-router'
+import { createRequestHandler, RouterContextProvider } from 'react-router'
+import { maintenanceContext } from '../app/load-context'
 import { Debate } from './agents/debate'
 import { anonymousVisitor, type VisitorEnv } from './identity/anonymousVisitor'
 import { clientNetworkId, prepareDebateRequest } from './identity/debateRequest'
 import { admitConsultation } from './consultations/admission'
+import {
+  isMaintenance,
+  maintenanceApiResponse,
+} from './maintenance/maintenance'
 import type { ConsultationQuota } from './consultations/ConsultationQuota'
 
 type Bindings = Omit<Env, 'CONSULTATION_QUOTA'> & {
@@ -17,6 +22,10 @@ const app = new Hono<{
 const agentApp = new Hono<{ Bindings: Env }>()
 
 agentApp.route('/agents/debate', createAgentRouter(Debate))
+app.use('/agents/*', async (c, next) => {
+  if (isMaintenance(c.env.MAINTENANCE_MODE)) return maintenanceApiResponse()
+  await next()
+})
 app.use('/agents/debate/*', anonymousVisitor)
 app.all('/agents/debate/*', async (c) => {
   const request = await prepareDebateRequest(c.req.raw, {
@@ -44,6 +53,11 @@ const requestHandler = createRequestHandler(
   import.meta.env.MODE,
 )
 
-app.all('*', (c) => requestHandler(c.req.raw))
+app.all('*', (c) => {
+  const context = new RouterContextProvider()
+  context.set(maintenanceContext, isMaintenance(c.env.MAINTENANCE_MODE))
+
+  return requestHandler(c.req.raw, context)
+})
 
 export default app

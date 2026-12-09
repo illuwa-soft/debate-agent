@@ -30,6 +30,8 @@
   },
   "vars": {
     "LITELLM_BASE_URL": "https://models.illuwa.click/v1",
+    // "on"이면 모든 화면이 정비중 페이지, 상담 API는 503입니다. 다시 열 때는 "off"로 바꿔 배포합니다.
+    "MAINTENANCE_MODE": "on",
   },
   "secrets": {
     "required": ["BRAVE_API_KEY", "VISITOR_ID_SECRET", "LITELLM_KEY_TALK"],
