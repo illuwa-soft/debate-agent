@@ -22,7 +22,7 @@ export function createLitellmProvider(litellmFetch: typeof fetch) {
     models: [
       {
         id: LITELLM_MODEL,
-        name: 'LiteLLM Mix',
+        name: 'LiteLLM Talk',
         api: 'openai-completions',
         provider: 'illuwa',
         // SDK placeholder only: litellmFetch sends to LITELLM_BASE_URL.

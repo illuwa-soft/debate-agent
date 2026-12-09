@@ -38,12 +38,12 @@ test('LiteLLM fetch sends chat/tool inputs to the gateway with the app key and p
     assert.equal(url, 'https://models.example.test/v1/chat/completions')
     assert.equal(init.method, 'POST')
     assert.equal(init.headers.get('authorization'), 'Bearer sk-test-app-key')
-    assert.deepEqual(JSON.parse(init.body), { model: 'mix', ...inputs })
+    assert.deepEqual(JSON.parse(init.body), { model: 'talk', ...inputs })
 
     return response
   })
   const result = await litellmFetch(
-    completionRequest({ model: 'mix', ...inputs }),
+    completionRequest({ model: 'talk', ...inputs }),
   )
   assert.equal(result, response)
   assert.equal(await result.text(), 'data: [DONE]\n\n')
@@ -55,14 +55,14 @@ test('LiteLLM fetch rejects unexpected models and a missing key without calling 
   )
   await assert.rejects(
     litellmFetch(completionRequest({ model: 'other' })),
-    /only supports mix/,
+    /only supports talk/,
   )
   const unconfigured = createFetch(
     () => ({ baseUrl: config.baseUrl, apiKey: '' }),
     () => assert.fail('must not call the gateway'),
   )
   await assert.rejects(
-    unconfigured(completionRequest({ model: 'mix', messages: [] })),
+    unconfigured(completionRequest({ model: 'talk', messages: [] })),
     /not configured/,
   )
 })
@@ -72,7 +72,7 @@ test('LiteLLM fetch propagates network failures', async () => {
     throw new Error('gateway unavailable')
   })
   await assert.rejects(
-    failingFetch(completionRequest({ model: 'mix', messages: [] })),
+    failingFetch(completionRequest({ model: 'talk', messages: [] })),
     /gateway unavailable/,
   )
 })
@@ -84,7 +84,7 @@ test('LiteLLM fetch does not dispatch an already cancelled request', async () =>
     assert.fail('must not call the gateway'),
   )
   await assert.rejects(
-    litellmFetch(completionRequest({ model: 'mix' }, controller.signal)),
+    litellmFetch(completionRequest({ model: 'talk' }, controller.signal)),
     { name: 'AbortError' },
   )
 })
@@ -99,7 +99,7 @@ test('LiteLLM fetch preserves 429, retry guidance and error body without turning
   )
   const litellmFetch = createLitellmFetch(async () => response)
   const result = await litellmFetch(
-    completionRequest({ model: 'mix', messages: [] }),
+    completionRequest({ model: 'talk', messages: [] }),
   )
   assert.equal(result.status, 429)
   assert.equal(result.headers.get('retry-after'), '60')
@@ -121,7 +121,7 @@ test('the existing FE alert state preserves a Gateway limit error', async () => 
 test('the existing SDK decodes gateway SSE tool calls and usage', async () => {
   const litellmFetch = createLitellmFetch(async (_url, init) => {
     const inputs = JSON.parse(init.body)
-    assert.equal(inputs.model, 'mix')
+    assert.equal(inputs.model, 'talk')
     assert.equal(inputs.stream, true)
     assert.equal(inputs.tools[0].function.name, 'search')
     const chunks = [
@@ -158,7 +158,7 @@ test('the existing SDK decodes gateway SSE tool calls and usage', async () => {
   })
   const events = openAICompletionsApi().streamSimple(
     {
-      id: 'mix',
+      id: 'talk',
       name: 'Mix',
       api: 'openai-completions',
       provider: 'illuwa',

@@ -1,6 +1,6 @@
 import { isGatewayPolicyBlock, policyBlockResponse } from './gatewayPolicy.ts'
 
-export const LITELLM_MODEL = 'mix'
+export const LITELLM_MODEL = 'talk'
 
 export type LitellmConfig = { baseUrl?: string; apiKey?: string }
 

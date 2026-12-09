@@ -13,7 +13,7 @@ import { debateDelegationInstructions, useDebate } from './delegation.ts'
 export function Debate() {
   const storage = getCloudflareContext().storage.sql
   bindConversationData(storage, useInitialData())
-  useModel('illuwa/mix')
+  useModel('illuwa/talk')
   useTool(webSearchTool(storage))
   useDebate(storage)
 
